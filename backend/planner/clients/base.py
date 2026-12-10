@@ -216,15 +216,10 @@ class HttpHelper:
                 if status in accept:
                     return status, self._parse(response)
                 timed_out = False
-                # First path segment only, never the query string (both can carry the user's places).
-                # The body of an upstream error is the upstream's own message, cut short.
+                # Service, first path segment and status only: never the query string or the upstream
+                # body, which can echo the user's places.
                 logger.warning(
-                    "upstream %s %s status %d (attempt %d): %.200s",
-                    self.service,
-                    where,
-                    status,
-                    attempt + 1,
-                    getattr(response, "text", ""),
+                    "upstream %s %s status %d (attempt %d)", self.service, where, status, attempt + 1
                 )
                 if status == 429:
                     wait = self._rate_limit_wait(response, attempt)
