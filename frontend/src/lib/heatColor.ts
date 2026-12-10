@@ -41,7 +41,7 @@ export const LEVEL_RGB: readonly (readonly [number, number, number])[] = LEVELS.
   hexToRgb(LEVEL_INFO[l].fill),
 );
 
-/** Heatmap alpha per score (0.10, 0.40, 0.45, 0.50, 0.60). */
+/** Heatmap alpha per score (0, 0.40, 0.45, 0.50, 0.60): Low is calm, so it paints nothing. */
 export const LEVEL_ALPHA: readonly number[] = LEVELS.map((l) => LEVEL_INFO[l].alpha);
 
 export interface Rgba {

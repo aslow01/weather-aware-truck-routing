@@ -402,7 +402,7 @@ describe("renderFrame layers and buffer reuse", () => {
     const again = createFrameBuffer(p);
     renderFrame(p, "risk", 99, again);
     expect(Array.from(again)).toEqual(Array.from(buf));
-    expect(LEVEL_ALPHA[0]).toBe(0.1);
+    expect(LEVEL_ALPHA[0]).toBe(0);
   });
 });
 

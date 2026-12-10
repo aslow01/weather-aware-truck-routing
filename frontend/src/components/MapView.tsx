@@ -12,6 +12,8 @@ export interface MapHandlers {
 interface Props {
   mapRef: MutableRefObject<MapController | null>;
   tileUrl: string;
+  /** Labels-only tiles drawn above the heatmap; empty string for none. */
+  labelsUrl: string;
   attributionHtml: string;
   reducedMotion: boolean;
   handlers: MapHandlers;
@@ -21,7 +23,7 @@ interface Props {
  * The Leaflet map is created once. Every later change goes through the imperative handle in `mapRef`,
  * so React state changes never re-render the map.
  */
-export const MapView = memo(function MapView({ mapRef, tileUrl, attributionHtml, reducedMotion, handlers }: Props) {
+export const MapView = memo(function MapView({ mapRef, tileUrl, labelsUrl, attributionHtml, reducedMotion, handlers }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef(handlers);
   latest.current = handlers;
@@ -31,6 +33,7 @@ export const MapView = memo(function MapView({ mapRef, tileUrl, attributionHtml,
     if (!node) return;
     const controller = new MapController(node, {
       tileUrl,
+      labelsUrl,
       attributionHtml,
       reducedMotion,
       getInsets: () => latest.current.getInsets(),

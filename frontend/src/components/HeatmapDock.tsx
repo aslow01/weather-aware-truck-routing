@@ -37,11 +37,11 @@
  * `Skip to forecast slider` when the heatmap is ready.
  *
  * State (`hour`, `layer`, `playing`, `visible`) is local, so a slider step re-renders only this component.
- * Layout: the dock fills the width of its container; the page positions it (bottom center, 32 px offset, width
- * `min(720px, mapWidth - 32px)` on wide screens; below the map on narrow ones). Styles live in
+ * Layout: three rows and a key line (title and worst level; Play and the hourly track; time, truck mile, layer and
+ * heatmap switch; scale and route key). The page positions it (bottom center on wide screens; below the map on narrow ones). Styles live in
  * `HeatmapDock.module.css` and fall back to the default design tokens.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import type { RouteOption } from "../api/types";
 import { formatMileMarker } from "../lib/format";
 import {
@@ -51,7 +51,9 @@ import {
   type HeatLayer,
   levelCss,
 } from "../lib/heatColor";
+import { hourlyWorst } from "../lib/hourlyWorst";
 import { LEVELS, LEVEL_INFO } from "../lib/risk";
+import { AlertCircleIcon, PauseIcon, PlayIcon, RotateCwIcon, SpinnerIcon } from "./icons";
 import { formatSliderLabel } from "../lib/time";
 import {
   PLAY_STEP_MS,
@@ -97,33 +99,6 @@ export interface HeatmapDockProps {
 const PLACEHOLDER_HOURS = 49;
 const TICK_EVERY_HOURS = 6;
 
-function PlayIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <polygon points="6 4 20 12 6 20 6 4" />
-    </svg>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="6" y="4" width="4" height="16" />
-      <rect x="14" y="4" width="4" height="16" />
-    </svg>
-  );
-}
-
-function AlertIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
-      <line x1="12" y1="9" x2="12" y2="13" />
-      <line x1="12" y1="17" x2="12.01" y2="17" />
-    </svg>
-  );
-}
-
 function errorMessage(error: HeatState["error"]): string {
   if (!error) return "";
   return typeof error === "string" ? error : error.message;
@@ -136,6 +111,8 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
   const timeId = `${uid}-time`;
 
   const prepared = heat.status === "ready" ? heat.prepared : null;
+  // One cell per hour: the worst level in the corridor, computed once per corridor.
+  const track = useMemo(() => (prepared ? hourlyWorst(prepared.worstByHour) : null), [prepared]);
   const maxHour = (prepared?.hours ?? PLACEHOLDER_HOURS) - 1;
 
   const [hour, setHour] = useState(0);
@@ -209,12 +186,15 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
       <section className={styles.dock} aria-labelledby={headingId}>
         <h2 id={headingId} className={styles.heading}>Weather along the corridor</h2>
         <div className={styles.alert} role="alert">
-          <AlertIcon />
+          <AlertCircleIcon size={18} />
           <div className={styles.alertBody}>
             <p className={styles.alertTitle}>The weather corridor could not be loaded.</p>
             {errorMessage(heat.error) ? <p>{errorMessage(heat.error)}</p> : null}
           </div>
-          <button type="button" className={styles.button} onClick={onRetry}>Retry</button>
+          <button type="button" className={styles.retry} onClick={onRetry}>
+            <RotateCwIcon size={14} />
+            Retry
+          </button>
         </div>
       </section>
     );
@@ -224,7 +204,6 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
   const label = view ? formatSliderLabel(view.startMs, hour, view.tz) : "";
   const caption = prepared ? worstCaption(prepared, hour) : null;
   const scale = LAYER_SCALE[layer];
-  const fill = `${(hour / maxHour) * 100}%`;
   const ticks = Array.from({ length: Math.floor(maxHour / TICK_EVERY_HOURS) + 1 }, (_, i) => i * TICK_EVERY_HOURS);
   const longTrip = prepared !== null && selectedRoute !== null && tripContinuesAfterLastFrame(prepared, selectedRoute.arrival_utc);
   const truckMileText = truckCaption(prepared, selectedRoute, hour);
@@ -252,27 +231,54 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
     setHour(next);
   }
 
+  const worstText =
+    caption === null || loading ? null : caption.score === null ? (
+      caption.text
+    ) : (
+      <>
+        Worst in corridor:{" "}
+        <span
+          className={styles.badge}
+          style={{
+            background: levelCss(caption.score),
+            color: LEVEL_INFO[LEVELS[caption.score] ?? "low"].badgeText,
+          }}
+        >
+          {LEVEL_INFO[LEVELS[caption.score] ?? "low"].label}
+        </span>
+        {caption.someMissing ? <span className={styles.muted}> (some areas have no data)</span> : null}
+      </>
+    );
+
   return (
     <section className={styles.dock} aria-labelledby={headingId} aria-busy={loading}>
-      <h2 id={headingId} className={styles.heading}>Weather along the corridor</h2>
+      <div className={styles.head}>
+        <h2 id={headingId} className={styles.heading}>Weather along the corridor</h2>
+        {worstText ? <p className={styles.worst}>{worstText}</p> : null}
+      </div>
 
       <div className={styles.transport}>
         <button
           type="button"
-          className={styles.button}
+          className={styles.play}
           onClick={onPlayClick}
           disabled={!ready}
           aria-label={playing ? "Pause forecast" : "Play forecast"}
         >
-          {playing ? <PauseIcon /> : <PlayIcon />}
-          <span className={styles.playText} aria-hidden="true">{playing ? "Pause" : "Play"}</span>
+          {playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
         </button>
         <div className={styles.sliderWrap}>
+          <div className={track ? styles.track : `${styles.track} ${styles.trackLoading}`} aria-hidden="true">
+            {track
+              ? track.map((level, i) => (
+                  <span key={i} className={styles.cell} data-level={level ?? "none"} data-played={i <= hour ? "true" : undefined} />
+                ))
+              : null}
+          </div>
           <label id={sliderLabelId} htmlFor={FORECAST_SLIDER_ID} className={styles.srOnly}>Forecast hour</label>
           <input
             id={FORECAST_SLIDER_ID}
             className={styles.slider}
-            style={{ "--fill": fill } as CSSProperties}
             type="range"
             min={0}
             max={maxHour}
@@ -295,36 +301,20 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
         </div>
       </div>
 
-      {loading || !caption ? (
-        <p className={styles.loading}>Loading weather corridor…</p>
-      ) : (
-        <div className={styles.status}>
-          <p id={timeId} className={styles.time}>{label}</p>
-          <p className={styles.worst}>
-            {caption.score === null ? (
-              caption.text
-            ) : (
-              <>
-                Worst in corridor:{" "}
-                <span
-                  className={styles.badge}
-                  style={{
-                    background: levelCss(caption.score),
-                    color: LEVEL_INFO[LEVELS[caption.score] ?? "low"].badgeText,
-                  }}
-                >
-                  {LEVEL_INFO[LEVELS[caption.score] ?? "low"].label}
-                </span>
-                {caption.someMissing ? <span className={styles.muted}> (some areas have no data)</span> : null}
-              </>
-            )}
-          </p>
-        </div>
-      )}
-
       <div className={styles.controls}>
+        {loading || !caption ? (
+          <p className={styles.loading}>
+            <SpinnerIcon size={14} />
+            Loading weather corridor…
+          </p>
+        ) : (
+          <div className={styles.when}>
+            <p id={timeId} className={styles.time}>{label}</p>
+            {truckMileText ? <p className={styles.truck}>{truckMileText}</p> : null}
+          </div>
+        )}
         <fieldset className={styles.layers} disabled={!ready}>
-          <legend className={styles.legend}>Layer</legend>
+          <legend className={styles.srOnly}>Layer</legend>
           <div className={styles.segments}>
             {HEAT_LAYERS.map((l) => (
               <label key={l} className={styles.segment}>
@@ -335,7 +325,7 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
                   checked={layer === l}
                   onChange={() => setLayer(l)}
                 />
-                {LAYER_LABEL[l]}
+                <span>{LAYER_LABEL[l]}</span>
               </label>
             ))}
           </div>
@@ -354,15 +344,26 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
               {text}
             </li>
           ))}
+          {scale.unit ? <li className={styles.unit}>{scale.unit}</li> : null}
         </ul>
-        {scale.unit ? <span>{scale.unit}</span> : null}
-        {prepared && prepared.spacingMi > 0 ? (
-          <p className={styles.resolution}>Cells about {formatCellMiles(prepared.spacingMi)} mi wide.</p>
-        ) : null}
+        <ul className={styles.routeKey} aria-label="Route key">
+          <li>
+            <svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true">
+              <line x1="3" y1="5" x2="25" y2="5" stroke="#FFFFFF" strokeWidth="9" strokeLinecap="round" />
+              <line x1="3" y1="5" x2="25" y2="5" stroke="#1D4ED8" strokeWidth="5" strokeLinecap="round" />
+            </svg>
+            Recommended
+          </li>
+          <li>
+            <svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true">
+              <line x1="1" y1="5" x2="27" y2="5" stroke="#475569" strokeWidth="3" strokeDasharray="6 4" />
+            </svg>
+            Other routes
+          </li>
+        </ul>
       </div>
 
       {layer === "wind" ? <p className={styles.note}>Wind only. Load rules apply in the Risk layer.</p> : null}
-      {truckMileText ? <p className={styles.note}>{truckMileText}</p> : null}
       {longTrip ? <p className={styles.note}>The trip continues after +48 h; see the checkpoint table.</p> : null}
     </section>
   );
@@ -371,10 +372,6 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
 /** `prepared` with the zone of the `tz` prop, when given. */
 function withZone(prepared: PreparedHeatmap, tz: string | undefined): PreparedHeatmap {
   return tz && tz !== prepared.tz ? { ...prepared, tz } : prepared;
-}
-
-function formatCellMiles(miles: number): string {
-  return String(Math.round(miles));
 }
 
 /** `Route B truck: mile 212`, only while the truck marker is shown (before arrival). */

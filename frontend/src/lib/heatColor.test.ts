@@ -23,13 +23,13 @@ describe("heatColor: band colors of the Wind, Rain and Snow layers", () => {
       [0xc0, 0x26, 0x2d],
       [0x5b, 0x1a, 0x8c],
     ]);
-    expect(LEVEL_ALPHA).toEqual([0.1, 0.4, 0.45, 0.5, 0.6]);
+    expect(LEVEL_ALPHA).toEqual([0, 0.4, 0.45, 0.5, 0.6]);
   });
 
   it("wind 25 is the Moderate color at alpha 0.40; no interpolation between stops", () => {
     const c = bandColor("wind", 25);
     expect(c).toEqual({ r: 0xf5, g: 0xc5, b: 0x18, a: Math.round(0.4 * 255) });
-    expect(bandColor("wind", 24.999).a).toBe(Math.round(0.1 * 255));
+    expect(bandColor("wind", 24.999).a).toBe(0);
     expect(bandColor("wind", 24.999).g).toBe(0x76);
   });
 
@@ -64,7 +64,7 @@ describe("heatColor: band colors of the Wind, Rain and Snow layers", () => {
   });
 
   it("alphas of the five levels at full coverage", () => {
-    expect([0, 1, 2, 3, 4].map((s) => alphaByte(s))).toEqual([26, 102, 115, 128, 153]);
+    expect([0, 1, 2, 3, 4].map((s) => alphaByte(s))).toEqual([0, 102, 115, 128, 153]);
   });
 });
 

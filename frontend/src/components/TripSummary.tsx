@@ -1,6 +1,7 @@
 import type { PlanRequestEcho, Place } from "../api/types";
 import { formatWeight } from "../lib/format";
 import { isCoordinates } from "../lib/validation";
+import { PencilIcon } from "./icons";
 import { formatDateTime, parseIso } from "../lib/time";
 
 function placeText(p: Place): string {
@@ -36,6 +37,7 @@ export function TripSummary({ request, editing, onToggleEdit }: Props) {
           {formatWeight(request.weight_lb)} · Checkpoint every {request.interval_mi}&nbsp;mi
         </p>
         <button type="button" className="btn btn--secondary btn--sm" aria-expanded={editing} aria-controls="trip-form-region" onClick={onToggleEdit}>
+          <PencilIcon size={14} />
           Edit trip
         </button>
       </div>

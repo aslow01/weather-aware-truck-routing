@@ -15,16 +15,17 @@ export interface LevelInfo {
 }
 
 export const LEVEL_INFO: Readonly<Record<RiskLevel, LevelInfo>> = {
-  low: { label: "Low", fill: "#0F766E", badgeText: "#FFFFFF", alpha: 0.1, radiusSelected: 4, radiusOther: 3 },
+  low: { label: "Low", fill: "#0F766E", badgeText: "#FFFFFF", alpha: 0, radiusSelected: 4, radiusOther: 3 },
   moderate: { label: "Moderate", fill: "#F5C518", badgeText: "#111827", alpha: 0.4, radiusSelected: 5, radiusOther: 4 },
   high: { label: "High", fill: "#EA6A0A", badgeText: "#111827", alpha: 0.45, radiusSelected: 6, radiusOther: 5 },
   severe: { label: "Severe", fill: "#C0262D", badgeText: "#FFFFFF", alpha: 0.5, radiusSelected: 7, radiusOther: 6 },
   no_travel: { label: "No Travel", fill: "#5B1A8C", badgeText: "#FFFFFF", alpha: 0.6, radiusSelected: 8, radiusOther: 7 },
 };
 
-/** One 1.25 px stroke on every checkpoint dot. */
-export const DOT_STROKE = "#111827";
-export const DOT_STROKE_WIDTH = 1.25;
+/** Every checkpoint dot has a white 1.5 px edge and, under it, a thin dark ring (4.8:1 over land), so Moderate yellow is never lost. */
+export const DOT_STROKE = "#FFFFFF";
+export const DOT_STROKE_WIDTH = 1.5;
+export const DOT_RING = { color: "#0D1321", weight: 1, opacity: 0.6, offset: 1.5 } as const;
 
 export function levelLabel(level: RiskLevel): string {
   return LEVEL_INFO[level].label;

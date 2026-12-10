@@ -21,7 +21,7 @@ describe("lib/risk levels", () => {
     expect(LEVELS.map((l) => LEVEL_INFO[l].fill)).toEqual(["#0F766E", "#F5C518", "#EA6A0A", "#C0262D", "#5B1A8C"]);
     expect(LEVELS.map(badgeText)).toEqual(["#FFFFFF", "#111827", "#111827", "#FFFFFF", "#FFFFFF"]);
     expect(LEVELS.map(levelLabel)).toEqual(["Low", "Moderate", "High", "Severe", "No Travel"]);
-    expect(LEVELS.map((l) => LEVEL_INFO[l].alpha)).toEqual([0.1, 0.4, 0.45, 0.5, 0.6]);
+    expect(LEVELS.map((l) => LEVEL_INFO[l].alpha)).toEqual([0, 0.4, 0.45, 0.5, 0.6]);
   });
 
   it("gives dot radii 4/3 ... 8/7 selected/other", () => {

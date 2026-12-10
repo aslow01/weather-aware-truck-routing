@@ -4,6 +4,7 @@ import { LEVEL_INFO } from "../lib/risk";
 import { interleaveStops, stopTitle, stopWhen } from "../lib/stops";
 import { formatTableEta, parseIso, zoneAbbr } from "../lib/time";
 import type { Checkpoint } from "../api/types";
+import { BedIcon, CoffeeIcon } from "./icons";
 
 interface Props {
   route: RouteOption;
@@ -13,8 +14,14 @@ interface Props {
   onMile(index: number, button: HTMLButtonElement): void;
 }
 
-function Badge({ level }: { level: keyof typeof LEVEL_INFO }) {
-  return <span className={`badge badge--${level}`}>{LEVEL_INFO[level].label}</span>;
+/** Level as a dot plus its word: 23 red blocks in a column are noise, the word carries the meaning. */
+function LevelDot({ level }: { level: keyof typeof LEVEL_INFO }) {
+  return (
+    <span className="lvl">
+      <span className="lvl__dot" data-level={level} aria-hidden="true" />
+      {LEVEL_INFO[level].label}
+    </span>
+  );
 }
 
 type Factor = "wind" | "rain" | "snow";
@@ -63,6 +70,7 @@ export function CheckpointTable({ route, tz, openIndex, onMile }: Props) {
               return (
                 <tr key={`stop-${row.stop.start_utc}`} className="cp-table__stop" data-stop={row.stop.kind}>
                   <td colSpan={6}>
+                    {row.stop.kind === "rest_10h" ? <BedIcon size={14} /> : <CoffeeIcon size={14} />}
                     <strong>{stopTitle(row.stop)}</strong> · {stopWhen(row.stop, tz, headerAbbr)} · mile {formatMileMarker(row.stop.mile)}
                   </td>
                 </tr>
@@ -86,7 +94,7 @@ export function CheckpointTable({ route, tz, openIndex, onMile }: Props) {
                 </th>
                 <td className="num">{formatTableEta(parseIso(c.eta_utc), tz, headerAbbr)}</td>
                 <td>
-                  <Badge level={c.level} />
+                  <LevelDot level={c.level} />
                 </td>
                 <td className={wind.className}>{wind.text}</td>
                 <td className={rain.className}>{rain.text}</td>

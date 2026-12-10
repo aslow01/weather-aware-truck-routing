@@ -5,14 +5,15 @@
  * (`setFrame`) the raster is rendered into a reused buffer, `putImageData` on an offscreen canvas, then ONE
  * `drawImage` scales it onto the lattice bounds with smoothing on. Moving the map only repeats the draw step
  * (`moveend`, `zoomend`, `resize`, `viewreset`); the canvas is hidden on `zoomstart`. Slider input is coalesced:
- * the latest `(layer, hour)` wins and at most one `requestAnimationFrame` is pending. No network, no `ctx.filter`.
+ * the latest `(layer, hour)` wins and at most one `requestAnimationFrame` is pending. No network. The draw blurs by about
+ * half a lattice cell (`ctx.filter`, where the browser has it) so the level steps read as weather, not as tiles.
  *
  * `MapView` owns the Leaflet map and one instance of this layer; it forwards `setHeatmap`, `setHeatmapFrame` and
  * `setHeatmapVisible` here.
  */
 import type { Map as LeafletMap } from "leaflet";
 import type { HeatLayer } from "../lib/heatColor";
-import { type PreparedHeatmap, createFrameBuffer, renderFrame } from "./heatRaster";
+import { PIXELS_PER_CELL, type PreparedHeatmap, createFrameBuffer, renderFrame } from "./heatRaster";
 
 export const HEATMAP_PANE = "heatmap";
 export const HEATMAP_PANE_Z_INDEX = "350";
@@ -117,7 +118,12 @@ export function createHeatmapLayer(map: LeafletMap): HeatmapLayerHandle {
     if (w > 0 && h > 0 && !offscreenView) {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
+      // Levels are quantized per cell: a blur of half a cell (on screen) melts the steps. Without `ctx.filter` it is the plain draw.
+      const cellPx = (w * PIXELS_PER_CELL) / prepared.width;
+      const canBlur = "filter" in ctx;
+      if (canBlur) ctx.filter = `blur(${Math.max(2, cellPx * 0.5).toFixed(1)}px)`;
       ctx.drawImage(offscreen, nw.x, nw.y, w, h);
+      if (canBlur) ctx.filter = "none";
     }
     canvas.style.visibility = "visible";
   }

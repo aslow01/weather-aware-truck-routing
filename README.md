@@ -174,6 +174,7 @@ One Docker web service on Render's free plan serves the API and the built fronte
 - Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 - Routing by [OSRM](https://project-osrm.org/) public demo server; geocoding by [Nominatim](https://nominatim.org/).
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), tiles by the OpenStreetMap Foundation. The recorded fixtures are OSM-derived data.
+- Typefaces: [Geist and Geist Mono](https://github.com/vercel/geist-font) by Vercel (SIL Open Font License 1.1), subset to Latin and served from the app itself; the license text is in `frontend/src/assets/fonts/OFL.txt`.
 - Code: MIT, see `LICENSE`.
 
 ## Author

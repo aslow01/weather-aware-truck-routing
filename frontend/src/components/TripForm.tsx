@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from "react";
-import type { ConfigResponse, ExampleTrip } from "../api/types";
+import type { ConfigResponse } from "../api/types";
 import { formatWeightText } from "../lib/weightInput";
 import type { FieldErrors, FieldKey, TripValues } from "../lib/validation";
-import { AlertCircleIcon, SpinnerIcon } from "./icons";
+import { AlertCircleIcon, ArrowRightIcon, SpinnerIcon } from "./icons";
 
 export type FormMode = "booting" | "idle" | "busy-first" | "busy-replan";
 
@@ -15,7 +15,6 @@ interface Props {
   heading: string | null;
   onChange(patch: Partial<TripValues>): void;
   onSubmit(): void;
-  onExample(example: ExampleTrip): void;
 }
 
 export const FIELD_ID: Record<FieldKey, string> = {
@@ -63,7 +62,7 @@ function Field({
   );
 }
 
-export function TripForm({ config, mode, values, errors, zones, heading, onChange, onSubmit, onExample }: Props) {
+export function TripForm({ config, mode, values, errors, zones, heading, onChange, onSubmit }: Props) {
   const intervalHintId = useId();
   const busy = mode === "busy-first" || mode === "busy-replan";
   const disabledSubmit = mode === "booting" || busy;
@@ -84,68 +83,46 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
     >
       {heading ? <h2 className="section-title">{heading}</h2> : null}
 
-      <div className="examples">
-        <p className="examples__label" id="examples-label">
-          Try an example:
-        </p>
-        <div className="examples__chips" role="group" aria-labelledby="examples-label">
-          {(config?.examples ?? []).map((ex) => (
-            <button
-              key={ex.label}
-              type="button"
-              className="chip"
-              disabled={mode !== "idle"}
-              onClick={() => onExample(ex)}
-            >
-              {ex.label}
-              <span className="sr-only">
-                . Plan the example trip {ex.origin} to {ex.destination}
-              </span>
-            </button>
-          ))}
-        </div>
-        {config?.mode === "fixture" ? (
-          <p className="field__hint">Demo mode: only these trips are recorded.</p>
-        ) : null}
+      <div className="itinerary">
+        <Field field="origin" label="Origin" error={errors.origin}>
+          {({ id, describedBy, invalid }) => (
+            <input
+              id={id}
+              className="input"
+              type="text"
+              name="origin"
+              autoComplete="off"
+              maxLength={200}
+              placeholder="City, ST or lat, lon"
+              value={values.origin}
+              readOnly={busy}
+              aria-invalid={invalid || undefined}
+              aria-describedby={describedBy || undefined}
+              onChange={(e) => onChange({ origin: e.target.value })}
+            />
+          )}
+        </Field>
+
+        <Field field="destination" label="Destination" error={errors.destination}>
+          {({ id, describedBy, invalid }) => (
+            <input
+              id={id}
+              className="input"
+              type="text"
+              name="destination"
+              autoComplete="off"
+              maxLength={200}
+              placeholder="City, ST or lat, lon"
+              value={values.destination}
+              readOnly={busy}
+              aria-invalid={invalid || undefined}
+              aria-describedby={describedBy || undefined}
+              onChange={(e) => onChange({ destination: e.target.value })}
+            />
+          )}
+        </Field>
+
       </div>
-
-      <Field field="origin" label="Origin" error={errors.origin}>
-        {({ id, describedBy, invalid }) => (
-          <input
-            id={id}
-            className="input"
-            type="text"
-            name="origin"
-            autoComplete="off"
-            maxLength={200}
-            placeholder="City, ST or lat, lon"
-            value={values.origin}
-            readOnly={busy}
-            aria-invalid={invalid || undefined}
-            aria-describedby={describedBy || undefined}
-            onChange={(e) => onChange({ origin: e.target.value })}
-          />
-        )}
-      </Field>
-
-      <Field field="destination" label="Destination" error={errors.destination}>
-        {({ id, describedBy, invalid }) => (
-          <input
-            id={id}
-            className="input"
-            type="text"
-            name="destination"
-            autoComplete="off"
-            maxLength={200}
-            placeholder="City, ST or lat, lon"
-            value={values.destination}
-            readOnly={busy}
-            aria-invalid={invalid || undefined}
-            aria-describedby={describedBy || undefined}
-            onChange={(e) => onChange({ destination: e.target.value })}
-          />
-        )}
-      </Field>
 
       <Field field="departure" label="Departure" hint="Up to 5 days ahead (forecast limit)." error={errors.departure}>
         {({ id, describedBy, invalid }) => (
@@ -243,9 +220,10 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
         ) : null}
       </fieldset>
 
-      <button type="submit" className="btn btn--primary btn--block" aria-disabled={disabledSubmit || undefined}>
+      <button type="submit" className={busy ? "btn btn--primary btn--block is-busy" : "btn btn--primary btn--block"} aria-disabled={disabledSubmit || undefined}>
         {busy ? <SpinnerIcon size={16} /> : null}
         <span>{submitLabel}</span>
+        {busy || mode === "booting" ? null : <ArrowRightIcon size={16} className="btn__arrow" />}
       </button>
     </form>
   );

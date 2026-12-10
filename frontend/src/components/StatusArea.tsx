@@ -1,4 +1,4 @@
-import { AlertCircleIcon, InfoIcon, SpinnerIcon } from "./icons";
+import { AlertCircleIcon, InfoIcon, RotateCwIcon, SpinnerIcon } from "./icons";
 
 export interface StatusError {
   message: string;
@@ -26,28 +26,30 @@ export function StatusArea({ liveMessage, bootSlow, bootError, loading, slow, er
 
       {bootError ? (
         <div className="alert" role="alert">
-          <AlertCircleIcon size={20} />
+          <AlertCircleIcon size={18} />
           <div className="alert__body">
             <p>{bootError}</p>
             <button type="button" className="btn btn--secondary btn--sm" onClick={onBootRetry}>
+              <RotateCwIcon size={14} />
               Try again
             </button>
           </div>
         </div>
       ) : bootSlow ? (
-        <p className="note note--info">
-          <InfoIcon size={16} />
+        <p className="note note--boot">
+          <SpinnerIcon size={14} />
           <span>Connecting to the server. The free server may be waking up. This can take up to a minute.</span>
         </p>
       ) : null}
 
       {error ? (
         <div className="alert" role="alert">
-          <AlertCircleIcon size={20} />
+          <AlertCircleIcon size={18} />
           <div className="alert__body">
             <p>{error.message}</p>
             {error.retry ? (
               <button type="button" className="btn btn--secondary btn--sm" onClick={onRetry}>
+                <RotateCwIcon size={14} />
                 Try again
               </button>
             ) : null}
@@ -69,7 +71,10 @@ export function StatusArea({ liveMessage, bootSlow, bootError, loading, slow, er
             </li>
           </ol>
           <p className="loading-steps__usual">Usually 3–8 seconds.</p>
-          {slow ? <p className="loading-steps__slow">The free server may be waking up. This can take up to a minute.</p> : null}
+          {slow ? <p className="loading-steps__slow">
+              <InfoIcon size={14} />
+              <span>The free server may be waking up. This can take up to a minute.</span>
+            </p> : null}
         </div>
       ) : null}
 
@@ -84,7 +89,7 @@ export function InfoNotes({ notes }: { notes: string[] }) {
     <div className="info-notes">
       {notes.map((n) => (
         <p key={n} className="note note--info">
-          <InfoIcon size={16} />
+          <InfoIcon size={14} />
           <span>{n}</span>
         </p>
       ))}

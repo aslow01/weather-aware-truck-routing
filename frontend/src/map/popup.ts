@@ -76,9 +76,10 @@ export function levelBadge(level: RiskLevel): HTMLSpanElement {
 
 export function renderPopup(m: PopupModel): HTMLElement {
   const root = el("div", "cp-popup");
+  root.dataset["level"] = m.level;
   root.append(el("div", "cp-popup__title", m.title));
   const head = el("div", "cp-popup__head");
-  head.append(levelBadge(m.level), el("span", "num", m.mileLine));
+  head.append(levelBadge(m.level), el("span", "num mono", m.mileLine));
   root.append(head);
 
   const dl = el("dl", "cp-popup__facts");

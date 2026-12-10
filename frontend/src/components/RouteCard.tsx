@@ -4,7 +4,7 @@ import { NBSP, formatAvgRisk, formatDuration, formatMiles, formatStops } from ".
 import { levelLabel } from "../lib/risk";
 import { formatDateTime, parseIso } from "../lib/time";
 import { CheckpointTable } from "./CheckpointTable";
-import { ChevronIcon } from "./icons";
+import { ChevronIcon, CoffeeIcon } from "./icons";
 import { MilesByLevel } from "./MilesByLevel";
 import { RiskStrip } from "./RiskStrip";
 
@@ -76,8 +76,17 @@ export function RouteCard({ route, tz, selected, openIndex, focusRequest, onSele
     >
       <button type="button" className="card__select" aria-pressed={selected} aria-label={`Show Route ${route.id} on the map`} onClick={() => onSelect(route.id)}>
         <span className="card__head">
+          <span className="card__letter" aria-hidden="true">
+            {route.id}
+          </span>
           <span className="card__title">Route {route.id}</span>
-          {route.recommended ? <span className="tag tag--recommended">Recommended</span> : <span className="tag">Rank {route.rank}</span>}
+          {route.recommended ? (
+            <span className="tag tag--recommended">
+              <span aria-hidden="true">★ </span>Recommended
+            </span>
+          ) : (
+            <span className="tag">Rank {route.rank}</span>
+          )}
           {selected ? <span className="card__onmap">On map</span> : null}
         </span>
         <span className="card__name">{routeSubtitle(route)}</span>
@@ -85,7 +94,12 @@ export function RouteCard({ route, tz, selected, openIndex, focusRequest, onSele
           {formatDuration(route.duration_s)} · {formatMiles(route.distance_mi)}
         </span>
         <span className="card__arrives num">Arrives {formatDateTime(parseIso(route.arrival_utc), tz)}</span>
-        {stops ? <span className="card__stops">{stops}</span> : null}
+        {stops ? (
+          <span className="card__stops">
+            <CoffeeIcon size={14} />
+            {stops}
+          </span>
+        ) : null}
       </button>
 
       <div className="card__body">
@@ -118,6 +132,7 @@ export function CardSkeleton() {
       <span className="skeleton__line" />
       <span className="skeleton__line skeleton__line--short" />
       <span className="skeleton__bar" />
+      <span className="skeleton__line" />
     </div>
   );
 }

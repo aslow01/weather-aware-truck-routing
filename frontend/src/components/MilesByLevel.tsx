@@ -10,6 +10,7 @@ export function MilesByLevel({ miles }: { miles: Miles }) {
         <tr>
           {LEVELS.map((l) => (
             <th key={l} scope="col">
+              <span className="swatch" data-level={l} aria-hidden="true" />
               {levelLabel(l)}
             </th>
           ))}

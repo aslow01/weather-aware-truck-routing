@@ -96,7 +96,7 @@ test.describe("plan", () => {
     const total = counts.reduce((a, b) => a + b, 0);
     await expect(page.getByRole("region", { name: "Route map" })).toHaveAttribute("data-marker-count", String(total));
     for (const level of ["Low", "Moderate", "High", "Severe", "No Travel"]) {
-      await expect(page.locator(".legend__levels").getByText(level, { exact: true })).toBeVisible();
+      await expect(page.getByRole("list", { name: "Risk scale" }).getByText(level, { exact: true })).toBeVisible();
     }
     await expect(page.getByText("© OpenStreetMap contributors", { exact: false }).first()).toBeVisible();
     await expect(page.getByText("Weather: Open-Meteo.com").first()).toBeVisible();

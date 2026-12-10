@@ -5,11 +5,13 @@ import { AppFooter } from "./components/AppFooter";
 import { AppHeader } from "./components/AppHeader";
 import { AssumptionsNote } from "./components/AssumptionsNote";
 import { HeatmapDock, type HeatState } from "./components/HeatmapDock";
+import { Hero } from "./components/Hero";
 import { MapLegend } from "./components/MapLegend";
 import { MapView } from "./components/MapView";
 import { BannerSkeleton, RecommendationBanner } from "./components/RecommendationBanner";
 import type { FocusRequest } from "./components/RouteCard";
 import { RouteList } from "./components/RouteList";
+import { SpinnerIcon } from "./components/icons";
 import { SkipLinks } from "./components/SkipLinks";
 import { InfoNotes, StatusArea, type StatusError } from "./components/StatusArea";
 import { FIELD_ID, TripForm, type FormMode } from "./components/TripForm";
@@ -21,7 +23,11 @@ import { type ClientClock, browserZone, makeClock, nextFullHour, zoneOptions } f
 import type { MapController, Insets } from "./map/mapController";
 import { HeatmapDataError, prepareHeatmap } from "./map/heatRaster";
 
+/* Basemap: OpenStreetMap tiles (no API key), toned down in CSS so the weather is the only color on the map.
+   VITE_TILE_URL switches provider; VITE_TILE_LABELS_URL adds a labels-only layer drawn above the heatmap (off by default).
+   CARTO Positron would be the natural light basemap, but its free tier now answers with "API key required" watermarks. */
 const TILE_URL = (import.meta.env["VITE_TILE_URL"] as string | undefined) || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE_LABELS_URL = (import.meta.env["VITE_TILE_LABELS_URL"] as string | undefined) ?? "";
 const ATTRIBUTION_HTML =
   '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>';
 const DEFAULT_ATTRIBUTION =
@@ -117,6 +123,8 @@ export default function App() {
   const [openCp, setOpenCp] = useState<{ routeId: RouteId; index: number } | null>(null);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [headlineNonce, setHeadlineNonce] = useState(0);
+  const [runningExample, setRunningExample] = useState<string | null>(null);
+  const [hoverExample, setHoverExample] = useState<ExampleTrip | null>(null);
 
   const zones = useMemo(() => zoneOptions(browserZone()), []);
   selectedRef.current = selectedId;
@@ -267,6 +275,21 @@ export default function App() {
     mapRef.current?.setPlan(plan.data, selectedRef.current);
   }, [plan.data]);
 
+  /* ---- empty map: the example trips as preview arcs, lit while their card is hovered or its plan runs ---- */
+  useEffect(() => {
+    mapRef.current?.setExamples(config?.examples ?? []);
+  }, [config]);
+  const litExample = hoverExample?.label ?? (plan.status === "loading" ? runningExample : null);
+  useEffect(() => {
+    mapRef.current?.highlightExample(litExample);
+  }, [litExample]);
+
+  /* ---- narrow: the loading card has to be on screen (wide has the pill on the map) ---- */
+  useEffect(() => {
+    if (plan.status !== "loading" || window.matchMedia(WIDE).matches) return;
+    document.querySelector(".loading-steps")?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+  }, [plan.status, reduced]);
+
   /* ---- focus the headline after a successful plan ---- */
   useEffect(() => {
     if (headlineNonce === 0) return;
@@ -308,6 +331,8 @@ export default function App() {
         departure: nextFullHour(clock.now(), ex.tz),
       };
       setValues(next);
+      setRunningExample(ex.label);
+      setHoverExample(null);
       submit(next);
     },
     [submit, values],
@@ -398,6 +423,9 @@ export default function App() {
         {hasResults && data ? (
           <TripSummary request={data.request} editing={editing} onToggleEdit={onToggleEdit} />
         ) : null}
+        {!hasResults ? (
+          <Hero config={config} mode={mode} running={runningExample} onExample={onExample} onPreview={setHoverExample} />
+        ) : null}
         {showForm ? (
           <div id="trip-form-region" className="panel-block">
             <TripForm
@@ -408,8 +436,10 @@ export default function App() {
               zones={zones}
               heading={hasResults ? null : "Plan a trip"}
               onChange={onChange}
-              onSubmit={() => submit(values)}
-              onExample={onExample}
+              onSubmit={() => {
+                setRunningExample(null);
+                submit(values);
+              }}
             />
           </div>
         ) : null}
@@ -448,14 +478,21 @@ export default function App() {
         ) : null}
 
         <div className={hasResults ? "map-section map-section--results" : "map-section"}>
-          {hasResults ? <MapLegend legendRef={legendRef} /> : null}
+          {hasResults ? <MapLegend legendRef={legendRef} cellMi={heat.prepared && heat.prepared.spacingMi > 0 ? Math.round(heat.prepared.spacingMi) : null} /> : null}
           <MapView
             mapRef={mapRef}
             tileUrl={TILE_URL}
+            labelsUrl={TILE_LABELS_URL}
             attributionHtml={ATTRIBUTION_HTML}
             reducedMotion={reduced}
             handlers={handlers}
           />
+          {plan.status === "loading" ? (
+            <div className="map-pill" aria-hidden="true">
+              <SpinnerIcon size={14} />
+              <span>Finding places, routes and weather…</span>
+            </div>
+          ) : null}
           <div className="dock-slot" ref={dockRef} hidden={heat.status === "idle"}>
             <HeatmapDock
               heat={heat}
