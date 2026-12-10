@@ -16,6 +16,10 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method !== "GET") return json(405, "Only GET.");
+    // Per-client limit, so nobody can spend the relay's upstream quota.
+    const client = request.headers.get("CF-Connecting-IP") || "unknown";
+    const { success } = await env.LIMITER.limit({ key: client });
+    if (!success) return json(429, "Too many requests.");
     if (url.pathname !== "/v1/forecast") return json(404, "Not found.");
     if (url.search.length > MAX_QUERY) return json(414, "Query too long.");
     for (const key of url.searchParams.keys()) {
@@ -28,7 +32,10 @@ export default {
     const hit = await cache.match(cacheKey);
     if (hit) return hit;
     const answer = await fetch(upstream, {
-      headers: { "User-Agent": request.headers.get("User-Agent") || "weather-aware-truck-routing" },
+      headers: {
+        "User-Agent":
+          "weather-aware-truck-routing-relay/1.0 (+https://github.com/aslow01/weather-aware-truck-routing)",
+      },
     });
     const response = new Response(answer.body, answer);
     response.headers.delete("Set-Cookie");

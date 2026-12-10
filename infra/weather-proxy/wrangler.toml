@@ -3,3 +3,9 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
 routes = [{ pattern = "clima.matiasormeno.com.ar", custom_domain = true }]
+
+# 120 forecast calls per minute per client IP (a plan makes a few; the heatmap up to ~10).
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
