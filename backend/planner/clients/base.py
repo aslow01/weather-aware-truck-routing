@@ -5,6 +5,7 @@ Adapters turn upstream payloads into the domain's `RawRoute` and `WeatherSeries`
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Iterable, Sequence
@@ -16,6 +17,8 @@ import requests
 
 from ..domain.models import RawRoute, WeatherSeries
 from ..errors import UpstreamError, UpstreamTimeout
+
+logger = logging.getLogger(__name__)
 
 Cell = tuple[int, int]  # (ilat, ilon) of a 0.05 degree weather cell
 
@@ -183,6 +186,7 @@ class HttpHelper:
     ) -> tuple[int, Any]:
         """Return (status, parsed JSON) for an accepted status; otherwise raise an upstream error."""
         url = self._base_url + path
+        where = "/" + path.strip("/").split("/", 1)[0]  # OSRM paths carry coordinates: log the first segment
         attempt = 0
         timed_out = False
         while True:
@@ -201,13 +205,27 @@ class HttpHelper:
                 )
             except requests.Timeout:
                 timed_out = True
-            except requests.RequestException:
+                logger.warning("upstream %s %s timeout (attempt %d)", self.service, where, attempt + 1)
+            except requests.RequestException as exc:
                 timed_out = False
+                logger.warning(
+                    "upstream %s %s %s (attempt %d)", self.service, where, type(exc).__name__, attempt + 1
+                )
             else:
                 status = response.status_code
                 if status in accept:
                     return status, self._parse(response)
                 timed_out = False
+                # First path segment only, never the query string (both can carry the user's places).
+                # The body of an upstream error is the upstream's own message, cut short.
+                logger.warning(
+                    "upstream %s %s status %d (attempt %d): %.200s",
+                    self.service,
+                    where,
+                    status,
+                    attempt + 1,
+                    getattr(response, "text", ""),
+                )
                 if status == 429:
                     wait = self._rate_limit_wait(response, attempt)
                 elif status < 500:
