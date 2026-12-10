@@ -1,0 +1,5 @@
+name = "weather-aware-truck-routing-forecast"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "clima.matiasormeno.com.ar", custom_domain = true }]

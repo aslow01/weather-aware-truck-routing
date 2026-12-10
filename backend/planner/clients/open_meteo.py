@@ -67,11 +67,18 @@ def parse_series(entry: Any) -> WeatherSeries:
 class OpenMeteoProvider:
     source = "open-meteo"
 
-    def __init__(self, mode: str, user_agent: str, clock: Clock, session: Any | None = None) -> None:
+    def __init__(
+        self,
+        mode: str,
+        user_agent: str,
+        clock: Clock,
+        session: Any | None = None,
+        base_url: str = BASE_URL,
+    ) -> None:
         self._mode = mode
         self._http = HttpHelper(
             service=SERVICE,
-            base_url=BASE_URL,
+            base_url=base_url,
             user_agent=user_agent,
             timeouts=(3.0, 15.0),
             policy=RetryPolicy(retries=2, backoff_s=(0.5, 1.5), retry_after_cap_s=3.0),

@@ -50,7 +50,7 @@ def _live_parts() -> dict[str, Any]:
                 HttpGeocodeTransport(agent, clock), "live", countries, load_seeds(settings.WTR_FIXTURES_DIR)
             )
             _live["router"] = OsrmRouter(HttpOsrmTransport(agent, clock), "live")
-            _live["weather"] = OpenMeteoProvider("live", agent, clock)
+            _live["weather"] = OpenMeteoProvider("live", agent, clock, base_url=settings.WTR_OPEN_METEO_URL)
         return _live
 
 

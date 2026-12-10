@@ -52,6 +52,9 @@ if WTR_MODE not in ("live", "fixture"):
     raise ImproperlyConfigured("WTR_MODE must be 'live' or 'fixture'.")
 WTR_FIXED_NOW = _env("WTR_FIXED_NOW", "2026-12-10T15:00:00Z" if WTR_MODE == "fixture" else "")
 WTR_USER_AGENT = _env("WTR_USER_AGENT", "weather-aware-truck-routing/1.1")
+# Forecast host. The hosted demo points it at a small relay (infra/weather-proxy) because the free
+# tier limits requests per IP address and a shared cloud IP can exhaust the daily limit.
+WTR_OPEN_METEO_URL = _env("WTR_OPEN_METEO_URL", "https://api.open-meteo.com")
 WTR_GEOCODE_COUNTRIES = _env("WTR_GEOCODE_COUNTRIES", "us,ca")
 WTR_TRUCK_MAX_SPEED_MPH = float(_env("WTR_TRUCK_MAX_SPEED_MPH", "65"))
 WTR_TILE_HOSTS = _env_list("WTR_TILE_HOSTS", "https://tile.openstreetmap.org")

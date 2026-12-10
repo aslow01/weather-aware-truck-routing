@@ -14,3 +14,5 @@ services:
         value: live
       - key: WTR_USER_AGENT
         value: weather-aware-truck-routing/1.1 (+https://github.com/aslow01/weather-aware-truck-routing)
+      - key: WTR_OPEN_METEO_URL
+        value: https://clima.matiasormeno.com.ar
