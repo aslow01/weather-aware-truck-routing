@@ -1,0 +1,34 @@
+import type { MilesByLevel as Miles } from "../api/types";
+import { formatMilesNumber } from "../lib/format";
+import { LEVELS, levelLabel } from "../lib/risk";
+
+export function MilesByLevel({ miles }: { miles: Miles }) {
+  return (
+    <table className="miles">
+      <caption className="sr-only">Miles by risk level</caption>
+      <thead>
+        <tr>
+          {LEVELS.map((l) => (
+            <th key={l} scope="col">
+              {levelLabel(l)}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          {LEVELS.map((l) => {
+            const v = miles[l];
+            const cls = v === 0 ? "is-zero" : l === "severe" || l === "no_travel" ? "is-strong" : "";
+            return (
+              <td key={l} className={`num ${cls}`}>
+                {formatMilesNumber(v)}
+                {l === "no_travel" ? <span className="miles__unit">{"\u00A0"}mi</span> : null}
+              </td>
+            );
+          })}
+        </tr>
+      </tbody>
+    </table>
+  );
+}

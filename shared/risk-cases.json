@@ -1,0 +1,1328 @@
+{
+ "description": "Risk classification cases. Values are exact (converted) mph and in/hr.",
+ "cases": [
+  {
+   "id": "A-wind-0",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-wind-24",
+   "wind_mph": 24.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-wind-25",
+   "wind_mph": 25.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-wind-34",
+   "wind_mph": 34.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-wind-35",
+   "wind_mph": 35.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-wind-44",
+   "wind_mph": 44.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-wind-45",
+   "wind_mph": 45.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-wind-54",
+   "wind_mph": 54.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-wind-55",
+   "wind_mph": 55.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-wind-120",
+   "wind_mph": 120.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-0.00",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-0.09",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.09,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-0.10",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.1,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-0.24",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.24,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-0.25",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.25,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-0.49",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.49,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-0.50",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.5,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-0.99",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.99,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-1.00",
+   "wind_mph": 0.0,
+   "rain_in_hr": 1.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-1.01",
+   "wind_mph": 0.0,
+   "rain_in_hr": 1.01,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-rain-5.00",
+   "wind_mph": 0.0,
+   "rain_in_hr": 5.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-0.00",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-0.49",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.49,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-0.50",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.5,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-0.99",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.99,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-1.00",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 1.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-1.99",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 1.99,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-2.00",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 2.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-2.99",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 2.99,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-3.00",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 3.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-3.01",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 3.01,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "A-snow-10.00",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 10.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-40.2kmh",
+   "wind_mph": 24.979121927940824,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-40.3kmh",
+   "wind_mph": 25.04125904716456,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-56.3kmh",
+   "wind_mph": 34.9831981229619,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-56.4kmh",
+   "wind_mph": 35.04533524218564,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-72.4kmh",
+   "wind_mph": 44.98727431798298,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-72.5kmh",
+   "wind_mph": 45.049411437206714,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-88.5kmh",
+   "wind_mph": 54.99135051300406,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-88.6kmh",
+   "wind_mph": 55.05348763222779,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-24.5mph",
+   "wind_mph": 24.5,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-24.99mph",
+   "wind_mph": 24.99,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-25.0mph",
+   "wind_mph": 25.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-34.5mph",
+   "wind_mph": 34.5,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-34.99mph",
+   "wind_mph": 34.99,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-35.0mph",
+   "wind_mph": 35.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-44.5mph",
+   "wind_mph": 44.5,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-44.99mph",
+   "wind_mph": 44.99,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-45.0mph",
+   "wind_mph": 45.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-54.5mph",
+   "wind_mph": 54.5,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-54.99mph",
+   "wind_mph": 54.99,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-wind-55.0mph",
+   "wind_mph": 55.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-2.5mm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0984251968503937,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-2.6mm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.10236220472440945,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-6.3mm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.24803149606299213,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-6.4mm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.25196850393700787,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-12.6mm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.49606299212598426,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-12.7mm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.5,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-25.4mm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 1.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-25.5mm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 1.0039370078740157,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-1.3+1.2mm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0984251968503937,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-0.094",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.094,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-0.095",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.095,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-0.244",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.244,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-0.245",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.245,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-0.494",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.494,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-0.495",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.495,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-1.004",
+   "wind_mph": 0.0,
+   "rain_in_hr": 1.004,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-rain-1.005",
+   "wind_mph": 0.0,
+   "rain_in_hr": 1.005,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-1.26cm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.49606299212598426,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-1.27cm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.5,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-2.53cm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.9960629921259843,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-2.54cm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 1.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-5.07cm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 1.9960629921259843,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-5.08cm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 2.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-7.62cm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 3.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-7.63cm",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 3.0039370078740157,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-0.494",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.494,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-0.495",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.495,
+   "weight_lb": 0,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-0.994",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.994,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-0.995",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.995,
+   "weight_lb": 0,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-1.994",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 1.994,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-1.995",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 1.995,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-3.004",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 3.004,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "B-snow-3.005",
+   "wind_mph": 0.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 3.005,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-24mph-30000lb",
+   "wind_mph": 24.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-24mph-30001lb",
+   "wind_mph": 24.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30001,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-24mph-40000lb",
+   "wind_mph": 24.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-24mph-40001lb",
+   "wind_mph": 24.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-25mph-30000lb",
+   "wind_mph": 25.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-25mph-30001lb",
+   "wind_mph": 25.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30001,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-25mph-40000lb",
+   "wind_mph": 25.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-25mph-40001lb",
+   "wind_mph": 25.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-34mph-30000lb",
+   "wind_mph": 34.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-34mph-30001lb",
+   "wind_mph": 34.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30001,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-34mph-40000lb",
+   "wind_mph": 34.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-34mph-40001lb",
+   "wind_mph": 34.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-35mph-30000lb",
+   "wind_mph": 35.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-35mph-30001lb",
+   "wind_mph": 35.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30001,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-35mph-40000lb",
+   "wind_mph": 35.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-35mph-40001lb",
+   "wind_mph": 35.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "severe",
+   "load_rule": "severe_wind_35_44_over_40000_lb"
+  },
+  {
+   "id": "load-44mph-30000lb",
+   "wind_mph": 44.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-44mph-30001lb",
+   "wind_mph": 44.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30001,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-44mph-40000lb",
+   "wind_mph": 44.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-44mph-40001lb",
+   "wind_mph": 44.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "severe",
+   "load_rule": "severe_wind_35_44_over_40000_lb"
+  },
+  {
+   "id": "load-45mph-30000lb",
+   "wind_mph": 45.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-45mph-30001lb",
+   "wind_mph": 45.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30001,
+   "level": "no_travel",
+   "load_rule": "no_travel_wind_45_54_over_30000_lb"
+  },
+  {
+   "id": "load-45mph-40000lb",
+   "wind_mph": 45.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "no_travel",
+   "load_rule": "no_travel_wind_45_54_over_30000_lb"
+  },
+  {
+   "id": "load-45mph-40001lb",
+   "wind_mph": 45.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "no_travel",
+   "load_rule": "no_travel_wind_45_54_over_30000_lb"
+  },
+  {
+   "id": "load-54mph-30000lb",
+   "wind_mph": 54.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-54mph-30001lb",
+   "wind_mph": 54.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30001,
+   "level": "no_travel",
+   "load_rule": "no_travel_wind_45_54_over_30000_lb"
+  },
+  {
+   "id": "load-54mph-40000lb",
+   "wind_mph": 54.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "no_travel",
+   "load_rule": "no_travel_wind_45_54_over_30000_lb"
+  },
+  {
+   "id": "load-54mph-40001lb",
+   "wind_mph": 54.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "no_travel",
+   "load_rule": "no_travel_wind_45_54_over_30000_lb"
+  },
+  {
+   "id": "load-55mph-30000lb",
+   "wind_mph": 55.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-55mph-30001lb",
+   "wind_mph": 55.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30001,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-55mph-40000lb",
+   "wind_mph": 55.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-55mph-40001lb",
+   "wind_mph": 55.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-40mph-0lb",
+   "wind_mph": 40.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-40mph-150000lb",
+   "wind_mph": 40.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 150000,
+   "level": "severe",
+   "load_rule": "severe_wind_35_44_over_40000_lb"
+  },
+  {
+   "id": "load-50mph-0lb",
+   "wind_mph": 50.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-50mph-150000lb",
+   "wind_mph": 50.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 150000,
+   "level": "no_travel",
+   "load_rule": "no_travel_wind_45_54_over_30000_lb"
+  },
+  {
+   "id": "load-60mph-0lb",
+   "wind_mph": 60.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 0,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-60mph-150000lb",
+   "wind_mph": 60.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 150000,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-44.99mph-35000lb",
+   "wind_mph": 44.99,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 35000,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "load-45.00mph-35000lb",
+   "wind_mph": 45.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 35000,
+   "level": "no_travel",
+   "load_rule": "no_travel_wind_45_54_over_30000_lb"
+  },
+  {
+   "id": "load-wind10-rain0.30-150000lb",
+   "wind_mph": 10.0,
+   "rain_in_hr": 0.3,
+   "snow_in_hr": 0.0,
+   "weight_lb": 150000,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "combo-wind40-45000lb-snow2.5",
+   "wind_mph": 40.0,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 2.5,
+   "weight_lb": 45000,
+   "level": "severe",
+   "load_rule": "severe_wind_35_44_over_40000_lb"
+  },
+  {
+   "id": "random-01",
+   "wind_mph": 58.247,
+   "rain_in_hr": 0.4512,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-02",
+   "wind_mph": 21.653,
+   "rain_in_hr": 0.1633,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-03",
+   "wind_mph": 31.447,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30001,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-04",
+   "wind_mph": 66.913,
+   "rain_in_hr": 0.1592,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-05",
+   "wind_mph": 39.731,
+   "rain_in_hr": 0.4828,
+   "snow_in_hr": 1.653,
+   "weight_lb": 0,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-06",
+   "wind_mph": 24.496,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 80000,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-07",
+   "wind_mph": 18.747,
+   "rain_in_hr": 0.5198,
+   "snow_in_hr": 0.5827,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-08",
+   "wind_mph": 27.581,
+   "rain_in_hr": 0.65,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-09",
+   "wind_mph": 51.6,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 1.9935,
+   "weight_lb": 0,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-10",
+   "wind_mph": 66.844,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-11",
+   "wind_mph": 38.927,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-12",
+   "wind_mph": 16.23,
+   "rain_in_hr": 1.042,
+   "snow_in_hr": 0.4606,
+   "weight_lb": 30001,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-13",
+   "wind_mph": 0.308,
+   "rain_in_hr": 0.9854,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40000,
+   "level": "severe",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-14",
+   "wind_mph": 1.309,
+   "rain_in_hr": 0.4322,
+   "snow_in_hr": 1.2143,
+   "weight_lb": 150000,
+   "level": "high",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-15",
+   "wind_mph": 20.581,
+   "rain_in_hr": 0.1436,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "moderate",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-16",
+   "wind_mph": 56.483,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 1.4086,
+   "weight_lb": 40001,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-17",
+   "wind_mph": 21.873,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 150000,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-18",
+   "wind_mph": 22.236,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 40001,
+   "level": "low",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-19",
+   "wind_mph": 67.673,
+   "rain_in_hr": 0.8514,
+   "snow_in_hr": 0.0,
+   "weight_lb": 80000,
+   "level": "no_travel",
+   "load_rule": "none"
+  },
+  {
+   "id": "random-20",
+   "wind_mph": 10.41,
+   "rain_in_hr": 0.0,
+   "snow_in_hr": 0.0,
+   "weight_lb": 30000,
+   "level": "low",
+   "load_rule": "none"
+  }
+ ]
+}

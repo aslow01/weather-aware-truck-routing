@@ -1,0 +1,106 @@
+import type { LoadRule, RiskLevel, RiskScore } from "../api/types";
+
+/** Ordered from least to most severe. The index is the risk score. */
+export const LEVELS: readonly RiskLevel[] = ["low", "moderate", "high", "severe", "no_travel"];
+
+export interface LevelInfo {
+  label: string;
+  fill: string;
+  badgeText: string;
+  /** Heatmap alpha for this level. */
+  alpha: number;
+  /** Dot radius in px when the route is selected / not selected. */
+  radiusSelected: number;
+  radiusOther: number;
+}
+
+export const LEVEL_INFO: Readonly<Record<RiskLevel, LevelInfo>> = {
+  low: { label: "Low", fill: "#0F766E", badgeText: "#FFFFFF", alpha: 0.1, radiusSelected: 4, radiusOther: 3 },
+  moderate: { label: "Moderate", fill: "#F5C518", badgeText: "#111827", alpha: 0.4, radiusSelected: 5, radiusOther: 4 },
+  high: { label: "High", fill: "#EA6A0A", badgeText: "#111827", alpha: 0.45, radiusSelected: 6, radiusOther: 5 },
+  severe: { label: "Severe", fill: "#C0262D", badgeText: "#FFFFFF", alpha: 0.5, radiusSelected: 7, radiusOther: 6 },
+  no_travel: { label: "No Travel", fill: "#5B1A8C", badgeText: "#FFFFFF", alpha: 0.6, radiusSelected: 8, radiusOther: 7 },
+};
+
+/** One 1.25 px stroke on every checkpoint dot. */
+export const DOT_STROKE = "#111827";
+export const DOT_STROKE_WIDTH = 1.25;
+
+export function levelLabel(level: RiskLevel): string {
+  return LEVEL_INFO[level].label;
+}
+export function levelFill(level: RiskLevel): string {
+  return LEVEL_INFO[level].fill;
+}
+export function badgeText(level: RiskLevel): string {
+  return LEVEL_INFO[level].badgeText;
+}
+export function dotRadius(level: RiskLevel, selected: boolean): number {
+  const i = LEVEL_INFO[level];
+  return selected ? i.radiusSelected : i.radiusOther;
+}
+export function levelScore(level: RiskLevel): RiskScore {
+  return LEVELS.indexOf(level) as RiskScore;
+}
+export function levelFromScore(score: number): RiskLevel {
+  return LEVELS[Math.max(0, Math.min(4, Math.trunc(score)))] ?? "low";
+}
+
+/* ---- Mirror of the backend risk rules (backend/planner/domain/risk.py). Exact values, half-open bands. ---- */
+
+export function windTableScore(mph: number): RiskScore {
+  if (mph >= 55) return 4;
+  if (mph >= 45) return 3;
+  if (mph >= 35) return 2;
+  if (mph >= 25) return 1;
+  return 0;
+}
+
+export function rainScore(inHr: number): RiskScore {
+  if (inHr > 1.0) return 4;
+  if (inHr >= 0.5) return 3;
+  if (inHr >= 0.25) return 2;
+  if (inHr >= 0.1) return 1;
+  return 0;
+}
+
+export function snowScore(inHr: number): RiskScore {
+  if (inHr > 3.0) return 4;
+  if (inHr >= 2.0) return 3;
+  if (inHr >= 1.0) return 2;
+  if (inHr >= 0.5) return 1;
+  return 0;
+}
+
+export const windTableLevel = (mph: number): RiskLevel => levelFromScore(windTableScore(mph));
+export const rainLevel = (inHr: number): RiskLevel => levelFromScore(rainScore(inHr));
+export const snowLevel = (inHr: number): RiskLevel => levelFromScore(snowScore(inHr));
+
+export interface Classification {
+  level: RiskLevel;
+  score: RiskScore;
+  loadRule: LoadRule;
+}
+
+/** Wind score after the load rules (they only raise it) and the rule that fired. */
+function windWithLoad(mph: number, weightLb: number): { score: RiskScore; rule: LoadRule } {
+  const table = windTableScore(mph);
+  if (table === 3 && weightLb > 30000) return { score: 4, rule: "no_travel_wind_45_54_over_30000_lb" };
+  if (table === 2 && weightLb > 40000) return { score: 3, rule: "severe_wind_35_44_over_40000_lb" };
+  return { score: table, rule: "none" };
+}
+
+/**
+ * Checkpoint level from raw values: max(wind after load, rain, snow) by score.
+ * Used to draw the heatmap; every decision still comes from the server.
+ */
+export function classify(windMph: number, rainInHr: number, snowInHr: number, weightLb: number): Classification {
+  const w = windWithLoad(windMph, weightLb);
+  const score = Math.max(w.score, rainScore(rainInHr), snowScore(snowInHr)) as RiskScore;
+  return { level: levelFromScore(score), score, loadRule: w.rule };
+}
+
+/** Allocation-free variant for per-pixel use. */
+export function classifyScore(windMph: number, rainInHr: number, snowInHr: number, weightLb: number): RiskScore {
+  return Math.max(windWithLoad(windMph, weightLb).score, rainScore(rainInHr), snowScore(snowInHr)) as RiskScore;
+}

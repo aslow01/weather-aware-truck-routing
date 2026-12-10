@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "route_not_found",
+    "message": "No road route connects these places."
+  }
+}

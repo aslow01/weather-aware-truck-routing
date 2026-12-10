@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "same_location",
+    "message": "Some fields are not valid.",
+    "fields": {
+      "origin": "Origin and destination are the same place.",
+      "destination": "Origin and destination are the same place."
+    }
+  }
+}

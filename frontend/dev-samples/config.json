@@ -1,0 +1,37 @@
+{
+  "now_utc": "2026-12-10T15:00:00Z",
+  "mode": "fixture",
+  "intervals_mi": [
+    10,
+    25,
+    50
+  ],
+  "default_interval_mi": 25,
+  "departure_window_utc": {
+    "min": "2026-12-10T14:00:00Z",
+    "max": "2026-12-15T15:00:00Z"
+  },
+  "weight_lb": {
+    "min": 0,
+    "max": 150000,
+    "default": 35000
+  },
+  "heatmap_max_hour": 48,
+  "examples": [
+    {
+      "label": "Denver → Salt Lake City",
+      "origin": "Denver, CO",
+      "destination": "Salt Lake City, UT",
+      "tz": "America/Denver",
+      "scenario": "live"
+    },
+    {
+      "label": "Chicago → Minneapolis",
+      "origin": "Chicago, IL",
+      "destination": "Minneapolis, MN",
+      "tz": "America/Chicago",
+      "scenario": "live"
+    }
+  ],
+  "attribution": "Weather data by Open-Meteo.com (CC BY 4.0) · Routing by OSRM · Geocoding by Nominatim · Map data © OpenStreetMap contributors"
+}

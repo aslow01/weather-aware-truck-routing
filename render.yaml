@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: weather-aware-truck-routing
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com,rutas.matiasormeno.com.ar
+      - key: WTR_MODE
+        value: live
+      - key: WTR_USER_AGENT
+        value: weather-aware-truck-routing/1.1 (+https://github.com/aslow01/weather-aware-truck-routing)

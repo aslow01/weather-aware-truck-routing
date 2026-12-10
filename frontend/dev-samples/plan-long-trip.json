@@ -1,0 +1,1732 @@
+{
+  "request": {
+    "origin": {
+      "query": "Los Angeles, CA",
+      "label": "Los Angeles, California, United States",
+      "lat": 34.05223,
+      "lon": -118.24368
+    },
+    "destination": {
+      "query": "New York, NY",
+      "label": "New York, New York, United States",
+      "lat": 40.71278,
+      "lon": -74.00597
+    },
+    "departure_local": "2026-12-10T14:00",
+    "tz": "America/Los_Angeles",
+    "departure_utc": "2026-12-10T22:00:00Z",
+    "weight_lb": 35000,
+    "interval_mi": 50,
+    "scenario": "live"
+  },
+  "routes": [
+    {
+      "id": "A",
+      "name": "I 40 · I 70 · I 76",
+      "source": "osrm_primary",
+      "distance_mi": 2790.6,
+      "driving_s": 164691,
+      "duration_s": 315891,
+      "osrm_duration_s": 151516,
+      "departure_utc": "2026-12-10T22:00:00Z",
+      "arrival_utc": "2026-12-14T13:45:00Z",
+      "stops": [
+        {
+          "kind": "break_30min",
+          "mile": 488,
+          "start_utc": "2026-12-11T06:00:00Z",
+          "duration_s": 1800
+        },
+        {
+          "kind": "rest_10h",
+          "mile": 671,
+          "start_utc": "2026-12-11T09:30:00Z",
+          "duration_s": 36000
+        },
+        {
+          "kind": "break_30min",
+          "mile": 1159,
+          "start_utc": "2026-12-12T03:30:00Z",
+          "duration_s": 1800
+        },
+        {
+          "kind": "rest_10h",
+          "mile": 1342,
+          "start_utc": "2026-12-12T07:00:00Z",
+          "duration_s": 36000
+        },
+        {
+          "kind": "break_30min",
+          "mile": 1830,
+          "start_utc": "2026-12-13T01:00:00Z",
+          "duration_s": 1800
+        },
+        {
+          "kind": "rest_10h",
+          "mile": 2013,
+          "start_utc": "2026-12-13T04:30:00Z",
+          "duration_s": 36000
+        },
+        {
+          "kind": "break_30min",
+          "mile": 2501,
+          "start_utc": "2026-12-13T22:30:00Z",
+          "duration_s": 1800
+        },
+        {
+          "kind": "rest_10h",
+          "mile": 2684,
+          "start_utc": "2026-12-14T02:00:00Z",
+          "duration_s": 36000
+        }
+      ],
+      "geometry": "myynE~mupUwkCcyV_tEymUgqHyuSayCeqV_cBqqWciG{mTktGegTkkBqlWukCeyVilHyxSsbF_eU_uA_zWccE{wUotH}sS_iDqgVu{A}uWa{FkvTi_Hs`TsvByeWy}BoaWudHk}SmrFo{TqxA{wWmrD}aVcuHmsSsyDs}UwvA_yWukFo_UghHg{SscC_~VqqB{hWyzGicTiaGsrTq~AgtWabDwkV{dGmpTqCusWekAwhVfzAemYhl@sqXmmBgtUgW{gWflB_xYiJsoWwpBgrUd`@ijXv`BcqYy`A}nVewAqaVbpAagYzz@kzX_gBaxUog@e~V~iBsvYgo@oyVic@ekVjbC{oYl@yaWmxAkkU|~@kgXhrBefYkr@ebVuz@c}U`lBmbY|hAkmXytAqmUoHg{VpaCkoYfQ}kW}{AeiU`o@{}WzyBwjYmd@ojV{eAovU~`By{X~vAwuXkmA_rUmXwqVf~BimY~a@_vW}|AshUn^}sWd_C{mYgUusVaoA}pUdtActXlcBg}XwcAywUkg@whVlxB{iYlr@{_Xk{AoiUtM{iW|aCqoY}h@ygVfs@gpXsbBcuU}|AoxUdhAy|XjWq_XcaCybUoh@_xVbyA_gYi_@o}VocCkaUxNkzWvlAq_YouA_}UciBgqUf~@yvXbf@khX}zBqfU{x@cnVfwA{eYqNqgW{eC_`UKspWhsAocY_gAueVksBakUhr@uoXps@mpXqrBqkUkhA{dVvrAecYd@qqWweCa`UcPsfWnwA_fYiw@aoVs{BcfUxd@sgXf_AmwXm`BmvUaxA_fVmu@wzV|bAedYy~@cuViwCa`UhAy|Wzq@_zXesBuuUwxBkrUxm@owXzGw`X{tCoaUafAypVjbA{cYan@e_Wa{Cw}ToLksWvy@s~XmeB_~UcdCqkU|b@_qXbVgiXwmCyeUavAegVh_A_bYg]iiWi|C_}T_]miWf_A_bYkvA_gVomC}eUhVkiXvb@{pXidCmkU{]}hWa~Hw`TitEe`Vc}J{zRqtJa`S_nE_dVmaGaeUyzKciRy_Iu_T{}DsmVkzH_cTe|KghRqfGabUgkEseVswJe~RqxL`tK_hRj}NoaOx_MaiKpwJunOvgMsdRh{N}hMz}Ka{KjbKqbQzfNieQnhNa}KpcKueM|{KocRrzNcrOxiMkiKvwJ}}Nt}LuhRv}NqxMhgLwzMphLcoDeqV}n@_~XyNkqYywD}kVmlDwrVkFkvYo|@}uXstEszUiwBurWxFm_ZsuBusWauEkzUa~@}tXqE}vYakDqsV_yDgkVyOupYqm@}~X_oE_~UwgCwhWlEu~YydBw}W_xEsxUenAikXPe{Yy|Ca|VwcEydVi[yiYy_@cgYagEybVowCi_WnAi|Y_tAygXoxEkxUw~AiaXfD_~YkmCkeWolEq_Voh@}aYuSknY_}DyhVefDovVwBqxYwcAsqXkvEqyUsoBgwWpFk_Ze}BcoW{rEs{Ucw@eyXmIqtYcqD}oVmsDqnViKmsYet@{zXwmD_rVayDanWktD{pWueIuyT}|EoxVqfBq_YymFmnVkaIg|TqdDkzWmyBgtXkaHooUeaHqoUiyBitXwdDgzWkaIg|TumFonVofBq_Yc}EmxVueIuyTctD_qWcqBgyX}sGqwU_mHmhUucCcnXgvC}bXyzHe`Uy}FydV_iBc~XilEobWogIqxTodEegWakB{|XceGm`V}lF}nVm[yhY}aDaxVi@ayY~ZujZalCeeW}}BumWre@_qZiQ}nYahDktVkhAymXvs@qyZmjAqlXqgDutVkOapYpd@kpZq_CwlWsjCafWh\\mkZcB_xYwbDqwV{xA}cXtr@{xZuy@svX_mB{wWi~D{eW{OqnZwuAsdYweFgnVuzBmnXiFgtZkoCabXk`FmqVobAepYeZkhZmbEmcWm_EeeW{WwiZcfA_nYuaFupVmkCkdXaFmtZu~BalX_eFunV}qA{fYsQqmZcuDkkWm`C_kXfYqdZwfA{iXckCw`WhUebZzo@erZmwBslWkfByvWp|@wyZ|@_vYqrCi|Vop@ewXxiAua[iv@usXaqCe}VlFiyYpy@_xZakB_tWgsBcoWls@itZfPe_ZmmCk_WaaAemX|hAga[oe@u}XqtCc{VoGwoYdaAs|Zc}Ai|Wm~BkhWlh@wmZf^qgZafCycW_qAucXteAe_[wTygYquCozV_X{eYlfAw_[}mAmeXugC{bWt[_fZvj@coZo|BqiW}_BuzWx`@ciZ",
+      "rank": 1,
+      "recommended": true,
+      "summary": {
+        "miles_by_level": {
+          "low": 2640.6,
+          "moderate": 100,
+          "high": 50,
+          "severe": 0,
+          "no_travel": 0
+        },
+        "avg_risk": 0.07,
+        "max_level": "high",
+        "checkpoint_count": 57
+      },
+      "checkpoints": [
+        {
+          "index": 0,
+          "lat": 34.05223,
+          "lon": -118.24368,
+          "mile": 0,
+          "represented_mi": 25,
+          "eta_utc": "2026-12-10T22:00:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-10T22:00:00Z",
+            "wind_mph": 6,
+            "gust_mph": 8,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 1,
+          "lat": 34.27957,
+          "lon": -117.44982,
+          "mile": 50,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-10T22:49:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-10T22:00:00Z",
+            "wind_mph": 13,
+            "gust_mph": 18,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 2,
+          "lat": 34.49044,
+          "lon": -116.64891,
+          "mile": 100,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-10T23:38:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-10T23:00:00Z",
+            "wind_mph": 10,
+            "gust_mph": 14,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 3,
+          "lat": 34.69963,
+          "lon": -115.84482,
+          "mile": 150,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T00:28:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T00:00:00Z",
+            "wind_mph": 7,
+            "gust_mph": 10,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 4,
+          "lat": 34.91245,
+          "lon": -115.04015,
+          "mile": 200,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T01:17:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T01:00:00Z",
+            "wind_mph": 14,
+            "gust_mph": 20,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 5,
+          "lat": 35.13161,
+          "lon": -114.23601,
+          "mile": 250,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T02:06:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T02:00:00Z",
+            "wind_mph": 11,
+            "gust_mph": 15,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 6,
+          "lat": 35.19952,
+          "lon": -113.39703,
+          "mile": 300,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T02:55:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T02:00:00Z",
+            "wind_mph": 8,
+            "gust_mph": 11,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 7,
+          "lat": 35.19365,
+          "lon": -112.54554,
+          "mile": 350,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T03:44:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T03:00:00Z",
+            "wind_mph": 15,
+            "gust_mph": 21,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 8,
+          "lat": 35.19718,
+          "lon": -111.69463,
+          "mile": 400,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T04:33:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T04:00:00Z",
+            "wind_mph": 12,
+            "gust_mph": 17,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 9,
+          "lat": 35.17359,
+          "lon": -110.84395,
+          "mile": 450,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T05:23:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T05:00:00Z",
+            "wind_mph": 9,
+            "gust_mph": 13,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 10,
+          "lat": 35.15242,
+          "lon": -109.99367,
+          "mile": 500,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T06:42:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T06:00:00Z",
+            "wind_mph": 6,
+            "gust_mph": 8,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 11,
+          "lat": 35.13859,
+          "lon": -109.14308,
+          "mile": 550,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T07:31:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T07:00:00Z",
+            "wind_mph": 13,
+            "gust_mph": 18,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 12,
+          "lat": 35.12638,
+          "lon": -108.29252,
+          "mile": 600,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T08:20:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T08:00:00Z",
+            "wind_mph": 10,
+            "gust_mph": 14,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 13,
+          "lat": 35.10753,
+          "lon": -107.44284,
+          "mile": 650,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T09:09:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T09:00:00Z",
+            "wind_mph": 7,
+            "gust_mph": 10,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 14,
+          "lat": 35.07638,
+          "lon": -106.59332,
+          "mile": 700,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T19:59:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T19:00:00Z",
+            "wind_mph": 33,
+            "gust_mph": 46,
+            "rain_in_hr": 0.12,
+            "snow_in_hr": null,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "moderate",
+            "wind": "moderate",
+            "rain": "moderate",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "moderate",
+          "score": 1,
+          "reasons": [
+            "Wind 33 mph (25–34 mph) → Moderate.",
+            "Rain 0.12 in/hr (0.10–0.25 in/hr) → Moderate."
+          ]
+        },
+        {
+          "index": 15,
+          "lat": 35.10953,
+          "lon": -105.74453,
+          "mile": 750,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T20:48:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T20:00:00Z",
+            "wind_mph": 11,
+            "gust_mph": 15,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 16,
+          "lat": 35.13987,
+          "lon": -104.8958,
+          "mile": 800,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T21:37:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T21:00:00Z",
+            "wind_mph": 8,
+            "gust_mph": 11,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 17,
+          "lat": 35.16492,
+          "lon": -104.04681,
+          "mile": 850,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T22:26:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T22:00:00Z",
+            "wind_mph": 15,
+            "gust_mph": 21,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 18,
+          "lat": 35.18264,
+          "lon": -103.19659,
+          "mile": 900,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-11T23:15:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-11T23:00:00Z",
+            "wind_mph": 12,
+            "gust_mph": 17,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 19,
+          "lat": 35.19899,
+          "lon": -102.3457,
+          "mile": 950,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T00:04:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T00:00:00Z",
+            "wind_mph": 9,
+            "gust_mph": 13,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 20,
+          "lat": 35.23535,
+          "lon": -101.4952,
+          "mile": 1000,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T00:54:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T00:00:00Z",
+            "wind_mph": 6,
+            "gust_mph": 8,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 21,
+          "lat": 35.29158,
+          "lon": -100.64692,
+          "mile": 1050,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T01:43:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T01:00:00Z",
+            "wind_mph": 13,
+            "gust_mph": 18,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 22,
+          "lat": 35.34555,
+          "lon": -99.79797,
+          "mile": 1100,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T02:32:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T02:00:00Z",
+            "wind_mph": 10,
+            "gust_mph": 14,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 23,
+          "lat": 35.39431,
+          "lon": -98.94806,
+          "mile": 1150,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T03:21:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T03:00:00Z",
+            "wind_mph": 7,
+            "gust_mph": 10,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 24,
+          "lat": 35.43768,
+          "lon": -98.09692,
+          "mile": 1200,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T04:40:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T04:00:00Z",
+            "wind_mph": 14,
+            "gust_mph": 20,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 25,
+          "lat": 35.5687,
+          "lon": -97.27175,
+          "mile": 1250,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T05:30:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T05:00:00Z",
+            "wind_mph": 11,
+            "gust_mph": 15,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 26,
+          "lat": 35.90237,
+          "lon": -96.52246,
+          "mile": 1300,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T06:19:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T06:00:00Z",
+            "wind_mph": 8,
+            "gust_mph": 11,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 27,
+          "lat": 36.31359,
+          "lon": -96.13168,
+          "mile": 1350,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T17:08:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T17:00:00Z",
+            "wind_mph": 15,
+            "gust_mph": 21,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 28,
+          "lat": 36.8859,
+          "lon": -96.63492,
+          "mile": 1400,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T17:57:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T17:00:00Z",
+            "wind_mph": 12,
+            "gust_mph": 17,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 29,
+          "lat": 37.45974,
+          "lon": -97.13922,
+          "mile": 1450,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T18:46:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T18:00:00Z",
+            "wind_mph": 9,
+            "gust_mph": 13,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 30,
+          "lat": 37.76043,
+          "lon": -96.81967,
+          "mile": 1500,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T19:35:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T19:00:00Z",
+            "wind_mph": 41,
+            "gust_mph": 55,
+            "rain_in_hr": null,
+            "snow_in_hr": null,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "high",
+            "wind": "high",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "high",
+          "score": 2,
+          "reasons": [
+            "Wind 41 mph (35–44 mph) → High."
+          ]
+        },
+        {
+          "index": 31,
+          "lat": 37.86541,
+          "lon": -95.94985,
+          "mile": 1550,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T20:25:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T20:00:00Z",
+            "wind_mph": 13,
+            "gust_mph": 18,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 32,
+          "lat": 37.97829,
+          "lon": -95.08116,
+          "mile": 1600,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T21:14:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T21:00:00Z",
+            "wind_mph": 10,
+            "gust_mph": 14,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 33,
+          "lat": 38.09846,
+          "lon": -94.21261,
+          "mile": 1650,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T22:03:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T22:00:00Z",
+            "wind_mph": 7,
+            "gust_mph": 10,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 34,
+          "lat": 38.22119,
+          "lon": -93.34309,
+          "mile": 1700,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T22:52:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T22:00:00Z",
+            "wind_mph": 14,
+            "gust_mph": 20,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 35,
+          "lat": 38.34097,
+          "lon": -92.47192,
+          "mile": 1750,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-12T23:41:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-12T23:00:00Z",
+            "wind_mph": 11,
+            "gust_mph": 15,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 36,
+          "lat": 38.45391,
+          "lon": -91.59794,
+          "mile": 1800,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T00:30:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T00:00:00Z",
+            "wind_mph": 8,
+            "gust_mph": 11,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 37,
+          "lat": 38.56024,
+          "lon": -90.72026,
+          "mile": 1850,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T01:50:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T01:00:00Z",
+            "wind_mph": 15,
+            "gust_mph": 21,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 38,
+          "lat": 38.73009,
+          "lon": -89.86064,
+          "mile": 1900,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T02:39:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T02:00:00Z",
+            "wind_mph": 12,
+            "gust_mph": 17,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 39,
+          "lat": 38.95825,
+          "lon": -89.01848,
+          "mile": 1950,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T03:28:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T03:00:00Z",
+            "wind_mph": 9,
+            "gust_mph": 13,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 40,
+          "lat": 39.19178,
+          "lon": -88.17631,
+          "mile": 2000,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T04:17:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T04:00:00Z",
+            "wind_mph": 6,
+            "gust_mph": 8,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 41,
+          "lat": 39.4324,
+          "lon": -87.33471,
+          "mile": 2050,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T15:06:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T15:00:00Z",
+            "wind_mph": 13,
+            "gust_mph": 18,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 42,
+          "lat": 39.67775,
+          "lon": -86.49233,
+          "mile": 2100,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T15:56:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T15:00:00Z",
+            "wind_mph": 27,
+            "gust_mph": 38,
+            "rain_in_hr": null,
+            "snow_in_hr": 0.55,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "moderate",
+            "wind": "moderate",
+            "rain": "low",
+            "snow": "moderate"
+          },
+          "load_rule": "none",
+          "level": "moderate",
+          "score": 1,
+          "reasons": [
+            "Wind 27 mph (25–34 mph) → Moderate.",
+            "Snow 0.55 in/hr (0.5–1.0 in/hr) → Moderate."
+          ]
+        },
+        {
+          "index": 43,
+          "lat": 39.79943,
+          "lon": -85.60922,
+          "mile": 2150,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T16:45:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T16:00:00Z",
+            "wind_mph": 7,
+            "gust_mph": 10,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 44,
+          "lat": 39.86649,
+          "lon": -84.70891,
+          "mile": 2200,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T17:34:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T17:00:00Z",
+            "wind_mph": 14,
+            "gust_mph": 20,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 45,
+          "lat": 39.94085,
+          "lon": -83.80793,
+          "mile": 2250,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T18:23:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T18:00:00Z",
+            "wind_mph": 11,
+            "gust_mph": 15,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 46,
+          "lat": 40.02287,
+          "lon": -82.90736,
+          "mile": 2300,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T19:12:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T19:00:00Z",
+            "wind_mph": 8,
+            "gust_mph": 11,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 47,
+          "lat": 40.14784,
+          "lon": -82.01463,
+          "mile": 2350,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T20:01:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T20:00:00Z",
+            "wind_mph": 15,
+            "gust_mph": 21,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 48,
+          "lat": 40.26948,
+          "lon": -81.11903,
+          "mile": 2400,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T20:51:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T20:00:00Z",
+            "wind_mph": 12,
+            "gust_mph": 17,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 49,
+          "lat": 40.3952,
+          "lon": -80.22313,
+          "mile": 2450,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T21:40:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T21:00:00Z",
+            "wind_mph": 9,
+            "gust_mph": 13,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 50,
+          "lat": 40.45878,
+          "lon": -79.31489,
+          "mile": 2500,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T22:29:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T22:00:00Z",
+            "wind_mph": 6,
+            "gust_mph": 8,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 51,
+          "lat": 40.50475,
+          "lon": -78.40344,
+          "mile": 2550,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-13T23:48:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-13T23:00:00Z",
+            "wind_mph": 13,
+            "gust_mph": 18,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 52,
+          "lat": 40.55441,
+          "lon": -77.49114,
+          "mile": 2600,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-14T00:37:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-14T00:00:00Z",
+            "wind_mph": 10,
+            "gust_mph": 14,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 53,
+          "lat": 40.60247,
+          "lon": -76.57817,
+          "mile": 2650,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-14T01:27:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-14T01:00:00Z",
+            "wind_mph": 7,
+            "gust_mph": 10,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 54,
+          "lat": 40.64512,
+          "lon": -75.66444,
+          "mile": 2700,
+          "represented_mi": 50,
+          "eta_utc": "2026-12-14T12:16:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-14T12:00:00Z",
+            "wind_mph": 14,
+            "gust_mph": 20,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 55,
+          "lat": 40.6815,
+          "lon": -74.74951,
+          "mile": 2750,
+          "represented_mi": 45.3,
+          "eta_utc": "2026-12-14T13:05:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-14T13:00:00Z",
+            "wind_mph": 11,
+            "gust_mph": 15,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        },
+        {
+          "index": 56,
+          "lat": 40.71278,
+          "lon": -74.00597,
+          "mile": 2790.6,
+          "represented_mi": 20.3,
+          "eta_utc": "2026-12-14T13:45:00Z",
+          "weather": {
+            "forecast_time_utc": "2026-12-14T13:00:00Z",
+            "wind_mph": 8,
+            "gust_mph": 11,
+            "rain_in_hr": 0,
+            "snow_in_hr": 0,
+            "filled": false
+          },
+          "levels": {
+            "wind_table": "low",
+            "wind": "low",
+            "rain": "low",
+            "snow": "low"
+          },
+          "load_rule": "none",
+          "level": "low",
+          "score": 0,
+          "reasons": [
+            "All conditions below risk thresholds."
+          ]
+        }
+      ]
+    }
+  ],
+  "recommendation": {
+    "route_id": "A",
+    "reason_code": "only_route",
+    "reason": "Only one route was found.",
+    "avoids_no_travel": true,
+    "ranking": [
+      "A"
+    ]
+  },
+  "warnings": [
+    {
+      "code": "fewer_than_three_routes",
+      "message": "Only 1 route was found for this trip."
+    }
+  ],
+  "heatmap_query": "origin=Los%20Angeles%2C%20CA&destination=New%20York%2C%20NY&departure=2026-12-10T16%3A00&tz=America%2FLos_Angeles&weight_lb=35000",
+  "meta": {
+    "mode": "fixture",
+    "weather_source": "synthetic",
+    "generated_at": "2026-12-10T15:00:00Z",
+    "sources": {
+      "routing": "OSRM (car profile, truck speed cap 65 mph, US Hours-of-Service breaks)",
+      "geocoding": "Nominatim",
+      "weather": "Synthetic storms (fixture mode)"
+    },
+    "timings_ms": {
+      "geocode": 3,
+      "routing": 12,
+      "weather": 40,
+      "total": 61
+    }
+  }
+}

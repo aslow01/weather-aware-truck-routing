@@ -1,0 +1,104 @@
+"""Django settings. Everything comes from environment variables (see .env.example)."""
+
+from __future__ import annotations
+
+import os
+import re
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = BASE_DIR.parent
+
+
+def _env(name: str, default: str = "") -> str:
+    return os.environ.get(name, default)
+
+
+def _env_list(name: str, default: str) -> list[str]:
+    return [part.strip() for part in _env(name, default).split(",") if part.strip()]
+
+
+DEBUG = _env("DJANGO_DEBUG", "0") == "1"
+
+SECRET_KEY = _env("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY is required when DJANGO_DEBUG is not 1.")
+    SECRET_KEY = "dev-only-insecure-key-do-not-use-in-production"  # noqa: S105 (development only)
+
+ALLOWED_HOSTS = _env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+INSTALLED_APPS = ["planner"]
+
+MIDDLEWARE = [
+    "planner.middleware.ApiMiddleware",  # outermost: headers and JSON errors on every response
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+WSGI_APPLICATION = "config.wsgi.application"
+DATABASES: dict = {}
+USE_TZ = True
+TIME_ZONE = "UTC"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --- Weather-aware truck routing settings -------------------------------------------------------
+WTR_MODE = _env("WTR_MODE", "live")
+if WTR_MODE not in ("live", "fixture"):
+    raise ImproperlyConfigured("WTR_MODE must be 'live' or 'fixture'.")
+WTR_FIXED_NOW = _env("WTR_FIXED_NOW", "2026-12-10T15:00:00Z" if WTR_MODE == "fixture" else "")
+WTR_USER_AGENT = _env("WTR_USER_AGENT", "weather-aware-truck-routing/1.1")
+WTR_GEOCODE_COUNTRIES = _env("WTR_GEOCODE_COUNTRIES", "us,ca")
+WTR_TRUCK_MAX_SPEED_MPH = float(_env("WTR_TRUCK_MAX_SPEED_MPH", "65"))
+WTR_TILE_HOSTS = _env_list("WTR_TILE_HOSTS", "https://tile.openstreetmap.org")
+WTR_FRONTEND_DIST = Path(_env("WTR_FRONTEND_DIST", str(REPO_DIR / "frontend" / "dist")))
+WTR_REQUEST_DEADLINE_S = float(_env("WTR_REQUEST_DEADLINE_S", "50"))
+WTR_FIXTURES_DIR = BASE_DIR / "fixtures"
+
+# One in-process cache shared by every request thread (gunicorn runs a single worker process).
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "wtr",
+        "OPTIONS": {"MAX_ENTRIES": 5000},
+    }
+}
+
+# --- Security and static files ------------------------------------------------------------------
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = not DEBUG
+SECURE_REDIRECT_EXEMPT = [r"^api/health$"]  # the host's health check calls over plain HTTP
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"  # tiles need the origin
+if not DEBUG:
+    SECURE_HSTS_SECONDS = 31_536_000  # one year; no subdomains, no preload
+
+if WTR_FRONTEND_DIST.is_dir():
+    WHITENOISE_ROOT = str(WTR_FRONTEND_DIST)
+WHITENOISE_INDEX_FILE = True
+WHITENOISE_ALLOW_ALL_ORIGINS = False  # same-origin app: no CORS header on static files
+_HASHED_ASSET = re.compile(r"^/assets/.+-[A-Za-z0-9_-]{8}\.\w+$")
+
+
+def _is_immutable(path: str, url: str) -> bool:
+    return bool(_HASHED_ASSET.match(url))
+
+
+WHITENOISE_IMMUTABLE_FILE_TEST = _is_immutable
+
+# Logs never carry query strings or place names (gunicorn omits them; the dev server log is silenced).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {
+        "django.request": {"level": "ERROR"},
+        "django.server": {"level": "CRITICAL"},  # the dev server's access log prints query strings
+        "django.security.DisallowedHost": {"level": "CRITICAL"},  # a bad Host is answered, not a traceback
+    },
+}

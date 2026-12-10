@@ -1,0 +1,92 @@
+import type { ApiErrorBody, ConfigResponse, ErrorCode, HeatmapResponse, PlanResponse } from "./types";
+
+export const MSG_NETWORK = "Cannot reach the server. Check your connection and try again.";
+export const MSG_INTERNAL = "Something went wrong on our side.";
+/** Slow servers: the free instance can take close to a minute to wake up. */
+export const REQUEST_TIMEOUT_MS = 110_000;
+
+export class ApiError extends Error {
+  readonly code: ErrorCode | "network";
+  readonly status: number;
+  readonly fields: Record<string, string>;
+  readonly service: string | undefined;
+  constructor(code: ApiError["code"], message: string, status = 0, fields: Record<string, string> = {}, service?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.status = status;
+    this.fields = fields;
+    this.service = service;
+  }
+}
+
+export function isAbort(e: unknown): boolean {
+  return e instanceof DOMException && e.name === "AbortError";
+}
+
+function isErrorBody(x: unknown): x is ApiErrorBody {
+  if (typeof x !== "object" || x === null || !("error" in x)) return false;
+  const err = (x as { error: unknown }).error;
+  return typeof err === "object" && err !== null && typeof (err as { message?: unknown }).message === "string";
+}
+
+/**
+ * GET JSON from the API. Throws ApiError (message ready for the user) or an AbortError
+ * when the caller aborted (silent: a newer request replaced this one).
+ */
+export async function getJson<T>(path: string, signal?: AbortSignal, timeoutMs = REQUEST_TIMEOUT_MS): Promise<T> {
+  const inner = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    inner.abort();
+  }, timeoutMs);
+  const onOuterAbort = () => inner.abort();
+  if (signal) {
+    if (signal.aborted) inner.abort();
+    else signal.addEventListener("abort", onOuterAbort, { once: true });
+  }
+  try {
+    let res: Response;
+    try {
+      res = await fetch(path, { signal: inner.signal, headers: { Accept: "application/json" } });
+    } catch {
+      if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+      throw new ApiError("network", MSG_NETWORK);
+    }
+    let body: unknown;
+    try {
+      body = await res.json();
+    } catch {
+      if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+      if (timedOut) throw new ApiError("network", MSG_NETWORK);
+      throw new ApiError("internal_error", MSG_INTERNAL, res.status);
+    }
+    if (!res.ok) {
+      if (isErrorBody(body)) {
+        const { code, message, fields, service } = body.error;
+        throw new ApiError(code, message, res.status, fields ?? {}, service);
+      }
+      throw new ApiError("internal_error", MSG_INTERNAL, res.status);
+    }
+    return body as T;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onOuterAbort);
+  }
+}
+
+export const getConfig = (signal?: AbortSignal) => getJson<ConfigResponse>("/api/config", signal);
+export const getPlan = (query: string, signal?: AbortSignal) => getJson<PlanResponse>(`/api/plan?${query}`, signal);
+/** `heatmapQuery` is `plan.heatmap_query`, appended verbatim. */
+export const getHeatmap = (heatmapQuery: string, signal?: AbortSignal) =>
+  getJson<HeatmapResponse>(`/api/heatmap?${heatmapQuery}`, signal);
+
+/** Sequence guard: only the latest request id is current; late answers are dropped. */
+export function createSequence() {
+  let current = 0;
+  return {
+    next: () => ++current,
+    isCurrent: (id: number) => id === current,
+  };
+}

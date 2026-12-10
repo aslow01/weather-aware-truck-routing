@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "upstream_error",
+    "message": "The weather service is not available right now. Please try again later.",
+    "service": "weather"
+  }
+}

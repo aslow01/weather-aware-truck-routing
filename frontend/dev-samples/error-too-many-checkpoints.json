@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "too_many_checkpoints",
+    "message": "Some fields are not valid.",
+    "fields": {
+      "interval_mi": "Checkpoints every 10 miles are too many for this trip. Choose 25 or 50 miles."
+    }
+  }
+}

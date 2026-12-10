@@ -1,0 +1,16 @@
+# Keeps the free Render instance awake during the review window.
+# Manual only for now. On submission day add this trigger in the same commit that enables the job:
+#   schedule:
+#     - cron: "*/10 * * * *"
+# Disable it again 14 days later (GitHub also pauses scheduled workflows after 60 days without repo activity).
+# A 10-minute ping uses about 336 of Render's 750 free instance-hours per month.
+name: Keep warm
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS https://rutas.matiasormeno.com.ar/api/health

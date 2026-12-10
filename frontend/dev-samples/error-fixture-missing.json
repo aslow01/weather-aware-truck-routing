@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "fixture_missing",
+    "message": "Demo mode only has recorded trips: Denver, CO → Salt Lake City, UT and Chicago, IL → Minneapolis, MN."
+  }
+}

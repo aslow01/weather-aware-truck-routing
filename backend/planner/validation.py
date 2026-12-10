@@ -1,0 +1,224 @@
+"""Query parameters -> frozen dataclasses, with every field error returned together."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal
+from functools import lru_cache
+from typing import Any, Literal
+from zoneinfo import ZoneInfo, available_timezones
+
+from .errors import ValidationFailed
+
+Endpoint = Literal["plan", "heatmap"]
+
+INTERVALS_MI = (10, 25, 50)
+DEFAULT_INTERVAL_MI = 25
+WEIGHT_MAX_LB = 150_000
+MAX_DAYS_AHEAD = 5
+PLAN_LOWER_HOURS = 1
+HEATMAP_LOWER_HOURS = 3
+
+_COORDINATES = re.compile(
+    r"^([+-]?[0-9]{1,3}(?:\.[0-9]{1,10})?)\s*,\s*([+-]?[0-9]{1,3}(?:\.[0-9]{1,10})?)$", re.ASCII
+)
+_DEPARTURE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$")
+_WEIGHT = re.compile(r"^[0-9]{1,6}$")
+_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+_FIELD_ORDER = ("origin", "destination", "departure", "tz", "weight_lb", "interval_mi", "scenario")
+
+
+@dataclass(frozen=True)
+class LocationInput:
+    """A cleaned place text; `coords` is (lat, lon) when the text was a coordinate pair."""
+
+    query: str
+    coords: tuple[float, float] | None = None
+
+    @property
+    def label(self) -> str:
+        assert self.coords is not None
+        return f"{self.coords[0]:.5f}, {self.coords[1]:.5f}"
+
+
+@dataclass(frozen=True)
+class TripRequest:
+    origin: LocationInput
+    destination: LocationInput
+    departure_local: str  # "YYYY-MM-DDTHH:MM" in `tz`, normalized (DST gaps moved forward)
+    tz: str
+    departure_utc: datetime
+    weight_lb: int
+    interval_mi: int
+    scenario: Literal["live", "demo"]
+    endpoint: Endpoint
+
+
+@lru_cache(maxsize=1)
+def _time_zones() -> frozenset[str]:
+    return frozenset(available_timezones())
+
+
+def clean_text(raw: str) -> str:
+    """Steps 2-5 of the text cleaning rule (the length checks happen in the caller)."""
+    text = unicodedata.normalize("NFC", raw).replace("\u2212", "-")
+    text = "".join(ch for ch in text if unicodedata.category(ch) not in ("Cc", "Cf"))
+    return " ".join(text.split())
+
+
+def format_local(moment: datetime) -> str:
+    """`Thu, Dec 10, 7:00 AM MST`, built from fields: no locale, no platform-specific strftime flags."""
+    hour12 = moment.hour % 12 or 12
+    suffix = "AM" if moment.hour < 12 else "PM"
+    return (
+        f"{_WEEKDAYS[moment.weekday()]}, {_MONTHS[moment.month - 1]} {moment.day}, "
+        f"{hour12}:{moment.minute:02d} {suffix} {moment.tzname()}"
+    )
+
+
+def departure_bounds(now_utc: datetime, endpoint: Endpoint) -> tuple[datetime, datetime]:
+    hours = HEATMAP_LOWER_HOURS if endpoint == "heatmap" else PLAN_LOWER_HOURS
+    return now_utc - timedelta(hours=hours), now_utc + timedelta(days=MAX_DAYS_AHEAD)
+
+
+def _present(value: Any) -> str | None:
+    return value if isinstance(value, str) else None
+
+
+def _parse_place(raw: str | None, missing_message: str) -> tuple[LocationInput | None, str | None]:
+    if raw is None:
+        return None, missing_message
+    if len(raw) > 1000:
+        return None, "Use 200 characters or fewer."
+    text = clean_text(raw)
+    if not text:
+        return None, missing_message
+    if len(text) > 200:
+        return None, "Use 200 characters or fewer."
+    match = _COORDINATES.match(text)
+    if match:
+        lat, lon = Decimal(match.group(1)), Decimal(match.group(2))
+        if abs(lat) > 90:
+            return None, "Latitude must be between -90 and 90. Use the order lat, lon."
+        if abs(lon) > 180:
+            return None, "Longitude must be between -180 and 180."
+        quant = Decimal("0.00001")
+        return LocationInput(
+            text, (float(lat.quantize(quant, ROUND_HALF_UP)), float(lon.quantize(quant, ROUND_HALF_UP)))
+        ), None
+    if len(text) < 2:
+        return None, "Enter at least 2 characters."
+    return LocationInput(text), None
+
+
+def _parse_departure(raw: str | None, zone: ZoneInfo | None, now_utc: datetime, endpoint: Endpoint):
+    if raw is None or not raw.strip():
+        return None, "Enter a departure date and time."
+    if not _DEPARTURE.fullmatch(raw):
+        return None, "Use the format YYYY-MM-DDTHH:MM."
+    try:
+        naive = datetime(int(raw[0:4]), int(raw[5:7]), int(raw[8:10]), int(raw[11:13]), int(raw[14:16]))
+    except ValueError:
+        return None, "This date or time does not exist."
+    if zone is None:
+        return None, None  # the zone error is reported on `tz`; the date itself is fine
+    lower, upper = departure_bounds(now_utc, endpoint)
+    try:
+        departure_utc = naive.replace(tzinfo=zone, fold=0).astimezone(UTC)
+    except OverflowError:
+        if naive.year <= 1:
+            return None, _past_message(lower, zone)
+        return None, _ahead_message(upper, zone)
+    if departure_utc < lower:
+        return None, _past_message(lower, zone)
+    if departure_utc > upper:
+        return None, _ahead_message(upper, zone)
+    return departure_utc, None
+
+
+def _past_message(lower: datetime, zone: ZoneInfo) -> str:
+    rounded = lower.replace(second=0, microsecond=0)
+    if rounded < lower:
+        rounded += timedelta(minutes=1)
+    return f"Departure is in the past. Choose {format_local(rounded.astimezone(zone))} or later."
+
+
+def _ahead_message(upper: datetime, zone: ZoneInfo) -> str:
+    rounded = upper.replace(second=0, microsecond=0)
+    return f"Departure can be at most 5 days ahead ({format_local(rounded.astimezone(zone))} or earlier)."
+
+
+def parse_trip_request(query: Any, now_utc: datetime, endpoint: Endpoint) -> TripRequest:
+    """Validate a query mapping. Raises `ValidationFailed` with every field error, in a fixed order."""
+    errors: dict[str, str] = {}
+
+    origin, errors_o = _parse_place(_present(query.get("origin")), "Enter an origin.")
+    destination, errors_d = _parse_place(_present(query.get("destination")), "Enter a destination.")
+    if errors_o:
+        errors["origin"] = errors_o
+    if errors_d:
+        errors["destination"] = errors_d
+
+    tz_raw = _present(query.get("tz"))
+    zone: ZoneInfo | None = None
+    if tz_raw is None or not tz_raw.strip():
+        errors["tz"] = "Choose a time zone."
+    elif len(tz_raw) > 64 or tz_raw not in _time_zones():
+        errors["tz"] = "Choose a valid time zone."
+    else:
+        zone = ZoneInfo(tz_raw)
+
+    departure_utc, departure_error = _parse_departure(
+        _present(query.get("departure")), zone, now_utc, endpoint
+    )
+    if departure_error:
+        errors["departure"] = departure_error
+
+    weight_raw = _present(query.get("weight_lb"))
+    weight_lb = 0
+    if weight_raw is None or not weight_raw.strip():
+        errors["weight_lb"] = "Enter the load weight."
+    else:
+        text = weight_raw.strip()
+        if not _WEIGHT.fullmatch(text) or int(text) > WEIGHT_MAX_LB:
+            errors["weight_lb"] = "Enter a whole number from 0 to 150,000."
+        else:
+            weight_lb = int(text)
+
+    interval_mi = DEFAULT_INTERVAL_MI
+    if endpoint == "plan":
+        interval_raw = _present(query.get("interval_mi"))
+        if interval_raw is not None and interval_raw.strip():
+            if interval_raw in ("10", "25", "50"):
+                interval_mi = int(interval_raw)
+            else:
+                errors["interval_mi"] = "Choose 10, 25 or 50 miles."
+
+    scenario_raw = _present(query.get("scenario"))
+    scenario = "live"
+    if scenario_raw is not None and scenario_raw != "":
+        if scenario_raw in ("live", "demo"):
+            scenario = scenario_raw
+        else:
+            errors["scenario"] = "Choose live or demo weather."
+
+    if errors:
+        ordered = {name: errors[name] for name in _FIELD_ORDER if name in errors}
+        raise ValidationFailed(fields=ordered)
+
+    assert origin and destination and zone and departure_utc  # narrowed by the empty `errors`
+    return TripRequest(
+        origin=origin,
+        destination=destination,
+        departure_local=departure_utc.astimezone(zone).strftime("%Y-%m-%dT%H:%M"),
+        tz=tz_raw,  # type: ignore[arg-type]
+        departure_utc=departure_utc,
+        weight_lb=weight_lb,
+        interval_mi=interval_mi,
+        scenario=scenario,  # type: ignore[arg-type]
+        endpoint=endpoint,
+    )
