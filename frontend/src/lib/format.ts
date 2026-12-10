@@ -84,5 +84,17 @@ export function formatStops(stops: readonly Stop[]): string | null {
 
 /** Route label drawn on the map: `B ★ · 520 mi · 7 h 49 min · worst High`. */
 export function formatRouteLabel(id: RouteId, recommended: boolean, miles: number, durationS: number, worstLabel: string): string {
-  return `${id}${recommended ? " ★" : ""} · ${formatMilesWhole(miles)} · ${formatDuration(durationS)} · worst ${worstLabel}`;
+  const { main, worst } = formatRouteLabelParts(id, recommended, miles, durationS, worstLabel);
+  return `${main} · ${worst}`;
+}
+
+/** The same label in two parts: the map may break it between them on a narrow screen. */
+export function formatRouteLabelParts(
+  id: RouteId,
+  recommended: boolean,
+  miles: number,
+  durationS: number,
+  worstLabel: string,
+): { main: string; worst: string } {
+  return { main: `${id}${recommended ? " ★" : ""} · ${formatMilesWhole(miles)} · ${formatDuration(durationS)}`, worst: `worst ${worstLabel}` };
 }

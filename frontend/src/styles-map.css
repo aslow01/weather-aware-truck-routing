@@ -270,6 +270,21 @@
   white-space: nowrap;
   pointer-events: none;
 }
+.route-label__br {
+  display: none;
+}
+/* A phone-wide map: a one-line label is as wide as the map itself, so it is set in two lines (same text). */
+@media (max-width: 599.98px) {
+  .route-label {
+    text-align: center;
+  }
+  .route-label__sep {
+    display: none;
+  }
+  .route-label__br {
+    display: inline;
+  }
+}
 .route-label--selected {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 1px var(--color-accent);

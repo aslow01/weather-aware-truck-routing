@@ -1,7 +1,7 @@
 import L from "leaflet";
 import type { Checkpoint, PlanResponse, RouteId, RouteOption } from "../api/types";
 import type { HeatLayer } from "../lib/heatColor";
-import { formatMileMarker, formatRouteLabel } from "../lib/format";
+import { formatMileMarker, formatRouteLabelParts } from "../lib/format";
 import { type DecodedRoute, positionAtMile, prepareGeometry, vertexAtFraction } from "../lib/polyline";
 import { stopTitle, stopWhen } from "../lib/stops";
 import { zoneAbbr } from "../lib/time";
@@ -316,8 +316,10 @@ export class MapController implements MapHandle {
     hit.on("mouseout", () => this.previewRoute(null));
 
     const worst = levelLabel(route.summary.max_level);
-    const text = formatRouteLabel(route.id, route.recommended, route.distance_mi, route.duration_s, worst);
-    const labelEl = el("div", "route-label", text);
+    const parts = formatRouteLabelParts(route.id, route.recommended, route.distance_mi, route.duration_s, worst);
+    // One line on a wide map; on a narrow one the CSS breaks it before "worst ..." so it still fits (see .route-label__br).
+    const labelEl = el("div", "route-label");
+    labelEl.append(el("span", "", parts.main), el("span", "route-label__sep", " · "), el("br", "route-label__br"), el("span", "", parts.worst));
     labelEl.dataset["route"] = route.id;
     const label = L.marker(vertexAtFraction(geom, labelFraction(route.id)) as L.LatLngTuple, {
       icon: L.divIcon({ className: "route-label-icon", html: labelEl, iconSize: [0, 0] }),

@@ -447,8 +447,6 @@ export default function App() {
           />
         ) : null}
 
-        <InfoNotes notes={notes} />
-
         <div className={hasResults ? "map-section map-section--results" : "map-section"}>
           {hasResults ? <MapLegend legendRef={legendRef} /> : null}
           <MapView
@@ -480,6 +478,8 @@ export default function App() {
           onPreview={onPreview}
           onCheckpoint={onCheckpoint}
         />
+
+        <InfoNotes notes={notes} />
 
         {hasResults ? <AssumptionsNote /> : null}
         <AppFooter attribution={config?.attribution ?? DEFAULT_ATTRIBUTION} />

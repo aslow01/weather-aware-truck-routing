@@ -204,6 +204,13 @@ ul {
   }
 }
 
+/* A wider panel where there is room: the answer and the first route card must fit the first screen even in a wide font. */
+@media (min-width: 1200px) {
+  .app {
+    grid-template-columns: 420px minmax(0, 1fr);
+  }
+}
+
 .section-title {
   font-size: var(--text-lg);
   line-height: 24px;
@@ -605,7 +612,12 @@ ul {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  flex-wrap: wrap;
+}
+.summary__load {
+  min-width: 0; /* the text wraps beside the button instead of pushing it to a row of its own */
+}
+.summary__foot .btn {
+  flex: none;
 }
 #trip-form-region {
   padding-bottom: var(--space-4);

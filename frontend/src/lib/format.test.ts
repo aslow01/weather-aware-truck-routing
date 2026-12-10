@@ -6,6 +6,7 @@ import {
   formatMiles,
   formatRate,
   formatRouteLabel,
+  formatRouteLabelParts,
   formatStops,
   formatWind,
 } from "./format";
@@ -44,6 +45,8 @@ describe("route label", () => {
   it("builds the permanent label", () => {
     expect(plain(formatRouteLabel("B", true, 520.4, 28140, "High"))).toBe("B ★ · 520 mi · 7 h 49 min · worst High");
     expect(plain(formatRouteLabel("A", false, 549, 27600, "No Travel"))).toBe("A · 549 mi · 7 h 40 min · worst No Travel");
+    const parts = formatRouteLabelParts("B", true, 520.4, 28140, "High");
+    expect([plain(parts.main), parts.worst]).toEqual(["B ★ · 520 mi · 7 h 49 min", "worst High"]);
   });
 });
 
