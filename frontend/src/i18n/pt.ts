@@ -1,4 +1,5 @@
 import type { Catalog } from "./index";
+import { ptRealism } from "./pt.realism";
 
 /**
  * Portuguese (Brazil). Terms: rota, ponto de controle, pausa (30 min), descanso (10 h), carga, "Não viajar" for the top
@@ -83,6 +84,7 @@ export const pt: Catalog = {
   "api.beyondForecast": "A previsão do tempo não chega ao fim desta viagem. Escolha uma saída mais cedo.",
   "api.upstreamError": "O serviço {service} não está disponível no momento. Tente novamente mais tarde.",
   "api.upstreamTimeout": "O serviço {service} demorou demais. Tente novamente.",
+  "api.upstreamLimited": "O serviço {service} está ocupado agora. Tente novamente em cerca de um minuto.",
   "api.fixtureMissing":
     "O modo de demonstração só tem viagens gravadas: Denver, CO → Salt Lake City, UT e Chicago, IL → Minneapolis, MN.",
 
@@ -124,7 +126,7 @@ export const pt: Catalog = {
   "warning.fewer.two": "Foram encontradas apenas 2 rotas distintas para esta viagem; as duas são mostradas.",
   "warning.noSafeRoute":
     "Nenhuma rota evita as condições de Não viajar neste horário de saída. Considere sair mais tarde; o controle de previsão mostra as próximas 48 horas.",
-  "warning.severeOnRecommended": "A rota recomendada ainda tem {miles} milhas no nível Severo. Verifique os pontos de controle antes de sair.",
+  "warning.severeOnRecommended": "A rota recomendada ainda tem {distance} de estrada no nível Severo. Verifique os pontos de controle antes de sair.",
   "warning.gapFilled": "Alguns pontos de controle usam a hora de previsão mais próxima porque faltava um valor.",
 
   /* ---- app shell ---- */
@@ -143,6 +145,7 @@ export const pt: Catalog = {
     "A rota recomendada tem menos milhas em Não viajar, Severo e Alto; depois, menor risco médio e, por fim, menor tempo.",
   "footer.attribution":
     "Dados de clima: Open-Meteo.com (CC BY 4.0) · Rotas: OSRM · Geocodificação: Nominatim · Dados do mapa © colaboradores do OpenStreetMap",
+  "footer.metrics": "Métricas de uso anônimas, sem cookies.",
   "meta.description": "Compare até 3 rotas de caminhão pelo risco climático e pelo tempo de viagem.",
   "common.retry": "Tentar novamente",
   "common.mile": "milha {mile}",
@@ -155,8 +158,8 @@ export const pt: Catalog = {
   "form.destination": "Destino",
   "form.placePlaceholder": "Cidade, ST ou lat, lon",
   "form.departure": "Saída",
-  "form.departureHint": "Até 5 dias à frente (limite da previsão).",
-  "form.timeZone": "Fuso horário (para a saída e todas as horas mostradas)",
+  "form.departureHint": "Até 5 dias à frente (limite da previsão). Hora local da origem, a menos que você escolha um fuso.",
+  "form.timeZone": "Fuso horário da saída",
   "form.weight": "Peso da carga",
   "form.weightHint": "Peso da carga, de 0 a {max}.",
   "form.interval": "Ponto de controle a cada",
@@ -176,14 +179,12 @@ export const pt: Catalog = {
   "hero.demoOnly": "Modo de demonstração: só estas viagens estão gravadas.",
   "status.connecting": "Conectando ao servidor. O servidor gratuito pode estar acordando. Isso pode levar até um minuto.",
   "status.finding": "Buscando lugares, rotas e clima…",
-  "status.stepRoutes": "Rotas e clima nos pontos de controle",
-  "status.stepCorridor": "Corredor climático (0–48 h)",
-  "status.usual": "Normalmente de 3 a 8 segundos.",
+  "status.usual": "A primeira busca pode levar de 5 a 15 segundos; repetir a mesma viagem leva 2 ou 3.",
   "status.waking": "O servidor gratuito pode estar acordando. Isso pode levar até um minuto.",
   "summary.label": "Resumo da viagem",
   "summary.from": "De",
   "summary.to": "Para",
-  "summary.departs": "Sai em {when} ({zone})",
+  "summary.departs": "Sai em {when}",
   "summary.interval": "Ponto de controle a cada {mi} mi",
   "summary.edit": "Editar viagem",
   "banner.overline": "Recomendação",
@@ -212,9 +213,9 @@ export const pt: Catalog = {
   "cp.col.mile": "Milha",
   "cp.col.eta": "ETA ({zone})",
   "cp.col.level": "Nível",
-  "cp.col.wind": "Vento mph",
-  "cp.col.rain": "Chuva in/hr",
-  "cp.col.snow": "Neve in/hr",
+  "cp.col.wind": "Vento {unit}",
+  "cp.col.rain": "Chuva {unit}",
+  "cp.col.snow": "Neve {unit}",
   "cp.showOnMap": "Mostrar no mapa o ponto de controle da milha {mile}",
   "assumptions.label": "Premissas",
   "assumptions.eta":
@@ -235,7 +236,7 @@ export const pt: Catalog = {
   "legend.hide": "Ocultar a legenda",
   "legend.dots": "Pontos em uma rota: o clima quando o caminhão chega.",
   "legend.heatmap": "Mapa de calor: o clima em todos os lugares na hora escolhida. As condições baixas ficam sem cor.",
-  "legend.heatmapCells": "Mapa de calor: o clima em todos os lugares na hora escolhida, em células de cerca de {mi} mi de largura. As condições baixas ficam sem cor.",
+  "legend.heatmapCells": "Mapa de calor: o clima em todos os lugares na hora escolhida, em células de cerca de {size} de largura. As condições baixas ficam sem cor.",
   "popup.eta": "ETA",
   "popup.dotTooltip": "Milha {mile} · {time} · {level}",
   "popup.windWithLoad": "{from} → {to} com a carga",
@@ -256,6 +257,7 @@ export const pt: Catalog = {
   "heat.loading": "Carregando o corredor climático…",
   "heat.noData": "Não há dados de previsão para esta hora.",
   "heat.worstLabel": "Pior nível no corredor:",
+  "heat.worstWithin": "Pior nível a menos de {distance} da rota:",
   "heat.someMissing": "(algumas áreas não têm dados)",
   "heat.pause": "Pausar a previsão",
   "heat.play": "Reproduzir a previsão",
@@ -328,9 +330,9 @@ export const pt: Catalog = {
   "score.col.weight": "× Peso",
   "score.col.points": "= Pontos",
   "score.total": "Total",
-  "score.formula": "{points} ÷ {miles} mi = {avg}. 0 significa tudo Baixo e 4 significa tudo Não viajar.",
+  "score.formula": "{points} ÷ {miles} {unit} = {avg}. 0 significa tudo Baixo e 4 significa tudo Não viajar.",
   "score.ranking": "As rotas são ordenadas por milhas de Não viajar, depois Severo, Alto, risco médio e tempo.",
-  "score.barLabel": "{level} {miles} mi",
+  "score.barLabel": "{level} {miles} {unit}",
 
   /* ---- trip cost ---- */
   "cost.toggle": "Custo da viagem",
@@ -407,9 +409,9 @@ export const pt: Catalog = {
   "print.col.mile": "Milha",
   "print.col.eta": "ETA",
   "print.col.level": "Nível (motivo)",
-  "print.col.wind": "Vento mph",
-  "print.col.rain": "Chuva in/hr",
-  "print.col.snow": "Neve in/hr",
+  "print.col.wind": "Vento {unit}",
+  "print.col.rain": "Chuva {unit}",
+  "print.col.snow": "Neve {unit}",
   "print.checkpoints": "Pontos de controle da rota {id}",
   "print.noStops": "Esta viagem não tem pausas nem descansos.",
   "print.costNote": "As estimativas de custo usam {diesel} USD/gal, {mpg} mpg, {pay} USD/h de pagamento ao motorista e {delay} USD/h de multa por entrega atrasada.",
@@ -448,8 +450,6 @@ export const pt: Catalog = {
   "watch.var.wind": "vento",
   "watch.var.rain": "chuva",
   "watch.var.snow": "neve",
-  "watch.unit.wind": "mph",
-  "watch.unit.precip": "in/hr",
 
   /* ---- change strip, alerts panel, toast ---- */
   "alerts.title": "Mudanças na previsão",
@@ -666,8 +666,8 @@ export const pt: Catalog = {
   "stops.tag.showers": "Chuveiros",
   "stops.tag.toilets": "Banheiros",
   "stops.tag.open247": "Aberto 24/7",
-  "stops.distance": "{miles} mi",
-  "fleet.col.miles": "Mi severo+",
+  "stops.distance": "{miles} {unit}",
+  "fleet.col.miles": "{unit} severo+",
   "fleet.col.milesName": "Milhas em Severo ou Não viajar na rota recomendada",
   "fleet.demoStorm": "Tempestade de demo",
   "fleet.sampleBoard": "Frota de exemplo carregada",
@@ -677,8 +677,9 @@ export const pt: Catalog = {
   "appbar.brandShort": "Rotas e clima",
   "stops.fit.ahead": "Adiante na rota",
   "stops.fit.behind": "Já passou na rota",
-  "stops.fit.off": "A {miles} mi da rota, {round} mi ida e volta",
+  "stops.fit.off": "A {miles} {unit} da rota, {round} {unit} ida e volta",
   "driver.pick.label": "Viagens no painel",
   "driver.empty.current": "Adicionar o plano na tela e abri-lo",
   "alerts.sampleNote": "Mudança de exemplo: a previsão da demo é gravada e nunca muda, então esta mudança foi inventada para mostrar como é um alerta.",
+  ...ptRealism,
 };

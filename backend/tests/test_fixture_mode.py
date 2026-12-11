@@ -124,9 +124,16 @@ def test_fx_p7_the_recommendation_changes_between_25000_and_35000_lb(client):
 
 @pytest.mark.parametrize("interval", [10, 25, 50])
 def test_fx06_checkpoint_counts_follow_the_interval(client, interval):
+    from planner.domain.models import HighPoint
+    from planner.domain.sampling import checkpoint_positions, merge_high_points
+
     for route in plan(client, interval=interval)["routes"]:
         length = route["distance_mi"]
-        expected = sum(1 for k in range(10_000) if k * interval < length - 0.5) + 1
+        regular = sum(1 for k in range(10_000) if k * interval < length - 0.5) + 1
+        assert len(checkpoint_positions(length, interval)) == regular
+        # The passes and summits of the route take a checkpoint of their own (and push out close ones).
+        crests = [HighPoint(h["mile"], 0.0, 0.0) for h in route["high_points"]]
+        expected = len(merge_high_points(checkpoint_positions(length, interval), crests, interval)[0])
         assert route["summary"]["checkpoint_count"] == expected
         assert sum(cp["represented_mi"] for cp in route["checkpoints"]) == pytest.approx(
             length, abs=0.1 * expected
@@ -246,6 +253,102 @@ def test_no_network_is_touched(client):
     plan(client)  # the autouse socket guard raises on any connect
 
 
+# --- the road itself: passes, elevation, freshness ------------------------------------------------------
+
+
+def high_points(body):
+    return [(r["id"], h) for r in body["routes"] for h in r["high_points"]]
+
+
+def test_the_example_trip_over_the_rockies_has_its_passes_with_signed_names_and_heights(client):
+    found = {(rid, h["name"]): h for rid, h in high_points(plan(client))}
+    # The table of well-known crossings gives the height on the sign, not the ground model's.
+    assert found[("B", "Vail Pass")]["elevation_ft"] == 10662
+    assert found[("B", "Soldier Summit")]["elevation_ft"] == 7477
+    assert found[("A", "Parleys Summit")]["elevation_ft"] == 7120
+    assert all(h["relief_ft"] >= 1000 for _, h in high_points(plan(client)))
+
+
+def test_the_eisenhower_tunnel_is_not_called_loveland_pass_and_is_not_twelve_thousand_feet(client):
+    """The ground over the tunnel is 12,205 ft; the road is at 11,158 ft and is a different road from US-6."""
+    body = plan(client)
+    names = {h["name"]: h for _, h in high_points(body)}
+    assert "Loveland Pass" not in names
+    tunnel = names["Eisenhower Tunnel (I-70)"]
+    assert tunnel["elevation_ft"] == 11158
+    route = next(r for r in body["routes"] if tunnel in r["high_points"])
+    assert max(route["elevation_profile"]["ft"]) <= 11158 + 1  # the mountain over the bore is not road
+
+
+def test_every_high_point_is_a_checkpoint_of_its_own_and_reads_the_forecast_at_its_elevation(client):
+    for route in plan(client)["routes"]:
+        checkpoints = route["checkpoints"]
+        for h in route["high_points"]:
+            cp = checkpoints[h["checkpoint_index"]]
+            assert (cp["mile"], cp["lat"], cp["lon"]) == (h["mile"], h["lat"], h["lon"])
+            assert cp["high_point"] == {k: h[k] for k in ("name", "elevation_ft", "relief_ft")}
+            assert cp["elevation_ft"] == h["elevation_ft"]
+        assert [cp["index"] for cp in checkpoints] == list(range(len(checkpoints)))
+
+
+def test_the_synthetic_weather_is_colder_on_the_pass_than_in_the_valley(client):
+    route = plan(client)["routes"][1]
+    pass_temp = [cp["weather"]["temp_f"] for cp in route["checkpoints"] if cp["high_point"]]
+    valley = route["checkpoints"][0]["weather"]["temp_f"]
+    assert len(pass_temp) >= 2 and max(pass_temp[:2]) < valley  # the two passes in the snow storm
+
+
+def test_the_synthetic_weather_agrees_with_itself(client):
+    """Rain is never below freezing, a freezing level is never above warm air, heavy snow cuts the view."""
+    for trip in (T1, T2):
+        for route in plan(client, trip=trip)["routes"]:
+            for cp in route["checkpoints"]:
+                w = cp["weather"]
+                if w["condition"] in ("rain", "rain_light", "rain_heavy", "drizzle"):
+                    # The slot takes the colder of two hours, so the hour of the change can read a degree or
+                    # two under the rain; never the 20 to 28 F of a "heavy rain" label.
+                    assert w["temp_f"] >= 30, (cp["mile"], w)
+                if w["condition"] in ("snow", "snow_light", "snow_heavy"):
+                    assert w["temp_f"] <= 32, (cp["mile"], w)
+                if w["condition"] == "snow_heavy":
+                    assert w["visibility_mi"] is not None and w["visibility_mi"] <= 1.0, (cp["mile"], w)
+                if w["temp_f"] is not None and w["temp_f"] <= 20 and cp["elevation_ft"] is not None:
+                    assert w["freezing_level_ft"] < cp["elevation_ft"] + 200, (cp["mile"], w)
+
+
+def test_the_fixture_plan_has_every_new_field_and_a_fixed_clock_for_the_forecast_age(client):
+    body = plan(client)
+    check_plan(body)
+    meta = body["meta"]
+    assert meta["weather_run_utc"] == "2026-12-10T14:00:00Z" and meta["weather_model"] == "Demo"
+    assert meta["hrrr_until_utc"] is None  # made-up storms have no model run to end
+    assert meta["fetched_at"] == "2026-12-10T15:00:00Z"
+    assert meta["departure_lead_h"] == 1 and meta["far_departure"] is False
+    assert [s["code"] for s in body["routes"][1]["states"]] == ["CO", "UT"]
+    assert body["conditions_now"]["origin"]["temp_f"] is not None
+
+
+def test_the_chicago_trip_is_flat_and_has_no_high_points(client):
+    body = plan(client, T2)
+    assert high_points(body) == []
+    assert all(r["elevation_profile"] is not None for r in body["routes"])
+    assert [s["code"] for s in body["routes"][0]["states"]] == ["IL", "WI", "MN"]
+
+
+def test_advisories_never_move_a_level_in_the_fixture_trip(client):
+    body = plan(client)
+    assert any(r["advisories"] for r in body["routes"])
+    for route in body["routes"]:
+        for cp in route["checkpoints"]:
+            assert cp["level"] == ["low", "moderate", "high", "severe", "no_travel"][cp["score"]]
+
+
+def test_a_trip_with_other_intervals_asks_for_no_elevation_that_was_not_recorded(client):
+    for interval in (10, 50):
+        plan(client, interval=interval)  # a missing fixture would make the profile null
+        assert all(r["elevation_profile"] for r in plan(client, interval=interval)["routes"])
+
+
 # --- golden files and samples ----------------------------
 
 
@@ -272,6 +375,15 @@ def test_golden_config_matches(client):
 
 
 # --- the recorder round trip ----------------------------
+
+
+def elevation_answers(url, params):
+    """Open-Meteo's elevation endpoint for the recorder tests: a 3,000 m mountain at longitude -108."""
+    import math
+
+    lons = [float(x) for x in params["longitude"].split(",")]
+    heights = [1500.0 + 1500.0 * math.exp(-(((lon + 108.0) / 0.5) ** 2)) for lon in lons]
+    return FakeResponse(200, {"elevation": [round(h) for h in heights]})
 
 
 def test_record_then_serve_from_the_files(tmp_path, settings, client):
@@ -319,23 +431,47 @@ def test_record_then_serve_from_the_files(tmp_path, settings, client):
         )
     )
     clock = FakeClock(now)
+    elevation = FakeSession(handler=elevation_answers)
     lines = record(
-        out, now, "test-agent", FakeSession(handler=nominatim), FakeSession(handler=osrm), clock, overpass
+        out,
+        now,
+        "test-agent",
+        FakeSession(handler=nominatim),
+        FakeSession(handler=osrm),
+        clock,
+        overpass,
+        elevation,
+        nws_session=FakeSession(FakeResponse(200, {"features": []})),
     )
     assert len(lines) == 2
+    assert "high points: (no name)" in lines[0] and lines[1].endswith("high points: none")
+    # The elevation of the roads was asked for politely: named agent, 100 points a call, 11 s apart.
+    assert elevation.calls and all(c["headers"]["User-Agent"] == "test-agent" for c in elevation.calls)
+    assert all(len(c["params"]["latitude"].split(",")) <= 100 for c in elevation.calls)
+    assert sum(1 for wait in clock.sleeps if wait == 11.0) >= len(elevation.calls) - 2
+    assert len(list((out / "elevation").glob("*.json.gz"))) == len(elevation.calls)
     assert len(list((out / "geocode").glob("*.json"))) == 4
     assert list((out / "osrm").glob("*.json.gz"))
     # One search around each distinct Hours-of-Service stop, recorded and 2 s apart.
     assert overpass.calls and all(c["url"].endswith("/api/interpreter") for c in overpass.calls)
     assert len(list((out / "overpass").glob("*.json.gz"))) == len(overpass.calls)
     assert all(c["headers"]["User-Agent"] == "test-agent" for c in overpass.calls)
-    assert sum(1 for wait in clock.sleeps if wait == 2.0) == len(overpass.calls)
+    searches = [c for c in overpass.calls if "mountain_pass" not in c["params"]["data"]]
+    assert len(searches) < len(overpass.calls)  # and one search for the names of the passes
+    assert sum(1 for wait in clock.sleeps if wait == 2.0) >= len(searches)  # one before each stop search
 
     # The fixture clients return byte-identical data for the same keys.
     deadline = Deadline(FrozenClock(now), 50)
     key = normalize_key("Denver, CO", "us,ca")
     recorded = FixtureGeocodeTransport(out).search(key, "Denver, CO", "us,ca", deadline)
-    assert recorded == {"lat": "39.7392", "lon": "-104.9903", "display_name": "Denver, CO"}
+    assert recorded == {
+        "lat": "39.7392",
+        "lon": "-104.9903",
+        "display_name": "Denver, CO",
+        "label": "Denver, CO",
+        "country": None,  # the fake answer has no address details
+        "candidates": [],
+    }
     path, params = build_request([coords["Denver, CO"], coords["Salt Lake City, UT"]], True)
     body = FixtureOsrmTransport(out).fetch(path, params, deadline)
     assert body["code"] == "Ok" and body["routes"]
@@ -358,10 +494,66 @@ def test_record_only_stops_replays_the_trips_and_records_the_searches(tmp_path, 
     before = {p.name: p.read_bytes() for p in (out / "osrm").iterdir()}
     now = datetime(2026, 12, 10, 15, 0, tzinfo=UTC)
     overpass = FakeSession(FakeResponse(200, {"elements": []}))
-    lines = record(out, now, "test-agent", overpass_session=overpass, clock=FakeClock(now), only_stops=True)
-    assert len(lines) == 2 and overpass.calls
+    elevation = FakeSession(handler=elevation_answers)
+    lines = record(
+        out,
+        now,
+        "test-agent",
+        overpass_session=overpass,
+        elevation_session=elevation,
+        clock=FakeClock(now),
+        only_stops=True,
+    )
+    assert len(lines) == 2 and overpass.calls and elevation.calls
     assert len(list((out / "overpass").glob("*.json.gz"))) == len(overpass.calls)
     assert {p.name: p.read_bytes() for p in (out / "osrm").iterdir()} == before
+
+
+def test_record_only_terrain_keeps_everything_and_records_elevations_and_pass_names(tmp_path, settings):
+    import shutil
+
+    root = settings.WTR_FIXTURES_DIR
+    out = tmp_path / "fx"
+    for folder in ("geocode", "osrm", "overpass"):
+        shutil.copytree(root / folder, out / folder)
+    before = {p.name: p.read_bytes() for folder in ("geocode", "osrm") for p in (out / folder).iterdir()}
+    stops_before = {p.name for p in (out / "overpass").iterdir() if p.name != "x"}
+    now = datetime(2026, 12, 10, 15, 0, tzinfo=UTC)
+    overpass = FakeSession(
+        FakeResponse(
+            200,
+            {
+                "elements": [
+                    {
+                        "type": "node",
+                        "id": 9,
+                        "lat": 41.65,
+                        "lon": -108.0,
+                        "tags": {"mountain_pass": "yes", "name": "Test Pass"},
+                    }
+                ]
+            },
+        )
+    )
+    elevation = FakeSession(handler=elevation_answers)
+    lines = record(
+        out,
+        now,
+        "test-agent",
+        overpass_session=overpass,
+        elevation_session=elevation,
+        clock=FakeClock(now),
+        only_terrain=True,
+    )
+    assert len(lines) == 2 and elevation.calls
+    assert all("mountain_pass" in c["params"]["data"] for c in overpass.calls)  # only name searches, no stops
+    assert len(overpass.calls) == 1  # one search, for the high points of the trip that has them
+    assert {
+        p.name: p.read_bytes() for folder in ("geocode", "osrm") for p in (out / folder).iterdir()
+    } == before
+    assert stops_before <= {p.name for p in (out / "overpass").iterdir()}
+    assert len(list((out / "overpass").glob("*.json.gz"))) == len(stops_before) + 1
+    assert "Test Pass" in lines[0]
 
 
 # --- stops around the Hours-of-Service stops ---------------------------------------------------------
@@ -407,3 +599,74 @@ def test_a_place_that_was_not_recorded_is_fixture_missing(client):
 def test_hos_stops_carry_their_position_on_the_route(client):
     for _, _, stop in hos_stops(client):
         assert 36 < stop["lat"] < 46 and -113 < stop["lon"] < -86
+
+
+# --- National Weather Service alerts ------------------------------------------------------------------
+
+
+def test_record_only_nws_records_alerts_and_zones_and_touches_nothing_else(tmp_path, settings):
+    import gzip
+    import shutil
+
+    from .test_nws_domain import box, feature
+
+    root = settings.WTR_FIXTURES_DIR
+    out = tmp_path / "fx"
+    for folder in ("geocode", "osrm", "overpass", "elevation"):
+        shutil.copytree(root / folder, out / folder)
+    before = {p.name: p.read_bytes() for p in (out / "osrm").iterdir()}
+    now = datetime(2026, 12, 10, 15, 0, tzinfo=UTC)
+    alert = feature(zones=("WYZ106",), start=int(now.timestamp()), end=int(now.timestamp()) + 36000)
+
+    def nws(url, params):
+        if url.endswith("/alerts/active"):
+            return FakeResponse(200, {"features": [alert]})
+        body = {"properties": {"id": "WYZ106", "name": "x"}, "geometry": box(40, 41, -106, -105)}
+        return FakeResponse(200, body)
+
+    session = FakeSession(handler=nws)
+    record(out, now, "test-agent", clock=FakeClock(now), only_nws=True, nws_session=session)
+    urls = [c["url"] for c in session.calls]
+    assert any(u.endswith("/alerts/active") for u in urls)
+    assert any(u.endswith("/zones/forecast/WYZ106") for u in urls)
+    assert all(c["headers"]["User-Agent"] == settings.WTR_NWS_USER_AGENT for c in session.calls)
+    files = sorted(p.name for p in (out / "nws").iterdir())
+    assert "zone-WYZ106.json.gz" in files and any(f.startswith("alerts-") for f in files)
+    zone = json.loads(gzip.open(out / "nws" / "zone-WYZ106.json.gz").read())
+    assert set(zone) == {"id", "geometry"}  # only the border is kept
+    assert {p.name: p.read_bytes() for p in (out / "osrm").iterdir()} == before
+    assert not (out / "overpass").exists() or len(list((out / "overpass").iterdir())) == len(
+        list((root / "overpass").iterdir())
+    )
+
+
+def test_fixture_mode_replays_alerts_as_if_recorded_at_the_frozen_now(client):
+    body = plan(client)
+    assert body["meta"]["nws"]["status"] == "ok"
+    assert body["meta"]["nws"]["fetched_at"] == "2026-12-10T15:00:00Z"
+    alerts = route_a(body)["nws_alerts"]
+    assert alerts, "the recorded High Wind Warning on I-80 in Wyoming is under route A"
+    assert alerts[0]["event"] == "High Wind Warning" and alerts[0]["category"] == "wind"
+    assert 0 < alerts[0]["from_mi"] < alerts[0]["to_mi"] < route_a(body)["distance_mi"]
+    assert alerts[0]["tz"] == "America/Denver"
+    assert body["meta"]["nws"]["alert_count"] >= 1
+
+
+def test_the_alerts_are_advisory_the_levels_do_not_change(client, monkeypatch):
+    with_alerts = plan(client)
+    monkeypatch.setattr("planner.clients.factory.FixtureNwsTransport.alerts", lambda *a: {"features": []})
+    from django.core.cache import cache
+
+    cache.clear()
+    without = plan(client)
+    assert without["routes"][0]["nws_alerts"] == []
+    for a, b in zip(with_alerts["routes"], without["routes"], strict=True):
+        assert [cp["level"] for cp in a["checkpoints"]] == [cp["level"] for cp in b["checkpoints"]]
+        assert a["summary"] == b["summary"] and a["rank"] == b["rank"]
+    assert with_alerts["recommendation"] == without["recommendation"]
+
+
+def test_a_trip_without_recorded_alerts_has_none_and_still_plans(client):
+    body = plan(client, T2)
+    assert body["meta"]["nws"]["status"] == "ok"
+    assert all(r["nws_alerts"] == [] for r in body["routes"])

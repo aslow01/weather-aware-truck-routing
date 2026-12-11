@@ -14,8 +14,10 @@ from .units import rhu
 
 
 @dataclass(frozen=True)
-class Place:
-    query: str
+class PlaceCandidate:
+    """Another place the same text could mean ("Springfield" is in Illinois, Missouri, Massachusetts...)."""
+
+    query: str  # "Springfield, MO": text the client can send back as the origin or destination
     label: str
     lat: float
     lon: float
@@ -30,11 +32,47 @@ class Place:
 
 
 @dataclass(frozen=True)
+class Place:
+    query: str
+    label: str  # "Denver, CO"; the geocoder's long name when no short one could be built
+    lat: float
+    lon: float
+    full_label: str | None = None  # the geocoder's long display name
+    country: str | None = None  # ISO 3166-1 alpha-2, upper case ("US", "CA"); None for typed coordinates
+    candidates: tuple[PlaceCandidate, ...] = ()  # only when the text is ambiguous
+
+    def to_json(self) -> dict:
+        body: dict = {
+            "query": self.query,
+            "label": self.label,
+            "lat": float(rhu(self.lat, "0.00001")),
+            "lon": float(rhu(self.lon, "0.00001")),
+        }
+        if self.full_label is not None:
+            body["full_label"] = self.full_label
+        if self.country is not None:
+            body["country"] = self.country
+        if self.candidates:
+            body["candidates"] = [c.to_json() for c in self.candidates]
+        return body
+
+
+@dataclass(frozen=True)
+class RoadStep:
+    """One maneuver-to-maneuver stretch of a route: the road's reference ("I 80", "US 6; US 191") and name."""
+
+    ref: str
+    name: str
+    distance_m: float
+
+
+@dataclass(frozen=True)
 class RawRoute:
     """One route exactly as a router returns it (coordinates are ``(lat, lon)``).
 
     ``seg_dist_m`` / ``seg_dur_s`` are the per-segment annotations concatenated over all legs (``None``
-    when the router did not provide them); ``summaries`` are the leg summaries.
+    when the router did not provide them); ``summaries`` are the leg summaries; ``steps`` are the road
+    references and names with their length (empty when the router gave none).
     """
 
     coords: tuple[tuple[float, float], ...]
@@ -43,6 +81,7 @@ class RawRoute:
     seg_dist_m: tuple[float, ...] | None = None
     seg_dur_s: tuple[float, ...] | None = None
     summaries: tuple[str, ...] = ()
+    steps: tuple[RoadStep, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -55,6 +94,7 @@ class RouteGeometry:
     osrm_duration_s: int
     source: str = "osrm_primary"
     summaries: tuple[str, ...] = ()
+    steps: tuple[RoadStep, ...] = ()
 
     @property
     def distance_mi(self) -> float:
@@ -72,17 +112,30 @@ class RouteGeometry:
 
     @cached_property
     def name_parts(self) -> tuple[str, ...]:
-        """Leg summaries split on ``", "``, empty parts and duplicates removed, order kept."""
+        """The main roads by distance driven (``("I-25", "I-80")``) when the router gave steps; otherwise the
+        leg summaries split on ``", "``, empty parts and duplicates removed, order kept."""
+        from .roads import main_roads  # local: roads imports the models
+
+        roads = main_roads(self.steps)
+        if roads:
+            return roads
         parts = (p.strip() for s in self.summaries for p in s.split(", "))
         return tuple(dict.fromkeys(p for p in parts if p))
 
     def display_name(self, route_id: str) -> str:
-        """``"I 25 · I 80"``, or ``"Route A"`` when the router gave no names."""
+        """``"I-25 · I-80"``, or ``"Route A"`` when the router gave no names."""
         return " · ".join(self.name_parts) if self.name_parts else f"Route {route_id}"
+
+    @cached_property
+    def numbered_share(self) -> float | None:
+        """Fraction of the miles on numbered highways (Interstate, US, state); None without steps."""
+        from .roads import numbered_share  # local: roads imports the models
+
+        return numbered_share(self.steps)
 
     def with_source(self, source: str) -> RouteGeometry:
         return RouteGeometry(
-            self.coords, self.cum_mi, self.cum_s, self.osrm_duration_s, source, self.summaries
+            self.coords, self.cum_mi, self.cum_s, self.osrm_duration_s, source, self.summaries, self.steps
         )
 
 
@@ -91,6 +144,7 @@ class WeatherSeries:
     """Hourly records of one weather cell as the provider returns them (``None``/NaN/text = missing).
 
     ``times`` are unix seconds at the top of the hour (UTC). Units are the provider's: km/h, mm, cm.
+    ``tz`` is the location's IANA time zone when the provider says it (None for synthetic series).
     """
 
     times: tuple[int, ...]
@@ -99,6 +153,15 @@ class WeatherSeries:
     rain: tuple[object, ...]  # mm in the preceding hour
     showers: tuple[object, ...]  # mm in the preceding hour
     snow: tuple[object, ...]  # cm of snow in the preceding hour
+    # Optional columns of the detailed (plan) request; empty means "not requested": every value is missing.
+    temp: tuple[object, ...] = ()  # degrees C at 2 m
+    apparent: tuple[object, ...] = ()  # degrees C, "feels like"
+    code: tuple[object, ...] = ()  # WMO weather code
+    visibility: tuple[object, ...] = ()  # metres
+    pop: tuple[object, ...] = ()  # precipitation probability, percent
+    freezing: tuple[object, ...] = ()  # freezing level height, metres above sea level
+    fetched_ts: int = 0  # unix second at which the provider answered (0: unknown)
+    tz: str | None = None  # IANA zone of the location as the provider reports it (``timezone=auto``)
 
     @cached_property
     def index(self) -> dict[int, int]:
@@ -123,6 +186,26 @@ class RawConditions:
     snow_cm: Decimal
     slot_ts: int  # slot start T (unix seconds)
     filled: bool
+    temp_c: Decimal | None = None  # coldest of the two records of the slot
+    feels_c: Decimal | None = None
+    code: int | None = None  # WMO code of the more hazardous record
+    freezing_precip: bool = False  # either record has a freezing rain or drizzle code
+    visibility_m: Decimal | None = None  # lowest of the two records
+    pop_pct: Decimal | None = None  # highest of the two records
+    freezing_m: Decimal | None = None  # lowest of the two records
+
+
+@dataclass(frozen=True)
+class HighPoint:
+    """A pass or summit found in the elevation profile of a route."""
+
+    mile: float  # exact miles from the origin
+    elevation_m: float
+    relief_m: float  # how far it stands above the lowest road within the relief window
+    other_side_m: float = 0.0  # the same toward the other side (the smaller of the two drops is this one)
+    lat: float = 0.0
+    lon: float = 0.0
+    name: str | None = None  # a name known without asking OpenStreetMap (see domain/crossings.py)
 
 
 @dataclass(frozen=True)
@@ -137,6 +220,8 @@ class SamplePoint:
     driving_s: float  # cumulative driving seconds at this point
     eta_ts: int  # whole minutes, stops included
     slot_ts: int  # floor_hour(eta_ts)
+    elevation_m: float | None = None  # road elevation from the elevation profile
+    high_point: HighPoint | None = None  # set on a checkpoint that was forced onto a pass or summit
 
 
 @dataclass(frozen=True)
@@ -159,6 +244,14 @@ class CheckpointWeather:
     rain_in_hr: Decimal
     snow_in_hr: Decimal
     filled: bool
+    temp_f: int | None = None  # shown: rounded up, so "32 F or less" matches the ice rule
+    feels_like_f: int | None = None
+    condition: str | None = None  # key from `conditions.CONDITION_BY_CODE`
+    visibility_mi: float | None = None  # None when 10 miles or more
+    precip_probability: int | None = None
+    freezing_level_ft: int | None = None
+    is_day: bool | None = None
+    advisories: tuple[str, ...] = ()  # codes of the advisories that cover this checkpoint
 
 
 @dataclass(frozen=True)
@@ -172,6 +265,7 @@ class Checkpoint:
     reasons: list[str] = field(default_factory=list)
     decider: dict | None = None
     reasons_data: list[dict] = field(default_factory=list)
+    tz: str | None = None  # IANA zone of the place, so the ETA reads in local time
 
 
 @dataclass(frozen=True)

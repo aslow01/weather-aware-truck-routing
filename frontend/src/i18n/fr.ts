@@ -1,4 +1,5 @@
 import type { Catalog } from "./index";
+import { frRealism } from "./fr.realism";
 
 /**
  * French (standard). Terms: itinéraire, point de contrôle, pause (30 min), repos (10 h), charge, "Trajet déconseillé"
@@ -84,6 +85,7 @@ export const fr: Catalog = {
   "api.beyondForecast": "Les prévisions météo n’atteignent pas la fin de ce trajet. Choisissez un départ plus tôt.",
   "api.upstreamError": "Le service {service} n’est pas disponible pour le moment. Veuillez réessayer plus tard.",
   "api.upstreamTimeout": "Le service {service} a mis trop de temps à répondre. Veuillez réessayer.",
+  "api.upstreamLimited": "Le service {service} est surchargé pour le moment. Veuillez réessayer dans environ une minute.",
   "api.fixtureMissing":
     "Le mode démonstration ne propose que des trajets enregistrés : Denver, CO → Salt Lake City, UT et Chicago, IL → Minneapolis, MN.",
 
@@ -125,7 +127,7 @@ export const fr: Catalog = {
   "warning.fewer.two": "Seulement 2 itinéraires distincts ont été trouvés pour ce trajet ; les deux sont affichés.",
   "warning.noSafeRoute":
     "Aucun itinéraire n’évite les conditions «\u00A0Trajet déconseillé\u00A0» à cette heure de départ. Envisagez un départ plus tardif ; le curseur de prévision montre les 48 prochaines heures.",
-  "warning.severeOnRecommended": "L’itinéraire recommandé compte encore {miles} miles au niveau Sévère. Vérifiez ses points de contrôle avant de partir.",
+  "warning.severeOnRecommended": "L’itinéraire recommandé compte encore {distance} au niveau Sévère. Vérifiez ses points de contrôle avant de partir.",
   "warning.gapFilled": "Certains points de contrôle utilisent l’heure de prévision la plus proche, car une valeur manquait.",
 
   /* ---- app shell ---- */
@@ -144,6 +146,7 @@ export const fr: Catalog = {
     "L’itinéraire recommandé a le moins de miles en Trajet déconseillé, Sévère et Élevé ; puis le risque moyen le plus faible, puis la durée la plus courte.",
   "footer.attribution":
     "Données météo : Open-Meteo.com (CC BY 4.0) · Itinéraires : OSRM · Géocodage : Nominatim · Données cartographiques © contributeurs d’OpenStreetMap",
+  "footer.metrics": "Mesures d’usage anonymes, sans cookies.",
   "meta.description": "Comparez jusqu’à 3 itinéraires de camion selon le risque météo et la durée du trajet.",
   "common.retry": "Réessayer",
   "common.mile": "mile {mile}",
@@ -156,8 +159,8 @@ export const fr: Catalog = {
   "form.destination": "Destination",
   "form.placePlaceholder": "Ville, ST ou lat, lon",
   "form.departure": "Heure de départ",
-  "form.departureHint": "Jusqu’à 5 jours à l’avance (limite des prévisions).",
-  "form.timeZone": "Fuseau horaire (pour le départ et toutes les heures affichées)",
+  "form.departureHint": "Jusqu’à 5 jours à l’avance (limite des prévisions). Heure locale de l’origine, sauf si vous choisissez un fuseau.",
+  "form.timeZone": "Fuseau horaire du départ",
   "form.weight": "Poids de la charge",
   "form.weightHint": "Poids de la charge, de 0 à {max}.",
   "form.interval": "Point de contrôle tous les",
@@ -177,14 +180,12 @@ export const fr: Catalog = {
   "hero.demoOnly": "Mode démonstration : seuls ces trajets sont enregistrés.",
   "status.connecting": "Connexion au serveur. Le serveur gratuit est peut-être en train de se réveiller. Cela peut prendre jusqu’à une minute.",
   "status.finding": "Recherche des lieux, des itinéraires et de la météo…",
-  "status.stepRoutes": "Itinéraires et météo aux points de contrôle",
-  "status.stepCorridor": "Couloir météo (0–48 h)",
-  "status.usual": "En général de 3 à 8 secondes.",
+  "status.usual": "La première recherche peut prendre de 5 à 15 secondes\u00A0; le même trajet une seconde fois, 2 ou 3.",
   "status.waking": "Le serveur gratuit est peut-être en train de se réveiller. Cela peut prendre jusqu’à une minute.",
   "summary.label": "Résumé du trajet",
   "summary.from": "De",
   "summary.to": "À",
-  "summary.departs": "Départ le {when} ({zone})",
+  "summary.departs": "Départ le {when}",
   "summary.interval": "Point de contrôle tous les {mi} mi",
   "summary.edit": "Modifier le trajet",
   "banner.overline": "Recommandation",
@@ -213,9 +214,9 @@ export const fr: Catalog = {
   "cp.col.mile": "Mile",
   "cp.col.eta": "ETA ({zone})",
   "cp.col.level": "Niveau",
-  "cp.col.wind": "Vent mph",
-  "cp.col.rain": "Pluie in/hr",
-  "cp.col.snow": "Neige in/hr",
+  "cp.col.wind": "Vent {unit}",
+  "cp.col.rain": "Pluie {unit}",
+  "cp.col.snow": "Neige {unit}",
   "cp.showOnMap": "Afficher sur la carte le point de contrôle du mile {mile}",
   "assumptions.label": "Hypothèses",
   "assumptions.eta":
@@ -236,7 +237,7 @@ export const fr: Catalog = {
   "legend.hide": "Masquer la légende",
   "legend.dots": "Points sur un itinéraire : la météo à l’arrivée du camion.",
   "legend.heatmap": "Carte thermique : la météo partout à l’heure choisie. Les conditions faibles restent transparentes.",
-  "legend.heatmapCells": "Carte thermique : la météo partout à l’heure choisie, en cellules d’environ {mi} mi de large. Les conditions faibles restent transparentes.",
+  "legend.heatmapCells": "Carte thermique : la météo partout à l’heure choisie, en cellules d’environ {size} de large. Les conditions faibles restent transparentes.",
   "popup.eta": "ETA",
   "popup.dotTooltip": "Mile {mile} · {time} · {level}",
   "popup.windWithLoad": "{from} → {to} avec la charge",
@@ -257,6 +258,7 @@ export const fr: Catalog = {
   "heat.loading": "Chargement du couloir météo…",
   "heat.noData": "Aucune donnée de prévision pour cette heure.",
   "heat.worstLabel": "Pire niveau dans le couloir :",
+  "heat.worstWithin": "Pire niveau à moins de {distance} de l’itinéraire\u00A0:",
   "heat.someMissing": "(certaines zones n’ont pas de données)",
   "heat.pause": "Mettre la prévision en pause",
   "heat.play": "Lire la prévision",
@@ -329,9 +331,9 @@ export const fr: Catalog = {
   "score.col.weight": "× Poids",
   "score.col.points": "= Points",
   "score.total": "Total",
-  "score.formula": "{points} ÷ {miles} mi = {avg}. 0 signifie tout en Faible, 4 signifie tout en Trajet déconseillé.",
+  "score.formula": "{points} ÷ {miles} {unit} = {avg}. 0 signifie tout en Faible, 4 signifie tout en Trajet déconseillé.",
   "score.ranking": "Les itinéraires sont classés par miles en Trajet déconseillé, puis Sévère, Élevé, risque moyen et durée.",
-  "score.barLabel": "{level} {miles} mi",
+  "score.barLabel": "{level} {miles} {unit}",
 
   /* ---- trip cost ---- */
   "cost.toggle": "Coût du trajet",
@@ -408,9 +410,9 @@ export const fr: Catalog = {
   "print.col.mile": "Mile",
   "print.col.eta": "ETA",
   "print.col.level": "Niveau (motif)",
-  "print.col.wind": "Vent mph",
-  "print.col.rain": "Pluie in/hr",
-  "print.col.snow": "Neige in/hr",
+  "print.col.wind": "Vent {unit}",
+  "print.col.rain": "Pluie {unit}",
+  "print.col.snow": "Neige {unit}",
   "print.checkpoints": "Points de contrôle de l’itinéraire {id}",
   "print.noStops": "Aucune pause ni aucun repos sur ce trajet.",
   "print.costNote": "Les estimations de coût utilisent {diesel} USD/gal, {mpg} mpg, {pay} USD/h de salaire et {delay} USD/h de pénalité de livraison tardive.",
@@ -449,8 +451,6 @@ export const fr: Catalog = {
   "watch.var.wind": "vent",
   "watch.var.rain": "pluie",
   "watch.var.snow": "neige",
-  "watch.unit.wind": "mph",
-  "watch.unit.precip": "in/hr",
 
   /* ---- change strip, alerts panel, toast ---- */
   "alerts.title": "Changements de prévision",
@@ -667,8 +667,8 @@ export const fr: Catalog = {
   "stops.tag.showers": "Douches",
   "stops.tag.toilets": "Toilettes",
   "stops.tag.open247": "Ouvert 24 h/24, 7 j/7",
-  "stops.distance": "{miles} mi",
-  "fleet.col.miles": "Mi sévère+",
+  "stops.distance": "{miles} {unit}",
+  "fleet.col.miles": "{unit} sévère+",
   "fleet.col.milesName": "Miles en Sévère ou Trajet déconseillé sur l’itinéraire recommandé",
   "fleet.demoStorm": "Tempête de démo",
   "fleet.sampleBoard": "Flotte d’exemple chargée",
@@ -678,8 +678,9 @@ export const fr: Catalog = {
   "appbar.brandShort": "Trajets météo",
   "stops.fit.ahead": "Plus loin sur l’itinéraire",
   "stops.fit.behind": "Déjà dépassé sur l’itinéraire",
-  "stops.fit.off": "À {miles} mi de l’itinéraire, {round} mi aller-retour",
+  "stops.fit.off": "À {miles} {unit} de l’itinéraire, {round} {unit} aller-retour",
   "driver.pick.label": "Trajets du tableau",
   "driver.empty.current": "Ajouter le plan affiché et l’ouvrir",
   "alerts.sampleNote": "Changement d’exemple : la prévision de la démo est enregistrée et ne change jamais, ce changement est donc inventé pour montrer à quoi ressemble une alerte.",
+  ...frRealism,
 };

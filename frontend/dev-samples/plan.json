@@ -2,27 +2,32 @@
   "request": {
     "origin": {
       "query": "Denver, CO",
-      "label": "Denver, Colorado, United States",
+      "label": "Denver, CO",
       "lat": 39.73924,
-      "lon": -104.98486
+      "lon": -104.98486,
+      "full_label": "Denver, Colorado, United States",
+      "country": "US"
     },
     "destination": {
       "query": "Salt Lake City, UT",
-      "label": "Salt Lake City, Utah, United States",
+      "label": "Salt Lake City, UT",
       "lat": 40.76078,
-      "lon": -111.89105
+      "lon": -111.89105,
+      "full_label": "Salt Lake City, Salt Lake County, Utah, United States",
+      "country": "US"
     },
     "departure_local": "2026-12-10T16:00",
     "tz": "America/Denver",
     "departure_utc": "2026-12-10T23:00:00Z",
     "weight_lb": 35000,
     "interval_mi": 25,
-    "scenario": "live"
+    "scenario": "live",
+    "tz_source": "request"
   },
   "routes": [
     {
       "id": "A",
-      "name": "I 25 · I 80",
+      "name": "I-25 · I-80",
       "source": "osrm_primary",
       "distance_mi": 520.4,
       "driving_s": 30217,
@@ -69,7 +74,14 @@
             "gust_mph": 10,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 23,
+            "feels_like_f": 21,
+            "condition": "snow_heavy",
+            "visibility_mi": 5.4,
+            "precip_probability": 100,
+            "freezing_level_ft": 6200,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -89,7 +101,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5262,
+          "lead_hours": 1,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 1,
@@ -104,7 +122,14 @@
             "gust_mph": 17,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 22,
+            "condition": "snow_heavy",
+            "visibility_mi": 6.1,
+            "precip_probability": 100,
+            "freezing_level_ft": 6100,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -124,7 +149,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4984,
+          "lead_hours": 1,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 2,
@@ -139,7 +170,14 @@
             "gust_mph": 11,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 20,
+            "condition": "snow_heavy",
+            "visibility_mi": 7.4,
+            "precip_probability": 94,
+            "freezing_level_ft": 6000,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -159,7 +197,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5062,
+          "lead_hours": 1,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 3,
@@ -174,7 +218,14 @@
             "gust_mph": 18,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 17,
+            "condition": "snow_heavy",
+            "visibility_mi": 8.2,
+            "precip_probability": 84,
+            "freezing_level_ft": 5900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -194,7 +245,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5367,
+          "lead_hours": 2,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 4,
@@ -209,7 +266,14 @@
             "gust_mph": 39,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 18,
+            "feels_like_f": 9,
+            "condition": "snow_heavy",
+            "visibility_mi": 8.7,
+            "precip_probability": 79,
+            "freezing_level_ft": 5800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "moderate",
@@ -248,7 +312,17 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 8031,
+          "lead_hours": 2,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": {
+            "name": null,
+            "elevation_ft": 8031,
+            "relief_ft": 2556
+          },
+          "tz": "America/Denver"
         },
         {
           "index": 5,
@@ -263,7 +337,14 @@
             "gust_mph": 43,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 19,
+            "feels_like_f": 4,
+            "condition": "snow_heavy",
+            "visibility_mi": null,
+            "precip_probability": 62,
+            "freezing_level_ft": 5800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "moderate",
@@ -302,7 +383,15 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 7215,
+          "lead_hours": 3,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 6,
@@ -317,7 +406,14 @@
             "gust_mph": 52,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 19,
+            "feels_like_f": 2,
+            "condition": "snow",
+            "visibility_mi": null,
+            "precip_probability": 52,
+            "freezing_level_ft": 5700,
+            "is_day": true
           },
           "levels": {
             "wind_table": "high",
@@ -356,7 +452,15 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 7267,
+          "lead_hours": 3,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 7,
@@ -371,7 +475,14 @@
             "gust_mph": 65,
             "rain_in_hr": 0,
             "snow_in_hr": 0.11,
-            "filled": false
+            "filled": false,
+            "temp_f": 19,
+            "feels_like_f": -2,
+            "condition": "snow",
+            "visibility_mi": null,
+            "precip_probability": 38,
+            "freezing_level_ft": 5800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "severe",
@@ -415,7 +526,15 @@
               "weight_lb": 35000,
               "over_lb": 30000
             }
-          }
+          },
+          "elevation_ft": 7700,
+          "lead_hours": 4,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 8,
@@ -430,7 +549,14 @@
             "gust_mph": 49,
             "rain_in_hr": 0,
             "snow_in_hr": 2.29,
-            "filled": false
+            "filled": false,
+            "temp_f": 21,
+            "feels_like_f": 2,
+            "condition": "snow",
+            "visibility_mi": null,
+            "precip_probability": 31,
+            "freezing_level_ft": 5800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "high",
@@ -470,7 +596,15 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 6978,
+          "lead_hours": 4,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 9,
@@ -485,7 +619,14 @@
             "gust_mph": 42,
             "rain_in_hr": 0,
             "snow_in_hr": 0.6,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 6,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 22,
+            "freezing_level_ft": 5900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "moderate",
@@ -535,7 +676,15 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 6637,
+          "lead_hours": 5,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 10,
@@ -550,7 +699,14 @@
             "gust_mph": 17,
             "rain_in_hr": 0,
             "snow_in_hr": 0.2,
-            "filled": false
+            "filled": false,
+            "temp_f": 23,
+            "feels_like_f": 10,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 19,
+            "freezing_level_ft": 5900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -570,7 +726,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6850,
+          "lead_hours": 5,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 11,
@@ -585,7 +749,14 @@
             "gust_mph": 11,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 14,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 16,
+            "freezing_level_ft": 6000,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -605,7 +776,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6699,
+          "lead_hours": 5,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 12,
@@ -620,7 +797,14 @@
             "gust_mph": 18,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 23,
+            "feels_like_f": 17,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 10,
+            "freezing_level_ft": 6100,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -640,7 +824,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 7116,
+          "lead_hours": 6,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 13,
@@ -655,7 +845,14 @@
             "gust_mph": 13,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 26,
+            "feels_like_f": 21,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 8,
+            "freezing_level_ft": 6200,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -675,7 +872,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6365,
+          "lead_hours": 6,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 14,
@@ -690,7 +893,14 @@
             "gust_mph": 20,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 27,
+            "feels_like_f": 24,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 7,
+            "freezing_level_ft": 6300,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -710,7 +920,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6142,
+          "lead_hours": 7,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 15,
@@ -725,7 +943,14 @@
             "gust_mph": 14,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 26,
+            "feels_like_f": 23,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 7,
+            "freezing_level_ft": 6300,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -745,7 +970,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6457,
+          "lead_hours": 7,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 16,
@@ -760,7 +993,14 @@
             "gust_mph": 21,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 25,
+            "feels_like_f": 23,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 9,
+            "freezing_level_ft": 6400,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -780,7 +1020,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6558,
+          "lead_hours": 7,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 17,
@@ -795,7 +1043,14 @@
             "gust_mph": 15,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 23,
+            "feels_like_f": 22,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 10,
+            "freezing_level_ft": 6500,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -815,7 +1070,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6998,
+          "lead_hours": 8,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 18,
@@ -830,7 +1093,14 @@
             "gust_mph": 10,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 25,
+            "feels_like_f": 23,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 12,
+            "freezing_level_ft": 6600,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -850,7 +1120,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6512,
+          "lead_hours": 8,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 19,
@@ -865,7 +1143,14 @@
             "gust_mph": 17,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 27,
+            "feels_like_f": 26,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 16,
+            "freezing_level_ft": 6800,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -885,7 +1170,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5715,
+          "lead_hours": 9,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 20,
@@ -900,7 +1193,14 @@
             "gust_mph": 11,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 22,
+            "feels_like_f": 20,
+            "condition": "rain",
+            "visibility_mi": null,
+            "precip_probability": 19,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -920,7 +1220,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6972,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 21,
@@ -935,7 +1243,14 @@
             "gust_mph": 18,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 32,
+            "feels_like_f": 30,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 15,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -955,7 +1270,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4298,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         }
       ],
       "score_breakdown": {
@@ -994,11 +1317,201 @@
         "points_total": 300.0,
         "distance_mi": 520.4,
         "avg_risk": 0.58
-      }
+      },
+      "shared_start": null,
+      "arrival_tz": "America/Denver",
+      "nws_alerts": [
+        {
+          "id": "demo-wind",
+          "event": "High Wind Warning",
+          "category": "wind",
+          "severity": "Severe",
+          "headline": "Demo storm: High Wind Warning. Gusts to 70 mph. (made-up data)",
+          "area": "Demo storm area",
+          "sender": "Demo",
+          "from_mi": 103.0,
+          "to_mi": 221.0,
+          "eta_from_utc": "2026-12-10T18:00:00Z",
+          "eta_to_utc": "2026-12-10T20:01:00Z",
+          "starts_utc": "2026-12-10T18:00:00Z",
+          "ends_utc": "2026-12-11T02:00:00Z",
+          "tz": "America/Denver",
+          "url": null
+        }
+      ],
+      "states": [
+        {
+          "code": "CO",
+          "name": "Colorado",
+          "from_mi": 0.0,
+          "to_mi": 103.5,
+          "road_info_url": "https://www.cotrip.org"
+        },
+        {
+          "code": "WY",
+          "name": "Wyoming",
+          "from_mi": 103.5,
+          "to_mi": 442.5,
+          "road_info_url": "https://www.wyoroad.info"
+        },
+        {
+          "code": "UT",
+          "name": "Utah",
+          "from_mi": 442.5,
+          "to_mi": 518.7,
+          "road_info_url": "https://www.udottraffic.utah.gov"
+        }
+      ],
+      "advisories": [
+        {
+          "code": "high_gusts",
+          "from_mi": 104.5,
+          "to_mi": 262.5,
+          "eta_from_utc": "2026-12-10T18:06:00Z",
+          "eta_to_utc": "2026-12-10T20:30:00Z",
+          "params": {
+            "gust_mph": 76,
+            "weight_lb": 35000,
+            "light_load": false
+          }
+        },
+        {
+          "code": "ice_possible",
+          "from_mi": 337.5,
+          "to_mi": 518.7,
+          "eta_from_utc": "2026-12-10T22:07:00Z",
+          "eta_to_utc": "2026-12-11T01:29:00Z",
+          "params": {
+            "temp_f": 22
+          }
+        }
+      ],
+      "after_dark_min": 64,
+      "elevation_profile": {
+        "step_mi": 5.0,
+        "ft": [
+          5262,
+          5213,
+          5390,
+          5177,
+          5200,
+          4984,
+          4859,
+          4961,
+          4865,
+          4961,
+          5062,
+          4846,
+          4957,
+          5125,
+          5299,
+          5367,
+          5476,
+          6040,
+          6083,
+          6650,
+          7014,
+          7612,
+          8009,
+          7546,
+          7329,
+          7215,
+          7146,
+          7241,
+          7195,
+          7175,
+          7267,
+          7474,
+          7589,
+          7657,
+          7667,
+          7700,
+          7438,
+          7274,
+          7346,
+          7156,
+          6978,
+          6667,
+          6772,
+          6585,
+          6558,
+          6637,
+          6808,
+          6998,
+          6686,
+          6729,
+          6850,
+          7037,
+          6965,
+          6759,
+          6742,
+          6699,
+          6759,
+          6959,
+          6811,
+          6818,
+          7116,
+          6801,
+          6532,
+          6512,
+          6476,
+          6365,
+          6322,
+          6342,
+          6273,
+          6243,
+          6142,
+          6145,
+          6430,
+          6138,
+          6302,
+          6457,
+          6480,
+          6722,
+          6722,
+          6463,
+          6558,
+          6709,
+          7011,
+          7375,
+          6952,
+          6998,
+          7260,
+          6837,
+          6726,
+          6762,
+          6512,
+          6286,
+          6050,
+          5830,
+          5709,
+          5715,
+          5686,
+          5925,
+          6444,
+          6391,
+          6972,
+          5755,
+          5089,
+          4324,
+          4298
+        ]
+      },
+      "high_points": [
+        {
+          "name": null,
+          "elevation_ft": 8031,
+          "relief_ft": 2556,
+          "checkpoint_index": 4,
+          "mile": 100,
+          "lat": 41.07092,
+          "lon": -104.85634
+        }
+      ]
     },
     {
       "id": "B",
-      "name": "I 70 · US 6",
+      "name": "I-70 · US 6",
       "source": "osrm_alternative",
       "distance_mi": 545.1,
       "driving_s": 33834,
@@ -1045,7 +1558,14 @@
             "gust_mph": 10,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 23,
+            "feels_like_f": 21,
+            "condition": "snow_heavy",
+            "visibility_mi": 5.4,
+            "precip_probability": 100,
+            "freezing_level_ft": 6200,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1065,7 +1585,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5262,
+          "lead_hours": 1,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 1,
@@ -1080,7 +1606,14 @@
             "gust_mph": 17,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 14,
+            "feels_like_f": 12,
+            "condition": "snow_heavy",
+            "visibility_mi": 3.8,
+            "precip_probability": 100,
+            "freezing_level_ft": 6000,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1100,7 +1633,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 7628,
+          "lead_hours": 1,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 2,
@@ -1115,7 +1654,14 @@
             "gust_mph": 11,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 8,
+            "feels_like_f": 5,
+            "condition": "snow_heavy",
+            "visibility_mi": 2.1,
+            "precip_probability": 100,
+            "freezing_level_ft": 5800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1135,7 +1681,17 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 12205,
+          "lead_hours": 2,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": {
+            "name": "Loveland Pass",
+            "elevation_ft": 12205,
+            "relief_ft": 4610
+          },
+          "tz": "America/Denver"
         },
         {
           "index": 3,
@@ -1150,7 +1706,14 @@
             "gust_mph": 38,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 8,
+            "feels_like_f": 6,
+            "condition": "snow_heavy",
+            "visibility_mi": 2.0,
+            "precip_probability": 100,
+            "freezing_level_ft": 5900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "moderate",
@@ -1189,7 +1752,13 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 9495,
+          "lead_hours": 2,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 4,
@@ -1204,7 +1773,14 @@
             "gust_mph": 48,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 15,
+            "feels_like_f": 11,
+            "condition": "snow_heavy",
+            "visibility_mi": 2.3,
+            "precip_probability": 100,
+            "freezing_level_ft": 5900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "high",
@@ -1243,7 +1819,13 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 8009,
+          "lead_hours": 3,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 5,
@@ -1258,7 +1840,14 @@
             "gust_mph": 51,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 20,
+            "feels_like_f": 16,
+            "condition": "snow_heavy",
+            "visibility_mi": 3.5,
+            "precip_probability": 100,
+            "freezing_level_ft": 6000,
+            "is_day": true
           },
           "levels": {
             "wind_table": "high",
@@ -1297,7 +1886,13 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 6706,
+          "lead_hours": 3,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 6,
@@ -1312,7 +1907,14 @@
             "gust_mph": 14,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 22,
+            "feels_like_f": 19,
+            "condition": "snow_heavy",
+            "visibility_mi": 5.4,
+            "precip_probability": 100,
+            "freezing_level_ft": 6400,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1332,7 +1934,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6115,
+          "lead_hours": 3,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 7,
@@ -1347,7 +1955,14 @@
             "gust_mph": 21,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 27,
+            "feels_like_f": 24,
+            "condition": "snow_heavy",
+            "visibility_mi": 8.0,
+            "precip_probability": 87,
+            "freezing_level_ft": 6800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1367,7 +1982,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5463,
+          "lead_hours": 4,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 8,
@@ -1382,7 +2003,14 @@
             "gust_mph": 15,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 29,
+            "feels_like_f": 26,
+            "condition": "snow_heavy",
+            "visibility_mi": null,
+            "precip_probability": 64,
+            "freezing_level_ft": 7200,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1402,7 +2030,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5102,
+          "lead_hours": 4,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 9,
@@ -1417,7 +2053,14 @@
             "gust_mph": 20,
             "rain_in_hr": 0.3,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 32,
+            "feels_like_f": 30,
+            "condition": "snow",
+            "visibility_mi": null,
+            "precip_probability": 43,
+            "freezing_level_ft": 7700,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1457,7 +2100,15 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 4757,
+          "lead_hours": 5,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 10,
@@ -1472,7 +2123,14 @@
             "gust_mph": 21,
             "rain_in_hr": 0.2,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 33,
+            "feels_like_f": 31,
+            "condition": "snow",
+            "visibility_mi": null,
+            "precip_probability": 32,
+            "freezing_level_ft": 7900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1512,7 +2170,13 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 4505,
+          "lead_hours": 5,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 11,
@@ -1527,7 +2191,14 @@
             "gust_mph": 17,
             "rain_in_hr": 0,
             "snow_in_hr": 0.7,
-            "filled": false
+            "filled": false,
+            "temp_f": 33,
+            "feels_like_f": 31,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 27,
+            "freezing_level_ft": 8100,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1567,7 +2238,13 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 4600,
+          "lead_hours": 6,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 12,
@@ -1582,7 +2259,14 @@
             "gust_mph": 36,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 34,
+            "feels_like_f": 32,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 27,
+            "freezing_level_ft": 8300,
+            "is_day": true
           },
           "levels": {
             "wind_table": "moderate",
@@ -1621,7 +2305,13 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 4472,
+          "lead_hours": 6,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 13,
@@ -1636,7 +2326,14 @@
             "gust_mph": 13,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 32,
+            "feels_like_f": 30,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 36,
+            "freezing_level_ft": 8400,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1656,7 +2353,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4816,
+          "lead_hours": 6,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 14,
@@ -1671,7 +2376,14 @@
             "gust_mph": 20,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 34,
+            "feels_like_f": 32,
+            "condition": "rain_heavy",
+            "visibility_mi": null,
+            "precip_probability": 51,
+            "freezing_level_ft": 8400,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1691,7 +2403,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4265,
+          "lead_hours": 7,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 15,
@@ -1706,7 +2424,14 @@
             "gust_mph": 14,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 31,
+            "feels_like_f": 29,
+            "condition": "rain_heavy",
+            "visibility_mi": null,
+            "precip_probability": 70,
+            "freezing_level_ft": 8100,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1726,7 +2451,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4902,
+          "lead_hours": 7,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 16,
@@ -1741,7 +2474,14 @@
             "gust_mph": 21,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 28,
+            "feels_like_f": 26,
+            "condition": "rain_heavy",
+            "visibility_mi": null,
+            "precip_probability": 81,
+            "freezing_level_ft": 7900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1761,7 +2501,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5394,
+          "lead_hours": 8,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 17,
@@ -1776,7 +2524,14 @@
             "gust_mph": 15,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 22,
+            "feels_like_f": 20,
+            "condition": "rain_heavy",
+            "visibility_mi": null,
+            "precip_probability": 77,
+            "freezing_level_ft": 7700,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -1796,7 +2551,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 7162,
+          "lead_hours": 8,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 18,
@@ -1811,7 +2574,14 @@
             "gust_mph": 10,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 26,
+            "feels_like_f": 24,
+            "condition": "rain_heavy",
+            "visibility_mi": null,
+            "precip_probability": 63,
+            "freezing_level_ft": 7600,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -1831,7 +2601,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5873,
+          "lead_hours": 9,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 19,
@@ -1846,7 +2624,14 @@
             "gust_mph": 17,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 30,
+            "feels_like_f": 28,
+            "condition": "rain_heavy",
+            "visibility_mi": null,
+            "precip_probability": 41,
+            "freezing_level_ft": 7400,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -1866,7 +2651,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4534,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 20,
@@ -1881,7 +2674,14 @@
             "gust_mph": 11,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 30,
+            "feels_like_f": 28,
+            "condition": "rain",
+            "visibility_mi": null,
+            "precip_probability": 25,
+            "freezing_level_ft": 7200,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -1901,7 +2701,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4610,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 21,
@@ -1916,7 +2724,14 @@
             "gust_mph": 18,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 31,
+            "feels_like_f": 29,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 14,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -1936,7 +2751,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4249,
+          "lead_hours": 11,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 22,
@@ -1951,7 +2774,14 @@
             "gust_mph": 13,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 30,
+            "feels_like_f": 28,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 14,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -1971,7 +2801,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4298,
+          "lead_hours": 11,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         }
       ],
       "score_breakdown": {
@@ -2010,11 +2848,204 @@
         "points_total": 250.0,
         "distance_mi": 545.1,
         "avg_risk": 0.46
-      }
+      },
+      "shared_start": null,
+      "arrival_tz": "America/Denver",
+      "nws_alerts": [
+        {
+          "id": "demo-snow",
+          "event": "Winter Storm Warning",
+          "category": "winter",
+          "severity": "Severe",
+          "headline": "Demo storm: Winter Storm Warning. Heavy snow. (made-up data)",
+          "area": "Demo storm area",
+          "sender": "Demo",
+          "from_mi": 10.0,
+          "to_mi": 132.0,
+          "eta_from_utc": "2026-12-10T16:15:00Z",
+          "eta_to_utc": "2026-12-10T18:36:00Z",
+          "starts_utc": "2026-12-10T15:00:00Z",
+          "ends_utc": "2026-12-10T23:00:00Z",
+          "tz": "America/Denver",
+          "url": null
+        }
+      ],
+      "states": [
+        {
+          "code": "CO",
+          "name": "Colorado",
+          "from_mi": 0.0,
+          "to_mi": 274.5,
+          "road_info_url": "https://www.cotrip.org"
+        },
+        {
+          "code": "UT",
+          "name": "Utah",
+          "from_mi": 274.5,
+          "to_mi": 525.7,
+          "road_info_url": "https://www.udottraffic.utah.gov"
+        }
+      ],
+      "advisories": [
+        {
+          "code": "ice_possible",
+          "from_mi": 187.5,
+          "to_mi": 237.5,
+          "eta_from_utc": "2026-12-10T19:48:00Z",
+          "eta_to_utc": "2026-12-10T20:15:00Z",
+          "params": {
+            "temp_f": 29
+          }
+        },
+        {
+          "code": "ice_possible",
+          "from_mi": 312.5,
+          "to_mi": 337.5,
+          "eta_from_utc": "2026-12-10T21:53:00Z",
+          "eta_to_utc": "2026-12-10T21:53:00Z",
+          "params": {
+            "temp_f": 32
+          }
+        },
+        {
+          "code": "ice_possible",
+          "from_mi": 362.5,
+          "to_mi": 525.7,
+          "eta_from_utc": "2026-12-10T22:46:00Z",
+          "eta_to_utc": "2026-12-11T02:15:00Z",
+          "params": {
+            "temp_f": 20
+          }
+        }
+      ],
+      "after_dark_min": 105,
+      "elevation_profile": {
+        "step_mi": 5.0,
+        "ft": [
+          5262,
+          5364,
+          5797,
+          6752,
+          7589,
+          7628,
+          7595,
+          7723,
+          8251,
+          8753,
+          9652,
+          10538,
+          10833,
+          9259,
+          9163,
+          9495,
+          10184,
+          10282,
+          8924,
+          8399,
+          8009,
+          7703,
+          7300,
+          7070,
+          6942,
+          6706,
+          6509,
+          6270,
+          6230,
+          6302,
+          6115,
+          5961,
+          5692,
+          5627,
+          5545,
+          5463,
+          5367,
+          5262,
+          5253,
+          5184,
+          5102,
+          5151,
+          4954,
+          4862,
+          4826,
+          4757,
+          4816,
+          4806,
+          4770,
+          4623,
+          4505,
+          4475,
+          4606,
+          4701,
+          4820,
+          4600,
+          4682,
+          4544,
+          4541,
+          4462,
+          4472,
+          4521,
+          4698,
+          4974,
+          4961,
+          4816,
+          4603,
+          4314,
+          4216,
+          4108,
+          4265,
+          4416,
+          4636,
+          4790,
+          4724,
+          4902,
+          5427,
+          5266,
+          5600,
+          5705,
+          5394,
+          5518,
+          5673,
+          5866,
+          6358,
+          7162,
+          7283,
+          7356,
+          6955,
+          6161,
+          5873,
+          5689,
+          5390,
+          4925,
+          4787,
+          4534,
+          4495,
+          4560,
+          4551,
+          4554,
+          4610,
+          4573,
+          4383,
+          4364,
+          4278,
+          4249,
+          4298
+        ]
+      },
+      "high_points": [
+        {
+          "name": "Loveland Pass",
+          "elevation_ft": 12205,
+          "relief_ft": 4610,
+          "checkpoint_index": 2,
+          "mile": 50,
+          "lat": 39.72095,
+          "lon": -105.75216
+        }
+      ]
     },
     {
       "id": "C",
-      "name": "US 40 · I 80",
+      "name": "US 40 · I-80",
       "source": "via_waypoint",
       "distance_mi": 610.3,
       "driving_s": 39234,
@@ -2061,7 +3092,14 @@
             "gust_mph": 10,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 23,
+            "feels_like_f": 21,
+            "condition": "snow_heavy",
+            "visibility_mi": 5.4,
+            "precip_probability": 100,
+            "freezing_level_ft": 6200,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2081,7 +3119,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5262,
+          "lead_hours": 1,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 1,
@@ -2096,7 +3140,14 @@
             "gust_mph": 17,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 22,
+            "condition": "snow_heavy",
+            "visibility_mi": 6.1,
+            "precip_probability": 100,
+            "freezing_level_ft": 6100,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2116,7 +3167,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4984,
+          "lead_hours": 1,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 2,
@@ -2131,7 +3188,14 @@
             "gust_mph": 11,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 20,
+            "condition": "snow_heavy",
+            "visibility_mi": 7.4,
+            "precip_probability": 94,
+            "freezing_level_ft": 6000,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2151,7 +3215,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5062,
+          "lead_hours": 1,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 3,
@@ -2166,7 +3236,14 @@
             "gust_mph": 18,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 17,
+            "condition": "snow_heavy",
+            "visibility_mi": 8.2,
+            "precip_probability": 84,
+            "freezing_level_ft": 5900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2186,7 +3263,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5367,
+          "lead_hours": 2,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 4,
@@ -2201,7 +3284,14 @@
             "gust_mph": 13,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 18,
+            "feels_like_f": 9,
+            "condition": "snow_heavy",
+            "visibility_mi": 8.7,
+            "precip_probability": 79,
+            "freezing_level_ft": 5800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2221,7 +3311,17 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 8031,
+          "lead_hours": 2,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": {
+            "name": null,
+            "elevation_ft": 8031,
+            "relief_ft": 2556
+          },
+          "tz": "America/Denver"
         },
         {
           "index": 5,
@@ -2236,7 +3336,14 @@
             "gust_mph": 20,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 19,
+            "feels_like_f": 4,
+            "condition": "snow_heavy",
+            "visibility_mi": null,
+            "precip_probability": 62,
+            "freezing_level_ft": 5800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2256,7 +3363,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 7215,
+          "lead_hours": 3,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 6,
@@ -2271,7 +3386,14 @@
             "gust_mph": 14,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 19,
+            "feels_like_f": 2,
+            "condition": "snow",
+            "visibility_mi": null,
+            "precip_probability": 52,
+            "freezing_level_ft": 5700,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2291,7 +3413,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 7267,
+          "lead_hours": 3,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 7,
@@ -2306,7 +3436,14 @@
             "gust_mph": 25,
             "rain_in_hr": 0.15,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 19,
+            "feels_like_f": -2,
+            "condition": "snow",
+            "visibility_mi": null,
+            "precip_probability": 38,
+            "freezing_level_ft": 5800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2346,7 +3483,15 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 7700,
+          "lead_hours": 4,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 8,
@@ -2361,7 +3506,14 @@
             "gust_mph": 20,
             "rain_in_hr": 0.12,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 21,
+            "feels_like_f": 2,
+            "condition": "snow",
+            "visibility_mi": null,
+            "precip_probability": 31,
+            "freezing_level_ft": 5800,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2401,7 +3553,15 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 6978,
+          "lead_hours": 4,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 9,
@@ -2416,7 +3576,14 @@
             "gust_mph": 80,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 6,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 22,
+            "freezing_level_ft": 5900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "no_travel",
@@ -2452,7 +3619,15 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 6637,
+          "lead_hours": 5,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 10,
@@ -2467,7 +3642,14 @@
             "gust_mph": 56,
             "rain_in_hr": 0,
             "snow_in_hr": 1.2,
-            "filled": false
+            "filled": false,
+            "temp_f": 23,
+            "feels_like_f": 10,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 19,
+            "freezing_level_ft": 5900,
+            "is_day": true
           },
           "levels": {
             "wind_table": "high",
@@ -2517,7 +3699,15 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 6850,
+          "lead_hours": 5,
+          "lead": "normal",
+          "advisories": [
+            "high_gusts"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 11,
@@ -2532,7 +3722,14 @@
             "gust_mph": 41,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 24,
+            "feels_like_f": 14,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 16,
+            "freezing_level_ft": 6000,
+            "is_day": true
           },
           "levels": {
             "wind_table": "moderate",
@@ -2571,7 +3768,13 @@
             },
             "load_rule": "none",
             "load": null
-          }
+          },
+          "elevation_ft": 6699,
+          "lead_hours": 5,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 12,
@@ -2586,7 +3789,14 @@
             "gust_mph": 18,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 23,
+            "feels_like_f": 17,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 10,
+            "freezing_level_ft": 6100,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2606,7 +3816,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 7116,
+          "lead_hours": 6,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 13,
@@ -2621,7 +3837,14 @@
             "gust_mph": 13,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 26,
+            "feels_like_f": 21,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 8,
+            "freezing_level_ft": 6200,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2641,7 +3864,13 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6365,
+          "lead_hours": 6,
+          "lead": "normal",
+          "advisories": [],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 14,
@@ -2656,7 +3885,14 @@
             "gust_mph": 20,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 27,
+            "feels_like_f": 24,
+            "condition": "snow_light",
+            "visibility_mi": null,
+            "precip_probability": 7,
+            "freezing_level_ft": 6300,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2676,7 +3912,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6142,
+          "lead_hours": 7,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 15,
@@ -2691,7 +3935,14 @@
             "gust_mph": 14,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 26,
+            "feels_like_f": 23,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 7,
+            "freezing_level_ft": 6300,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2711,7 +3962,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6457,
+          "lead_hours": 7,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 16,
@@ -2726,7 +3985,14 @@
             "gust_mph": 21,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 25,
+            "feels_like_f": 23,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 9,
+            "freezing_level_ft": 6400,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2746,7 +4012,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6558,
+          "lead_hours": 7,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 17,
@@ -2761,7 +4035,14 @@
             "gust_mph": 15,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 23,
+            "feels_like_f": 22,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 10,
+            "freezing_level_ft": 6500,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2781,7 +4062,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6998,
+          "lead_hours": 8,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 18,
@@ -2796,7 +4085,14 @@
             "gust_mph": 10,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 25,
+            "feels_like_f": 23,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 12,
+            "freezing_level_ft": 6600,
+            "is_day": true
           },
           "levels": {
             "wind_table": "low",
@@ -2816,7 +4112,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6512,
+          "lead_hours": 8,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 19,
@@ -2831,7 +4135,14 @@
             "gust_mph": 17,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 27,
+            "feels_like_f": 26,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 16,
+            "freezing_level_ft": 6800,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -2851,7 +4162,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 5715,
+          "lead_hours": 9,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 20,
@@ -2866,7 +4185,14 @@
             "gust_mph": 11,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 22,
+            "feels_like_f": 20,
+            "condition": "rain",
+            "visibility_mi": null,
+            "precip_probability": 19,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -2886,7 +4212,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 6972,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 21,
@@ -2901,7 +4235,14 @@
             "gust_mph": 18,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 32,
+            "feels_like_f": 30,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 15,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -2921,7 +4262,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4298,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 22,
@@ -2936,7 +4285,14 @@
             "gust_mph": 13,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 32,
+            "feels_like_f": 30,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 15,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -2956,7 +4312,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4298,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 23,
@@ -2971,7 +4335,14 @@
             "gust_mph": 20,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 32,
+            "feels_like_f": 30,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 15,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -2991,7 +4362,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4298,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 24,
@@ -3006,7 +4385,14 @@
             "gust_mph": 14,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 32,
+            "feels_like_f": 30,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 15,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -3026,7 +4412,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4298,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         },
         {
           "index": 25,
@@ -3041,7 +4435,14 @@
             "gust_mph": 21,
             "rain_in_hr": 0,
             "snow_in_hr": 0,
-            "filled": false
+            "filled": false,
+            "temp_f": 32,
+            "feels_like_f": 30,
+            "condition": "rain_light",
+            "visibility_mi": null,
+            "precip_probability": 15,
+            "freezing_level_ft": 6900,
+            "is_day": false
           },
           "levels": {
             "wind_table": "low",
@@ -3061,7 +4462,15 @@
               "params": {}
             }
           ],
-          "decider": null
+          "decider": null,
+          "elevation_ft": 4298,
+          "lead_hours": 10,
+          "lead": "normal",
+          "advisories": [
+            "ice_possible"
+          ],
+          "high_point": null,
+          "tz": "America/Denver"
         }
       ],
       "score_breakdown": {
@@ -3100,7 +4509,179 @@
         "points_total": 225.0,
         "distance_mi": 610.3,
         "avg_risk": 0.37
-      }
+      },
+      "shared_start": null,
+      "arrival_tz": "America/Denver",
+      "nws_alerts": [],
+      "states": [
+        {
+          "code": "CO",
+          "name": "Colorado",
+          "from_mi": 0.0,
+          "to_mi": 103.5,
+          "road_info_url": "https://www.cotrip.org"
+        },
+        {
+          "code": "WY",
+          "name": "Wyoming",
+          "from_mi": 103.5,
+          "to_mi": 442.5,
+          "road_info_url": "https://www.wyoroad.info"
+        },
+        {
+          "code": "UT",
+          "name": "Utah",
+          "from_mi": 442.5,
+          "to_mi": 518.7,
+          "road_info_url": "https://www.udottraffic.utah.gov"
+        }
+      ],
+      "advisories": [
+        {
+          "code": "high_gusts",
+          "from_mi": 104.5,
+          "to_mi": 262.5,
+          "eta_from_utc": "2026-12-10T18:06:00Z",
+          "eta_to_utc": "2026-12-10T20:30:00Z",
+          "params": {
+            "gust_mph": 76,
+            "weight_lb": 35000,
+            "light_load": false
+          }
+        },
+        {
+          "code": "ice_possible",
+          "from_mi": 337.5,
+          "to_mi": 518.7,
+          "eta_from_utc": "2026-12-10T22:07:00Z",
+          "eta_to_utc": "2026-12-11T01:29:00Z",
+          "params": {
+            "temp_f": 22
+          }
+        }
+      ],
+      "after_dark_min": 64,
+      "elevation_profile": {
+        "step_mi": 5.0,
+        "ft": [
+          5262,
+          5213,
+          5390,
+          5177,
+          5200,
+          4984,
+          4859,
+          4961,
+          4865,
+          4961,
+          5062,
+          4846,
+          4957,
+          5125,
+          5299,
+          5367,
+          5476,
+          6040,
+          6083,
+          6650,
+          7014,
+          7612,
+          8009,
+          7546,
+          7329,
+          7215,
+          7146,
+          7241,
+          7195,
+          7175,
+          7267,
+          7474,
+          7589,
+          7657,
+          7667,
+          7700,
+          7438,
+          7274,
+          7346,
+          7156,
+          6978,
+          6667,
+          6772,
+          6585,
+          6558,
+          6637,
+          6808,
+          6998,
+          6686,
+          6729,
+          6850,
+          7037,
+          6965,
+          6759,
+          6742,
+          6699,
+          6759,
+          6959,
+          6811,
+          6818,
+          7116,
+          6801,
+          6532,
+          6512,
+          6476,
+          6365,
+          6322,
+          6342,
+          6273,
+          6243,
+          6142,
+          6145,
+          6430,
+          6138,
+          6302,
+          6457,
+          6480,
+          6722,
+          6722,
+          6463,
+          6558,
+          6709,
+          7011,
+          7375,
+          6952,
+          6998,
+          7260,
+          6837,
+          6726,
+          6762,
+          6512,
+          6286,
+          6050,
+          5830,
+          5709,
+          5715,
+          5686,
+          5925,
+          6444,
+          6391,
+          6972,
+          5755,
+          5089,
+          4324,
+          4298
+        ]
+      },
+      "high_points": [
+        {
+          "name": null,
+          "elevation_ft": 8031,
+          "relief_ft": 2556,
+          "checkpoint_index": 4,
+          "mile": 100,
+          "lat": 40.00088,
+          "lon": -106.18211
+        }
+      ]
     }
   ],
   "recommendation": {
@@ -3146,13 +4727,54 @@
     "sources": {
       "routing": "OSRM (car profile, truck speed cap 65 mph, US Hours-of-Service breaks)",
       "geocoding": "Nominatim",
-      "weather": "Synthetic storms (fixture mode)"
+      "weather": "Synthetic storms (fixture mode)",
+      "alerts": "National Weather Service (api.weather.gov)"
     },
     "timings_ms": {
       "geocode": 3,
       "routing": 12,
+      "elevation": 8,
       "weather": 40,
-      "total": 61
+      "alerts": 6,
+      "total": 74
+    },
+    "weather_run_utc": "2026-12-10T14:00:00Z",
+    "weather_model": "HRRR",
+    "fetched_at": "2026-12-10T15:00:00Z",
+    "departure_lead_h": 1,
+    "far_departure": false,
+    "nws": {
+      "status": "ok",
+      "fetched_at": "2026-12-10T15:00:00Z",
+      "alert_count": 2
+    },
+    "elevation": "ok",
+    "hrrr_until_utc": "2026-12-11T22:00:00Z"
+  },
+  "conditions_now": {
+    "origin": {
+      "time_utc": "2026-12-10T15:00:00Z",
+      "source": "forecast",
+      "station": null,
+      "temp_f": 23,
+      "feels_like_f": 21,
+      "condition": "snow_heavy",
+      "visibility_mi": 7.0,
+      "wind_mph": 9,
+      "gust_mph": 13,
+      "is_day": true
+    },
+    "destination": {
+      "time_utc": "2026-12-10T15:00:00Z",
+      "source": "forecast",
+      "station": null,
+      "temp_f": 27,
+      "feels_like_f": 25,
+      "condition": "rain_light",
+      "visibility_mi": null,
+      "wind_mph": 8,
+      "gust_mph": 12,
+      "is_day": true
     }
   }
 }

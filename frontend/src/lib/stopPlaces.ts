@@ -1,3 +1,4 @@
+import { distanceUnit } from "./units";
 import type { StopKind, StopPlace } from "../api/types";
 import { t } from "../i18n";
 import { NBSP, formatMilesNumber } from "./format";
@@ -27,7 +28,7 @@ export function placeTags(place: StopPlace): string[] {
 }
 
 export function placeDistance(place: StopPlace): string {
-  return `${formatMilesNumber(place.distance_mi)}${NBSP}mi`;
+  return `${formatMilesNumber(place.distance_mi)}${NBSP}${distanceUnit()}`;
 }
 
 /** `Pilot Travel Center · Fuel · Truck diesel · 3.2 mi` (one line, for the table and the pin's tooltip). */

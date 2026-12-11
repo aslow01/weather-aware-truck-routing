@@ -1,7 +1,10 @@
 {
   "key": "denver, co|us,ca",
   "result": {
+    "candidates": [],
+    "country": "US",
     "display_name": "Denver, Colorado, United States",
+    "label": "Denver, CO",
     "lat": "39.7392364",
     "lon": "-104.9848620"
   }

@@ -1,6 +1,7 @@
 import type { MilesByLevel as Miles } from "../api/types";
 import { t } from "../i18n";
 import { formatMilesNumber } from "../lib/format";
+import { distanceUnit } from "../lib/units";
 import { LEVELS, levelLabel } from "../lib/risk";
 
 export function MilesByLevel({ miles }: { miles: Miles }) {
@@ -25,7 +26,7 @@ export function MilesByLevel({ miles }: { miles: Miles }) {
             return (
               <td key={l} className={`num ${cls}`}>
                 {formatMilesNumber(v)}
-                {l === "no_travel" ? <span className="miles__unit">{"\u00A0"}mi</span> : null}
+                {l === "no_travel" ? <span className="miles__unit">{"\u00A0"}{distanceUnit()}</span> : null}
               </td>
             );
           })}

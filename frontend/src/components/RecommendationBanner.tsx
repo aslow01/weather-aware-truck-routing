@@ -3,6 +3,7 @@ import type { PlanResponse } from "../api/types";
 import { t } from "../i18n";
 import { formatDuration, formatMiles } from "../lib/format";
 import { recommendationReason, warningText } from "../lib/reasonText";
+import { arrivalZone } from "../lib/planZone";
 import { formatDateTime, parseIso } from "../lib/time";
 import { ExportMenu } from "./ExportMenu";
 import { ArrowRightIcon, OctagonStopIcon, TriangleAlertIcon } from "./icons";
@@ -82,12 +83,13 @@ export function RecommendationBanner({ plan, headlineRef, onViewCheckpoints, bus
           </div>
           <div className="banner__arrives">
             <dt>{t("banner.arrives")}</dt>
-            <dd className="num">{formatDateTime(parseIso(route.arrival_utc), tz)}</dd>
+            <dd className="num">{formatDateTime(parseIso(route.arrival_utc), arrivalZone(route, tz))}</dd>
           </div>
         </dl>
       ) : null}
       <p className="banner__reason">{recommendationReason(plan.recommendation)}</p>
       {warning ? <p className="banner__warning">{warningText(warning)}</p> : null}
+      {plan.meta.far_departure ? <p className="banner__far">{t("far.banner", { hours: plan.meta.departure_lead_h ?? 0 })}</p> : null}
       <div className="banner__actions">
         <button type="button" className="btn btn--text" onClick={onViewCheckpoints}>
           {t("banner.viewCheckpoints")}

@@ -104,3 +104,40 @@ describe("isPlanSnapshot rejects tampered data", () => {
     expect(isPlanSnapshot(b)).toBe(false);
   });
 });
+
+describe("snapshot keeps the road and weather detail", () => {
+  it("carries the weather of each checkpoint, the advisories, the NWS alerts and the passes", async () => {
+    const { samplePlan } = await import("./testPlan");
+    const snap = snapshotFromPlan(samplePlan(), "q", 0);
+    const route = snap.routes[0]!;
+    expect(route.arrival_tz).toBeTruthy();
+    expect(route.checkpoints[3]?.temp_f).toBe(24);
+    expect(route.checkpoints[3]?.condition).toBe("snow_heavy");
+    expect(route.checkpoints[3]?.tz).toBe("America/Denver");
+    expect(route.advisories?.length).toBeGreaterThan(0);
+    expect(route.nws_alerts?.[0]?.event).toBe("High Wind Warning");
+    expect(route.high_points?.[0]?.elevation_ft).toBe(8031);
+    expect(isPlanSnapshot(JSON.parse(JSON.stringify(snap)))).toBe(true);
+  });
+
+  it("still accepts a snapshot saved before any of this existed", () => {
+    const old = JSON.parse(JSON.stringify(snapshotFromPlan(samplePlan(), "q", 0)));
+    for (const r of old.routes) {
+      for (const k of ["arrival_tz", "after_dark_min", "advisories", "nws_alerts", "high_points"]) delete r[k];
+      for (const c of r.checkpoints) for (const k of ["tz", "temp_f", "feels_like_f", "condition", "visibility_mi"]) delete c[k];
+    }
+    expect(isPlanSnapshot(old)).toBe(true);
+  });
+
+  it("refuses saved detail of the wrong shape (storage is untrusted)", () => {
+    const bad = JSON.parse(JSON.stringify(snapshotFromPlan(samplePlan(), "q", 0)));
+    bad.routes[0].nws_alerts = [{ id: "x", event: "Boom", url: "javascript:alert(1)" }];
+    expect(isPlanSnapshot(bad)).toBe(false);
+    const bad2 = JSON.parse(JSON.stringify(snapshotFromPlan(samplePlan(), "q", 0)));
+    bad2.routes[0].checkpoints[0].temp_f = "hot";
+    expect(isPlanSnapshot(bad2)).toBe(false);
+    const bad3 = JSON.parse(JSON.stringify(snapshotFromPlan(samplePlan(), "q", 0)));
+    bad3.routes[0].advisories = [{ code: "ice_possible", from_mi: 1 }];
+    expect(isPlanSnapshot(bad3)).toBe(false);
+  });
+});

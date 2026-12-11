@@ -3,6 +3,11 @@ WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# Usage-metrics endpoint, baked into the bundle at build time (docs/DECISIONS.md). Render passes service env vars
+# (render.yaml) to Docker builds as build args; the default keeps the value if it does not. Local builds can turn it
+# off with --build-arg VITE_METRICS_URL=
+ARG VITE_METRICS_URL=https://metricas.matiasormeno.com.ar/e
+ENV VITE_METRICS_URL=$VITE_METRICS_URL
 RUN npm run build
 
 FROM python:3.11-slim

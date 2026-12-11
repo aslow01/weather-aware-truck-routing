@@ -1,12 +1,14 @@
 /** Words for a forecast change: one place, so the strip, the panel, the toast and the notification say the same. */
 import { t, tp } from "../i18n";
-import { formatDecimal, formatMileMarker } from "./format";
+import { formatDecimal, formatMileMarker, formatRateNumber, formatSpeedNumber } from "./format";
+import { isMetric, rateUnit, speedUnit } from "./units";
 import { levelLabel } from "./risk";
 import type { Variable } from "./snapshot";
 import { type CheckpointChange, type PlanDiff, summaryFacts } from "./watch";
 
 export function formatValue(variable: Variable, value: number): string {
-  if (variable === "wind") return String(Math.round(value));
+  if (variable === "wind") return formatSpeedNumber(Math.round(value));
+  if (isMetric()) return formatRateNumber(value);
   return formatDecimal(value, 0, 2);
 }
 
@@ -14,7 +16,7 @@ export function variableText(variable: Variable): string {
   return t(`watch.var.${variable}`);
 }
 
-export const unitText = (variable: Variable): string => t(variable === "wind" ? "watch.unit.wind" : "watch.unit.precip");
+export const unitText = (variable: Variable): string => (variable === "wind" ? speedUnit() : rateUnit());
 
 /** `Route B · mile 150: High → Severe` */
 export function changeTitle(c: CheckpointChange): string {

@@ -5,6 +5,7 @@ import { useLocale } from "../i18n/useLocale";
 import { useMedia } from "../state/useMedia";
 import { ChevronDownIcon } from "./icons";
 import { GlobeIcon, TickIcon } from "./icons2";
+import { track } from "../lib/track";
 
 interface Props {
   /** Polite live region of the app: says "Language: Español" in the new language. */
@@ -28,6 +29,7 @@ export function LanguageSwitch({ onAnnounce }: Props) {
     setBusy(true);
     try {
       await changeLocale(next);
+      track("lang_changed", { lang: next });
       onAnnounce(t("lang.announce", { name: fullName(next) }));
     } finally {
       setBusy(false);

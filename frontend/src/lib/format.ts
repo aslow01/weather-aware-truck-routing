@@ -1,11 +1,12 @@
 import type { RouteId, Stop } from "../api/types";
 import { t, tp } from "../i18n";
 import { cached } from "../i18n/locale";
+import { distanceUnit, distanceValue, elevationUnit, elevationValue, isMetric, rateUnit, rateValue, speedUnit, speedValue, tempUnit, tempValue } from "./units";
 
 const nf = (options: Intl.NumberFormatOptions): Intl.NumberFormat =>
   cached("number", options, (tag) => new Intl.NumberFormat(tag, options));
 
-const whole = (n: number): string => nf({ maximumFractionDigits: 0 }).format(n);
+export const whole = (n: number): string => nf({ maximumFractionDigits: 0 }).format(n);
 const oneDecimalText = (n: number): string => nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
 
 /** No-break space: keeps a number and its unit on one line. */
@@ -21,19 +22,19 @@ export function formatDuration(seconds: number): string {
   return `${h}${NBSP}h${NBSP}${String(m).padStart(2, "0")}${NBSP}min`;
 }
 
-/** 1 decimal with thousands separator, no unit. */
+/** A distance from the API (miles): 1 decimal with thousands separator, in the active system, no unit. */
 export function formatMilesNumber(miles: number): string {
-  return oneDecimalText(miles);
+  return oneDecimalText(distanceValue(miles));
 }
 
-/** `1,234.5 mi` */
+/** `1,234.5 mi`, or `1,986.6 km` in metric. */
 export function formatMiles(miles: number): string {
-  return `${formatMilesNumber(miles)}${NBSP}mi`;
+  return `${formatMilesNumber(miles)}${NBSP}${distanceUnit()}`;
 }
 
-/** Whole miles for map labels: `498 mi`. */
+/** Whole distance for map labels: `498 mi` or `801 km`. */
 export function formatMilesWhole(miles: number): string {
-  return `${whole(Math.round(miles))}${NBSP}mi`;
+  return `${whole(Math.round(distanceValue(miles)))}${NBSP}${distanceUnit()}`;
 }
 
 /** Checkpoint mile: up to 1 decimal, trailing `.0` dropped. */
@@ -42,7 +43,7 @@ export function formatMileMarker(mile: number): string {
   return Number.isInteger(r) ? whole(r) : oneDecimalText(r);
 }
 
-/** `35,000 lb` */
+/** `35,000 lb`: the load stays in pounds in both systems (the form and the rules are written in pounds). */
 export function formatWeight(lb: number): string {
   return `${whole(lb)}${NBSP}lb`;
 }
@@ -55,9 +56,51 @@ export function formatAvgRisk(x: number): string {
   return nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
 }
 
-/** Rain or snow rate: 2 decimals, up to 4 when the API sent more (strict No Travel bound). */
+/**
+ * Rain or snow rate in inches per hour: 2 decimals, up to 4 when the API sent more (strict No Travel bound).
+ * Always imperial: the rules and their explanations are written in in/hr. A reading shown to the user goes
+ * through `formatReading` instead.
+ */
 export function formatRate(inHr: number): string {
   return nf({ minimumFractionDigits: 2, maximumFractionDigits: 4, useGrouping: false }).format(inHr);
+}
+
+/** A rain or snow reading in the active system, no unit text: `0.12` (in/hr) or `3.0` (mm/h). */
+export function formatRateNumber(inHr: number): string {
+  if (isMetric()) return nf({ minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false }).format(rateValue(inHr));
+  return formatRate(inHr);
+}
+
+/** `0.12 in/hr` or `3.0 mm/h`. */
+export function formatRateWithUnit(inHr: number): string {
+  return `${formatRateNumber(inHr)}${NBSP}${rateUnit()}`;
+}
+
+/** A wind speed in whole units of the active system, no unit text: `45` (mph) or `72` (km/h). */
+export function formatSpeedNumber(mph: number): string {
+  return whole(isMetric() ? Math.round(speedValue(mph)) : Math.trunc(mph));
+}
+
+/** `45 mph` or `72 km/h`. */
+export function formatSpeed(mph: number): string {
+  return `${formatSpeedNumber(mph)}${NBSP}${speedUnit()}`;
+}
+
+/** `28°F` or `-2°C`; the minus sign is the real one (U+2212) so it reads as a sign, not a dash. */
+export function formatTemp(f: number): string {
+  const v = Math.round(tempValue(f));
+  const text = whole(Math.abs(v));
+  return `${v < 0 ? "\u2212" : ""}${text}${tempUnit()}`;
+}
+
+/** `3,022 ft` or `921 m`. */
+export function formatElevation(ft: number): string {
+  return `${whole(Math.round(elevationValue(ft)))}${NBSP}${elevationUnit()}`;
+}
+
+/** `0.4 mi` or `0.6 km` (visibility, 1 decimal). */
+export function formatVisibility(mi: number): string {
+  return `${oneDecimalText(distanceValue(mi))}${NBSP}${distanceUnit()}`;
 }
 
 /** Whole US dollars, as the language writes them (`$681`, `681 $US`, `US$ 681`). */
@@ -76,8 +119,8 @@ export function isZero(n: number): boolean {
 
 export function formatWind(mph: number, gust: number | null): string {
   return t("format.windGusts", {
-    wind: `${Math.trunc(mph)}${NBSP}mph`,
-    gust: gust === null ? t("format.na") : Math.trunc(gust),
+    wind: formatSpeed(mph),
+    gust: gust === null ? t("format.na") : formatSpeedNumber(gust),
   });
 }
 

@@ -3,6 +3,7 @@ import type { Checkpoint, PlanResponse, RouteId, RouteOption, StopKind, StopPlac
 import { t } from "../i18n";
 import type { HeatLayer } from "../lib/heatColor";
 import { formatMileMarker, formatRouteLabelParts } from "../lib/format";
+import { passTitle } from "../lib/roads";
 import { type DecodedRoute, positionAtMile, prepareGeometry, vertexAtFraction } from "../lib/polyline";
 import { placeLine } from "../lib/stopPlaces";
 import { stopTitle, stopWhen } from "../lib/stops";
@@ -95,6 +96,7 @@ const ICON_PATHS = {
   destination: "M8 20V5 M8 5h9l-2 3.5 2 3.5H8",
   truck: "M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 18m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0 M17 18m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0",
   break_30min: "M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V9z M16 10.5h1.5a2 2 0 0 1 0 4H16",
+  pass: "m3 19 6.5-11 3.5 5.5L15 11l6 8z",
   rest_10h: "M3 19V6 M3 15h18v4 M21 15v-2.5A2.5 2.5 0 0 0 18.5 10H11v5 M7 11.5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0",
 } as const;
 
@@ -120,6 +122,13 @@ function pinIcon(kind: "origin" | "destination" | "truck"): L.DivIcon {
   if (kind === "truck") wrap.append(glyph(ICON_PATHS.truck));
   const size = kind === "origin" ? 18 : kind === "destination" ? 18 : 32;
   return L.divIcon({ className: "pin-icon", html: wrap, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+}
+
+/** A small ink mountain on a white tile, drawn above the checkpoint it belongs to (the tile never covers the dot). */
+function passIcon(): L.DivIcon {
+  const wrap = el("div", "pin pin--pass");
+  wrap.append(glyph(ICON_PATHS.pass));
+  return L.divIcon({ className: "pin-icon", html: wrap, iconSize: [22, 22], iconAnchor: [11, 30] });
 }
 
 function stopIcon(kind: "break_30min" | "rest_10h"): L.DivIcon {
@@ -158,6 +167,7 @@ export class MapController implements MapHandle {
   private entries = new Map<RouteId, Entry>();
   private markers: L.Marker[] = [];
   private stopMarkers: L.Marker[] = [];
+  private passMarkers: L.Marker[] = [];
   private placeMarkers: L.Marker[] = [];
   private truck: L.Marker | null = null;
   private plan: PlanResponse | null = null;
@@ -465,6 +475,7 @@ export class MapController implements MapHandle {
     for (const m of this.markers) m.remove();
     this.markers = [];
     this.clearStopMarkers();
+    this.clearPassMarkers();
     this.clearPlaceMarkers();
     this.truck?.remove();
     this.truck = null;
@@ -473,6 +484,25 @@ export class MapController implements MapHandle {
   private clearStopMarkers(): void {
     for (const m of this.stopMarkers) m.remove();
     this.stopMarkers = [];
+  }
+
+  private clearPassMarkers(): void {
+    for (const m of this.passMarkers) m.remove();
+    this.passMarkers = [];
+  }
+
+  /** The passes and summits of the selected route: a small mountain just above the checkpoint that stands on each. */
+  private syncPassMarkers(): void {
+    this.clearPassMarkers();
+    const entry = this.selectedId ? this.entries.get(this.selectedId) : undefined;
+    if (!entry) return;
+    for (const h of entry.route.high_points ?? []) {
+      const text = t("pass.marker", { id: entry.route.id, title: passTitle(h) });
+      const marker = L.marker([h.lat, h.lon], { icon: passIcon(), keyboard: false, title: text, alt: "", pane: "markerPane", zIndexOffset: 250 }).addTo(this.map);
+      marker.bindTooltip(el("span", "", passTitle(h)), { direction: "top", offset: [0, -24], className: "dot-tooltip" });
+      marker.on("click", () => this.openCheckpoint(entry.route.id, h.checkpoint_index, null));
+      this.passMarkers.push(marker);
+    }
   }
 
   private clearPlaceMarkers(): void {
@@ -520,7 +550,7 @@ export class MapController implements MapHandle {
       const at = positionAtMile(entry.geom, stop.mile) as L.LatLngTuple;
       const text = `${stopTitle(stop)} · ${stopWhen(stop, tz, abbr)} · ${t("common.mile", { mile: formatMileMarker(stop.mile) })}`;
       const marker = L.marker(at, { icon: stopIcon(stop.kind), keyboard: false, title: text, alt: "", pane: "markerPane", zIndexOffset: 200 }).addTo(this.map);
-      marker.bindTooltip(text, { direction: "top", offset: [0, -10], className: "dot-tooltip" });
+      marker.bindTooltip(el("span", "", text), { direction: "top", offset: [0, -10], className: "dot-tooltip" });
       this.stopMarkers.push(marker);
     }
   }
@@ -556,6 +586,8 @@ export class MapController implements MapHandle {
       if (node instanceof HTMLElement) this.fillRouteLabel(node, parts);
     }
     this.syncStopMarkers();
+    this.syncPassMarkers();
+    this.syncPassMarkers();
     this.layoutLabels();
   }
 
@@ -681,6 +713,7 @@ export class MapController implements MapHandle {
     for (const id of order) this.entries.get(id)?.hit.bringToFront();
     this.restyleDots(order);
     this.syncStopMarkers();
+    this.syncPassMarkers();
     this.layoutLabels();
   }
 

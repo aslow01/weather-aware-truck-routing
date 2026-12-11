@@ -3,7 +3,7 @@
  * No geometry and no weather arrays; checkpoints carry only the level, the deciding variable and the three values.
  * `isPlanSnapshot` is the schema check for everything read back from storage.
  */
-import type { MilesByLevel, PlanResponse, ReasonCode, RiskLevel, RouteId, RouteOption, Scenario, Stop } from "../api/types";
+import type { ConditionKey, MilesByLevel, NwsAlert, PlanResponse, ReasonCode, RiskLevel, RouteAdvisory, RouteId, RouteOption, Scenario, Stop } from "../api/types";
 import { LEVELS, levelScore } from "./risk";
 import { isRecord } from "./store";
 import { isCoordinates } from "./validation";
@@ -20,6 +20,25 @@ export interface SnapCheckpoint {
   wind: number;
   rain: number;
   snow: number;
+  /** Detail the driver view shows (all optional: a snapshot saved before they existed has none). */
+  tz?: string;
+  temp_f?: number | null;
+  feels_like_f?: number | null;
+  condition?: ConditionKey | null;
+  visibility_mi?: number | null;
+}
+
+/** What a saved route keeps of an NWS alert: enough to write its chip again. */
+export type SnapNws = Pick<NwsAlert, "id" | "event" | "category" | "severity" | "headline" | "from_mi" | "to_mi" | "eta_from_utc" | "ends_utc" | "tz" | "url"> & { sender?: string };
+
+/** The made-up alerts of the demo storm name "Demo" as their sender; a saved plan keeps only that fact. */
+export const DEMO_SENDER = "Demo";
+
+/** A pass or summit on the route. */
+export interface SnapHighPoint {
+  name: string | null;
+  elevation_ft: number;
+  mile: number;
 }
 
 export interface SnapRoute {
@@ -35,6 +54,11 @@ export interface SnapRoute {
   avg_risk: number;
   max_level: RiskLevel;
   checkpoints: SnapCheckpoint[];
+  arrival_tz?: string | null;
+  after_dark_min?: number;
+  advisories?: RouteAdvisory[];
+  nws_alerts?: SnapNws[];
+  high_points?: SnapHighPoint[];
 }
 
 export interface PlanSnapshot {
@@ -101,7 +125,30 @@ function snapRoute(r: RouteOption): SnapRoute {
       wind: c.weather.wind_mph,
       rain: c.weather.rain_in_hr,
       snow: c.weather.snow_in_hr,
+      ...(c.tz ? { tz: c.tz } : {}),
+      temp_f: c.weather.temp_f ?? null,
+      feels_like_f: c.weather.feels_like_f ?? null,
+      condition: c.weather.condition ?? null,
+      visibility_mi: c.weather.visibility_mi ?? null,
     })),
+    arrival_tz: r.arrival_tz ?? null,
+    after_dark_min: r.after_dark_min ?? 0,
+    advisories: (r.advisories ?? []).map((a) => ({ ...a, params: { ...a.params } }) as RouteAdvisory),
+    nws_alerts: (r.nws_alerts ?? []).map((a) => ({
+      id: a.id,
+      event: a.event,
+      category: a.category,
+      severity: a.severity,
+      headline: a.headline.slice(0, 200),
+      ...(a.sender === DEMO_SENDER ? { sender: DEMO_SENDER } : {}),
+      from_mi: a.from_mi,
+      to_mi: a.to_mi,
+      eta_from_utc: a.eta_from_utc,
+      ends_utc: a.ends_utc,
+      tz: a.tz,
+      url: a.url,
+    })),
+    high_points: (r.high_points ?? []).map((h) => ({ name: h.name, elevation_ft: h.elevation_ft, mile: h.mile })),
   };
 }
 
@@ -174,9 +221,62 @@ function isCheckpoint(x: unknown): x is SnapCheckpoint {
     (x["variable"] === "wind" || x["variable"] === "rain" || x["variable"] === "snow") &&
     isNum(x["wind"]) &&
     isNum(x["rain"]) &&
-    isNum(x["snow"])
+    isNum(x["snow"]) &&
+    optText(x["tz"]) &&
+    optNum(x["temp_f"]) &&
+    optNum(x["feels_like_f"]) &&
+    optNum(x["visibility_mi"]) &&
+    (x["condition"] == null || (typeof x["condition"] === "string" && x["condition"].length <= 30))
   );
 }
+
+const optNum = (x: unknown): boolean => x === undefined || x === null || isNum(x);
+const optText = (x: unknown): boolean => x === undefined || x === null || isText(x);
+
+function isAdvisory(x: unknown): boolean {
+  if (!isRecord(x) || !isNum(x["from_mi"]) || !isNum(x["to_mi"]) || !isIso(x["eta_from_utc"]) || !isIso(x["eta_to_utc"]) || !isRecord(x["params"])) return false;
+  const p = x["params"];
+  switch (x["code"]) {
+    case "ice_possible":
+      return optNum(p["temp_f"]);
+    case "high_gusts":
+      return isNum(p["gust_mph"]) && typeof p["light_load"] === "boolean" && isNum(p["weight_lb"]);
+    case "low_visibility":
+      return optNum(p["visibility_mi"]);
+    case "snow_on_pass":
+      return optText(p["name"]) && optNum(p["elevation_ft"]);
+    case "non_interstate":
+      return isText(p["road"]) && isNum(p["miles"]);
+    default:
+      return false;
+  }
+}
+
+function isSnapNws(x: unknown): boolean {
+  return (
+    isRecord(x) &&
+    optText(x["sender"]) &&
+    isText(x["id"]) &&
+    isText(x["event"]) &&
+    isText(x["category"]) &&
+    isText(x["severity"]) &&
+    isText(x["headline"]) &&
+    isNum(x["from_mi"]) &&
+    isNum(x["to_mi"]) &&
+    isIso(x["eta_from_utc"]) &&
+    (x["ends_utc"] === null || isIso(x["ends_utc"])) &&
+    optText(x["tz"]) &&
+    (x["url"] === null || (typeof x["url"] === "string" && /^https:\/\//.test(x["url"]) && x["url"].length <= 500))
+  );
+}
+
+function isHighPoint(x: unknown): boolean {
+  return isRecord(x) && (x["name"] === null || isText(x["name"])) && isNum(x["elevation_ft"]) && isNum(x["mile"]);
+}
+
+/** An optional list of saved extras: absent is fine; present, every entry has to pass. */
+const optList = (x: unknown, check: (e: unknown) => boolean, max: number): boolean =>
+  x === undefined || (Array.isArray(x) && x.length <= max && x.every(check));
 
 function isSnapRoute(x: unknown): x is SnapRoute {
   return (
@@ -196,7 +296,12 @@ function isSnapRoute(x: unknown): x is SnapRoute {
     isLevel(x["max_level"]) &&
     Array.isArray(x["checkpoints"]) &&
     x["checkpoints"].length <= MAX_CHECKPOINTS &&
-    x["checkpoints"].every(isCheckpoint)
+    x["checkpoints"].every(isCheckpoint) &&
+    optText(x["arrival_tz"]) &&
+    optNum(x["after_dark_min"]) &&
+    optList(x["advisories"], isAdvisory, 40) &&
+    optList(x["nws_alerts"], isSnapNws, 40) &&
+    optList(x["high_points"], isHighPoint, 20)
   );
 }
 

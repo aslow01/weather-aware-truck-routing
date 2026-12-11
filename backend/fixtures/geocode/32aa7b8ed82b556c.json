@@ -1,7 +1,10 @@
 {
   "key": "salt lake city, ut|us,ca",
   "result": {
+    "candidates": [],
+    "country": "US",
     "display_name": "Salt Lake City, Salt Lake County, Utah, United States",
+    "label": "Salt Lake City, UT",
     "lat": "40.7596198",
     "lon": "-111.8867970"
   }

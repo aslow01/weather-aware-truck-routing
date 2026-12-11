@@ -83,3 +83,30 @@ export const GlobeIcon = (p: IconProps) => (
     <path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z" />
   </Icon>
 );
+
+/** A mountain with a flag: a pass or high point. */
+export const MountainIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m3 19 6.5-11 3.5 5.5L15 11l6 8z" />
+  </Icon>
+);
+export const SnowflakeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
+  </Icon>
+);
+export const WindIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 9h10a3 3 0 1 0-3-3M3 15h14a3 3 0 1 1-3 3M3 12h7" />
+  </Icon>
+);
+export const MoonIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+  </Icon>
+);
+export const ExternalIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+  </Icon>
+);

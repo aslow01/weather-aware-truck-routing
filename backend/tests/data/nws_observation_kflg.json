@@ -1,0 +1,40 @@
+{
+ "properties": {
+  "stationId": "KFLG",
+  "stationName": "Flagstaff Pulliam Airport",
+  "timestamp": "2026-12-11T04:57:00+00:00",
+  "textDescription": "",
+  "presentWeather": [],
+  "temperature": {
+   "unitCode": "wmoUnit:degC",
+   "value": -3.9,
+   "qualityControl": "V"
+  },
+  "windSpeed": {
+   "unitCode": "wmoUnit:km_h-1",
+   "value": 0,
+   "qualityControl": "V"
+  },
+  "windGust": {
+   "unitCode": "wmoUnit:km_h-1",
+   "value": null,
+   "qualityControl": "Z"
+  },
+  "visibility": {
+   "unitCode": "wmoUnit:m",
+   "value": 16090,
+   "qualityControl": "C"
+  },
+  "windChill": {
+   "unitCode": "wmoUnit:degC",
+   "value": null,
+   "qualityControl": "V"
+  },
+  "heatIndex": {
+   "unitCode": "wmoUnit:degC",
+   "value": null,
+   "qualityControl": "V"
+  },
+  "cloudLayers": []
+ }
+}

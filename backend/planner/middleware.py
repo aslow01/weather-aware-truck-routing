@@ -20,7 +20,8 @@ def content_security_policy() -> str:
     return (
         "default-src 'self'; "
         f"img-src 'self' data: {tiles}; "
-        "style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; "
+        "style-src 'self'; script-src 'self'; "
+        "connect-src 'self' https://metricas.matiasormeno.com.ar; object-src 'none'; "
         "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     )
 

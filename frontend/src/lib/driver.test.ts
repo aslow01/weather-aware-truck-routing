@@ -93,3 +93,30 @@ describe("restOfTrip", () => {
     expect(rest.at(-1)?.toMile).toBeCloseTo(routeB.distance_mi, 5);
   });
 });
+
+describe("checkpointAtMile and nextHighPoint", () => {
+  it("finds the checkpoint that stands for a mile: the last one at or before it", async () => {
+    const { checkpointAtMile } = await import("./driver");
+    const first = routeB.checkpoints[0]!;
+    const third = routeB.checkpoints[2]!;
+    expect(checkpointAtMile(routeB, 0)).toBe(first);
+    expect(checkpointAtMile(routeB, third.mile)).toBe(third);
+    expect(checkpointAtMile(routeB, third.mile + 0.5)).toBe(third);
+    expect(checkpointAtMile({ ...routeB, checkpoints: [] }, 5)).toBeNull();
+  });
+
+  it("finds the next pass ahead within range, the nearest first, never one already behind", async () => {
+    const { nextHighPoint } = await import("./driver");
+    const route = { ...routeB, high_points: [
+      { name: "Behind Pass", elevation_ft: 5000, mile: 20 },
+      { name: "Soon Pass", elevation_ft: 7000, mile: 90 },
+      { name: null, elevation_ft: 9000, mile: 400 },
+    ] };
+    expect(nextHighPoint(route, 50)?.point.name).toBe("Soon Pass");
+    expect(nextHighPoint(route, 50)?.inMi).toBe(40);
+    expect(nextHighPoint(route, 50, 30)).toBeNull();
+    expect(nextHighPoint(route, 90)?.inMi).toBe(0);
+    expect(nextHighPoint(route, 300)?.point.elevation_ft).toBe(9000);
+    expect(nextHighPoint({ ...routeB, high_points: [] }, 0)).toBeNull();
+  });
+});

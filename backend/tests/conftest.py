@@ -60,6 +60,9 @@ class World:
     router: FakeRouter
     weather: FakeWeather
     mode: str = "live"
+    elevation: Any = None  # a FakeElevation, to give plans an elevation profile
+    passes: Any = None  # a FakePassNames
+    nws: Any = None  # a NwsProvider, or None: alerts are then "unavailable"
 
 
 @pytest.fixture
@@ -87,7 +90,16 @@ def world(monkeypatch) -> World:
     )
 
     def build(mode: str) -> Any:
-        return Clients(holder.mode, clock, holder.geocoder, holder.router, holder.weather)
+        return Clients(
+            holder.mode,
+            clock,
+            holder.geocoder,
+            holder.router,
+            holder.weather,
+            elevation=holder.elevation,
+            passes=holder.passes,
+            nws=holder.nws,
+        )
 
     monkeypatch.setattr("planner.views.factory.build_clients", build)
     return holder

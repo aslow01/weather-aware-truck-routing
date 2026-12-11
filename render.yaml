@@ -16,3 +16,5 @@ services:
         value: weather-aware-truck-routing/1.1 (+https://github.com/aslow01/weather-aware-truck-routing)
       - key: WTR_OPEN_METEO_URL
         value: https://clima.matiasormeno.com.ar
+      - key: VITE_METRICS_URL
+        value: https://metricas.matiasormeno.com.ar/e

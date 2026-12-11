@@ -1,0 +1,20 @@
+name = "weather-aware-truck-routing-metrics"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "metricas.matiasormeno.com.ar", custom_domain = true }]
+
+# Keep the Render free instance warm and record uptime (scheduled() in worker.js).
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "spotter-metrics"
+database_id = "8e4acacc-7cf6-4489-8d3e-7929b4780519" # printed by `wrangler d1 create spotter-metrics`
+
+# 60 events per minute per client IP (a session sends a handful per minute at most).
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }

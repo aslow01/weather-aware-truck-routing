@@ -55,6 +55,13 @@ WTR_USER_AGENT = _env("WTR_USER_AGENT", "weather-aware-truck-routing/1.1")
 # Forecast host. The hosted demo points it at a small relay (infra/weather-proxy) because the free
 # tier limits requests per IP address and a shared cloud IP can exhaust the daily limit.
 WTR_OPEN_METEO_URL = _env("WTR_OPEN_METEO_URL", "https://api.open-meteo.com")
+# The National Weather Service asks API clients to identify themselves; a contact URL is enough. Never put
+# an e-mail address here: it would be sent to a third party on every request.
+WTR_NWS_USER_AGENT = _env(
+    "WTR_NWS_USER_AGENT",
+    "(rutas.matiasormeno.com.ar, https://github.com/aslow01/weather-aware-truck-routing)",
+)
+WTR_NWS_URL = _env("WTR_NWS_URL", "https://api.weather.gov")
 WTR_GEOCODE_COUNTRIES = _env("WTR_GEOCODE_COUNTRIES", "us,ca")
 # Overpass (OpenStreetMap) servers for /api/stops, tried in order; a separate, shorter deadline because
 # stops are an extra on top of the plan and the page works without them.
@@ -67,6 +74,8 @@ WTR_TRUCK_MAX_SPEED_MPH = float(_env("WTR_TRUCK_MAX_SPEED_MPH", "65"))
 WTR_TILE_HOSTS = _env_list("WTR_TILE_HOSTS", "https://tile.openstreetmap.org")
 WTR_FRONTEND_DIST = Path(_env("WTR_FRONTEND_DIST", str(REPO_DIR / "frontend" / "dist")))
 WTR_REQUEST_DEADLINE_S = float(_env("WTR_REQUEST_DEADLINE_S", "50"))
+# Most time a plan gives the elevation lookups (profile, passes); past it the plan goes on without them.
+WTR_ELEVATION_BUDGET_S = float(_env("WTR_ELEVATION_BUDGET_S", "12"))
 WTR_FIXTURES_DIR = BASE_DIR / "fixtures"
 
 # One in-process cache shared by every request thread (gunicorn runs a single worker process).

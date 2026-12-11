@@ -188,6 +188,28 @@ def shared_fraction(coords: Sequence[LatLon], cum_mi: Sequence[float], index: Sa
     return shared / total if total else 0.0
 
 
+SHARED_START_RUN = 3  # consecutive samples off the other route that count as the split
+
+
+def shared_start_mi(coords: Sequence[LatLon], cum_mi: Sequence[float], index: SampleIndex) -> float:
+    """Miles from the start that the route runs within 1 mile of the indexed route, up to where it splits.
+
+    The split is the first of ``SHARED_START_RUN`` consecutive 1-mile samples that are away from the other
+    route, so a single point snapped to a parallel ramp does not end the shared stretch. A route that never
+    splits shares all of its length.
+    """
+    samples = list(_sample_points(coords, cum_mi, 1.0))
+    away = 0
+    for position, (_, lat, lon) in enumerate(samples):
+        if index.has_within(lat, lon):
+            away = 0
+            continue
+        away += 1
+        if away == SHARED_START_RUN:
+            return samples[position - SHARED_START_RUN + 1][0]
+    return cum_mi[-1]
+
+
 def revisit_fraction(coords: Sequence[LatLon], cum_mi: Sequence[float]) -> float:
     """Spur: fraction of 1-mile samples within 1 mile of a sample at least 5 miles earlier (a spur)."""
     samples = list(_sample_points(coords, cum_mi, 1.0))

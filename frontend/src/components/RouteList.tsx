@@ -1,12 +1,15 @@
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { Suspense, lazy, useId, useMemo, useState, type ReactNode } from "react";
 import type { PlanResponse, RouteId } from "../api/types";
 import { t } from "../i18n";
 import { computeCosts } from "../lib/cost";
-import { CostPanel } from "./CostPanel";
 import { CardSkeleton, RouteCard, type FocusRequest } from "./RouteCard";
 import { ChevronDownIcon } from "./icons";
 import { CalculatorIcon } from "./icons-export";
 import { useCostAssumptions } from "./useCost";
+import { track } from "../lib/track";
+
+/* The cost panel only opens on a click: its code is a separate chunk. */
+const CostPanel = lazy(() => import("./CostPanel").then((m) => ({ default: m.CostPanel })));
 
 interface Props {
   plan: PlanResponse | null;
@@ -53,7 +56,7 @@ export function RouteList({ plan, skeleton, replanning = false, selectedId, open
             className="tool-btn"
             aria-expanded={costOpen}
             aria-controls={costPanelId}
-            onClick={() => setCostOpen((o) => !o)}
+            onClick={() => { if (!costOpen) track("cost_opened"); setCostOpen((o) => !o); }}
           >
             <CalculatorIcon size={14} />
             {t("cost.toggle")}
@@ -62,13 +65,15 @@ export function RouteList({ plan, skeleton, replanning = false, selectedId, open
         </div>
       </div>
       {costOpen ? (
-        <CostPanel
-          id={costPanelId}
-          costs={costs}
-          recommendedId={plan.recommendation.route_id}
-          busy={replanning}
-          onClose={() => setCostOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <CostPanel
+            id={costPanelId}
+            costs={costs}
+            recommendedId={plan.recommendation.route_id}
+            busy={replanning}
+            onClose={() => setCostOpen(false)}
+          />
+        </Suspense>
       ) : null}
       <div className="routes__list">
         {sorted.map((r) => (

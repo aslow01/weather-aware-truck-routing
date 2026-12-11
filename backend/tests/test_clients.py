@@ -11,7 +11,7 @@ from planner.clients import cache as wtr_cache
 from planner.clients.base import Deadline, NoSegment
 from planner.clients.nominatim import CachedGeocoder, HttpGeocodeTransport
 from planner.clients.open_meteo import OpenMeteoProvider, cell_center, parse_series
-from planner.clients.osrm import HttpOsrmTransport, OsrmRouter, build_request, parse_response
+from planner.clients.osrm import HttpOsrmTransport, OsrmRouter, build_request, parse_response, trim_steps
 from planner.clients.synthetic_weather import SyntheticWeatherProvider
 from planner.errors import RouteNotFound, UpstreamError, UpstreamTimeout
 from planner.validation import LocationInput
@@ -118,13 +118,14 @@ def test_open_meteo_honors_retry_after_up_to_three_seconds():
     assert clock.sleeps == [3.0]
 
 
-def test_three_429_is_a_weather_502():
+def test_three_429_is_a_weather_502_that_says_the_service_is_busy():
     clock = FakeClock()
     with pytest.raises(UpstreamError) as info:
         provider(FakeSession(FakeResponse(429)), clock).series([(800, -2100)], deadline(clock))
     assert info.value.status == 502
     assert info.value.service == "weather"
-    assert info.value.message == "The weather service is not available right now. Please try again later."
+    assert info.value.code == "upstream_limited"
+    assert info.value.message == "The weather service is busy right now. Please try again in about a minute."
 
 
 def test_open_meteo_backoff_half_then_one_and_a_half():
@@ -218,7 +219,7 @@ def test_request_parameters():
     assert call["url"] == "https://api.open-meteo.com/v1/forecast"
     params = call["params"]
     assert params["hourly"] == "wind_speed_10m,wind_gusts_10m,rain,showers,snowfall"
-    assert (params["timezone"], params["timeformat"]) == ("GMT", "unixtime")
+    assert (params["timezone"], params["timeformat"]) == ("auto", "unixtime")
     assert (params["past_days"], params["forecast_days"]) == ("1", "12")
     assert (params["latitude"], params["longitude"]) == ("39.75", "-105.00")
 
@@ -317,6 +318,46 @@ def test_parse_legs_annotations_and_axis_order():
     assert len(parsed.routes) == 2
 
 
+def test_parse_steps_keeps_the_reference_name_and_length():
+    route = osrm_route([(39.7392, -104.9903), (40.0, -105.5), (40.76, -111.89)])
+    route["legs"][0]["steps"] = [
+        {"name": "Valley Highway", "ref": "I 25", "distance": 1000.0, "mode": "driving", "geometry": {}},
+        {"name": "", "distance": 500.5, "mode": "driving", "intersections": [{"x": 1}]},
+        {"name": "Ferry", "ref": "", "distance": "bad"},
+        "not a step",
+    ]
+    parsed = parse_response(osrm_body(route)).routes[0]
+    assert [(s.ref, s.name, s.distance_m) for s in parsed.steps] == [
+        ("I 25", "Valley Highway", 1000.0),
+        ("", "", 500.5),
+    ]
+
+
+def test_a_route_without_steps_still_parses():
+    assert parse_response(osrm_body(ROUTE)).routes[0].steps == ()
+
+
+def test_the_transport_drops_step_geometry_before_anything_is_cached_or_recorded():
+    body = osrm_body(osrm_route([(39.0, -104.0), (40.0, -105.0)]))
+    body["routes"][0]["legs"][0]["steps"] = [
+        {
+            "name": "A",
+            "ref": "I 70",
+            "distance": 5.0,
+            "duration": 4.0,
+            "mode": "driving",
+            "geometry": {"coordinates": [[1, 2]] * 50},
+            "intersections": [{"lanes": []}] * 20,
+            "maneuver": {"type": "turn"},
+        }
+    ]
+    slim = trim_steps(body)
+    assert slim["routes"][0]["legs"][0]["steps"] == [
+        {"name": "A", "ref": "I 70", "distance": 5.0, "duration": 4.0, "mode": "driving"}
+    ]
+    assert body["routes"][0]["legs"][0]["steps"][0]["geometry"]  # the input is not modified
+
+
 def test_no_route():
     with pytest.raises(RouteNotFound):
         parse_response({"code": "NoRoute", "message": "Impossible route"})
@@ -341,7 +382,7 @@ def test_request_url_shape():
         "alternatives": "3",
         "overview": "full",
         "geometries": "geojson",
-        "steps": "false",
+        "steps": "true",
         "annotations": "distance,duration",
     }
     assert build_request([(1.0, 2.0), (3.0, 4.0)], alternatives=False)[1]["alternatives"] == "false"
@@ -402,7 +443,8 @@ def test_parse_and_request_shape():
     assert session.calls[0]["params"] == {
         "q": "Denver, CO",
         "format": "jsonv2",
-        "limit": "1",
+        "limit": "5",
+        "addressdetails": "1",
         "countrycodes": "us,ca",
     }
 
@@ -576,7 +618,10 @@ def test_live_factory_seeds_the_example_places():
     factory._live.clear()
     clients = factory.build_clients("live")
     place = clients.geocoder.geocode(LocationInput("  denver,  co"), deadline())
-    assert place.label == "Denver, Colorado, United States"
+    assert place.label == "Denver, CO"
+    assert place.full_label == "Denver, Colorado, United States"
+    assert place.country == "US"
+    assert clients.nws is not None
     assert clients.geocoder.geocode(LocationInput("Salt Lake City, UT"), deadline()).lat == pytest.approx(
         40.7596198
     )
@@ -606,3 +651,22 @@ def test_fixture_factory_uses_the_frozen_clock_and_recorded_files(settings):
     assert clients.mode == "fixture" and clients.weather.source == "synthetic"
     assert clients.clock.now() == datetime(2026, 12, 10, 15, 0, tzinfo=UTC)
     assert clients.geocoder.geocode(LocationInput("Chicago, IL"), deadline()).label.startswith("Chicago")
+
+
+def test_the_series_carries_the_zone_the_provider_names():
+    from planner.clients.open_meteo import parse_series
+
+    entry = {**openmeteo_entry(), "timezone": "America/Denver"}
+    assert parse_series(entry).tz == "America/Denver"
+    for bad in (None, "Mars/Olympus", 5, "x" * 80):
+        assert parse_series({**openmeteo_entry(), "timezone": bad}).tz is None
+    assert parse_series(openmeteo_entry()).tz is None
+
+
+def test_half_hour_stamps_of_a_half_hour_zone_are_moved_to_the_top_of_the_hour():
+    from planner.clients.open_meteo import parse_series
+
+    start = 1_796_873_400  # 2026-12-10 ... :30 UTC, as Open-Meteo stamps Newfoundland
+    series = parse_series({**openmeteo_entry(start=start, hours=3), "timezone": "America/St_Johns"})
+    assert [t % 3600 for t in series.times] == [0, 0, 0]
+    assert series.times[1] - series.times[0] == 3600

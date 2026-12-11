@@ -15,12 +15,14 @@ interface Props {
   onHistory(): void;
   /** Right side of the bar: the language switch (see the i18n module). */
   children?: ReactNode;
+  /** The units switch: in the bar from 900 px, in the menu sheet under it. */
+  units?: ReactNode;
 }
 
 const isPlainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 /** Full-width app bar: brand, the three views (links, so they keep the URL), History, and a slot for the language. */
-export function AppHeader({ demo, view, historyCount, planQuery, onNavigate, onHistory, children }: Props) {
+export function AppHeader({ demo, view, historyCount, planQuery, onNavigate, onHistory, children, units }: Props) {
   const [menu, setMenu] = useState(false);
 
   const link = (v: ViewName, onDone?: () => void) => (
@@ -64,6 +66,7 @@ export function AppHeader({ demo, view, historyCount, planQuery, onNavigate, onH
             </span>
           ) : null}
         </button>
+        {units ? <div className="app-bar__units">{units}</div> : null}
         {children}
         <button type="button" className="app-bar__menu" aria-haspopup="dialog" onClick={() => setMenu(true)}>
           <MenuIcon size={16} />
@@ -104,6 +107,13 @@ export function AppHeader({ demo, view, historyCount, planQuery, onNavigate, onH
             <ClockIcon size={16} />
             <span>{historyName}</span>
           </button>
+          {units ? (
+            <div className="menu-sheet__units">
+              <p className="menu-sheet__label">{t("units.group")}</p>
+              {units}
+              <p className="menu-sheet__note">{t("units.note")}</p>
+            </div>
+          ) : null}
         </DialogShell>
       ) : null}
     </header>

@@ -1,6 +1,7 @@
 import type { ApiWarning, Checkpoint, CheckpointReason, Recommendation, RecommendationMetric, RouteId } from "../api/types";
 import { type MessageKey, t } from "../i18n";
-import { NBSP, formatAvgRisk, formatDecimal, formatDuration, formatInteger, formatMilesNumber, formatRate } from "./format";
+import { NBSP, formatAvgRisk, formatDecimal, formatDuration, formatElevation, formatInteger, formatMiles, formatMilesNumber, formatRate } from "./format";
+import { distanceUnit } from "./units";
 import { levelLabel } from "./risk";
 
 /**
@@ -82,7 +83,7 @@ const METRIC_UNIT: Record<RecommendationMetric, "mi" | "score" | "min"> = {
 function metricValue(metric: RecommendationMetric, value: number): string {
   switch (METRIC_UNIT[metric]) {
     case "mi":
-      return metric === "distance_mi" ? `${formatMilesNumber(value)}${NBSP}mi` : formatMilesNumber(value);
+      return metric === "distance_mi" ? `${formatMilesNumber(value)}${NBSP}${distanceUnit()}` : formatMilesNumber(value);
     case "score":
       return formatAvgRisk(value);
     case "min":
@@ -129,7 +130,7 @@ export function recommendationReason(rec: Rec): string {
       break;
     case "fewest_no_travel_miles":
       if (p.winner_value === 0) {
-        const list = p.others.map((o) => t("reason.noTravelItem", { id: o.route_id, miles: `${formatMilesNumber(o.value)}${NBSP}mi` })).join(", ");
+        const list = p.others.map((o) => t("reason.noTravelItem", { id: o.route_id, miles: `${formatMilesNumber(o.value)}${NBSP}${distanceUnit()}` })).join(", ");
         text = t("reason.noTravelAvoids", { winner: p.winner, list });
       } else if (p.winner_value !== null) {
         text = t("reason.noTravelEvery", { winner: p.winner, cmp: comparison("no_travel_mi", p.winner_value, p.others) });
@@ -168,9 +169,17 @@ export function warningText(w: Pick<ApiWarning, "code" | "message" | "params">):
     case "no_safe_route":
       return t("warning.noSafeRoute");
     case "severe_on_recommended":
-      return typeof w.params.severe_mi === "number" ? t("warning.severeOnRecommended", { miles: formatMilesNumber(w.params.severe_mi) }) : w.message;
+      return typeof w.params.severe_mi === "number" ? t("warning.severeOnRecommended", { distance: formatMiles(w.params.severe_mi) }) : w.message;
     case "weather_gap_filled":
       return t("warning.gapFilled");
+    case "outside_us":
+      return t("warning.outsideUs");
+    case "elevation_unavailable":
+      return t("warning.elevationUnavailable");
+    case "all_routes_cross_pass":
+      return typeof w.params.name === "string" && typeof w.params.elevation_ft === "number"
+        ? t("warning.allRoutesCrossPass", { name: w.params.name, height: formatElevation(w.params.elevation_ft) })
+        : w.message;
     default:
       return w.message;
   }

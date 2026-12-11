@@ -175,6 +175,17 @@ class UpstreamError(ApiError):
         )
 
 
+class UpstreamLimited(UpstreamError):
+    """The service said "too many requests" (429) and the short retry did not help."""
+
+    code = "upstream_limited"
+
+    def __init__(self, service: str) -> None:
+        super().__init__(service)
+        self.message = f"The {service} service is busy right now. Please try again in about a minute."
+        self.args = (self.message,)
+
+
 class UpstreamTimeout(ApiError):
     status = 504
     code = "upstream_timeout"

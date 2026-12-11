@@ -8,10 +8,11 @@ export function planQuery(v: TripValues): string {
     ["origin", v.origin.trim()],
     ["destination", v.destination.trim()],
     ["departure", v.departure.trim()],
-    ["tz", v.tz],
     ["weight_lb", weightForApi(v.weight)],
     ["interval_mi", v.interval],
   ];
+  // Automatic (empty) leaves the zone out: the server reads the departure on the origin's clock.
+  if (v.tz) pairs.splice(3, 0, ["tz", v.tz]);
   if (v.scenario === "demo") pairs.push(["scenario", "demo"]);
   return pairs.map(([k, val]) => `${k}=${encode(val)}`).join("&");
 }
@@ -22,8 +23,9 @@ function encode(s: string): string {
 }
 
 /**
- * Read the page URL. Returns null unless the five required parameters are present
- * (a complete URL runs the plan). Values stay raw strings: the validator decides.
+ * Read the page URL. Returns null unless the four required parameters are present (origin, destination, departure,
+ * weight; a complete URL runs the plan). `tz` is optional: without it the departure is on the origin's clock.
+ * Values stay raw strings: the validator decides.
  */
 export function parseUrlState(search: string): TripValues | null {
   const q = new URLSearchParams(search);
@@ -34,16 +36,16 @@ export function parseUrlState(search: string): TripValues | null {
   const origin = get("origin");
   const destination = get("destination");
   const departure = get("departure");
-  const tz = get("tz");
+  const tz = get("tz") ?? "";
   const weight = get("weight_lb");
-  if ([origin, destination, departure, tz, weight].some((x) => x === null || x === "")) return null;
+  if ([origin, destination, departure, weight].some((x) => x === null || x === "")) return null;
   const scenario = get("scenario");
   if (scenario !== null && scenario !== "live" && scenario !== "demo") return null;
   return {
     origin: origin as string,
     destination: destination as string,
     departure: departure as string,
-    tz: tz as string,
+    tz,
     weight: weight as string,
     interval: get("interval_mi") ?? "25",
     scenario: (scenario ?? "live") as Scenario,

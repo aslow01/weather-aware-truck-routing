@@ -2,7 +2,11 @@ import type { Checkpoint, RiskLevel, RouteOption } from "../api/types";
 import { t } from "../i18n";
 import { explainCheckpoint } from "../lib/explain";
 import { formatEdge, formatReading, variableWord, whyText } from "../lib/explainText";
-import { NBSP, formatMileMarker, formatRate, formatWeight, formatWind } from "../lib/format";
+import { type Chip, chipsAtMile, routeChips } from "../lib/advisories";
+import { NBSP, formatElevation, formatMileMarker, formatRateWithUnit, formatWeight, formatWind } from "../lib/format";
+import { passLine } from "../lib/roads";
+import { leadTagText, leadTagTip, weatherLines } from "../lib/weatherText";
+import { isValidZone } from "../lib/zoneMath";
 import { checkpointReasonLines } from "../lib/reasonText";
 import { LEVELS, levelLabel } from "../lib/risk";
 import { formatClockTime, formatDateTime, formatSlotRange, parseIso } from "../lib/time";
@@ -46,6 +50,20 @@ export interface WhyModel {
   rule: string | null;
 }
 
+/** The road and sky details of a checkpoint: all optional, none of them scored. */
+export interface PopupDetail {
+  /** `Snoqualmie Pass · 3,022 ft · freezing level 2,300 ft` when the checkpoint sits on a high point. */
+  pass: string | null;
+  temperature: string | null;
+  sky: string | null;
+  elevation: string | null;
+  precip: string | null;
+  night: boolean;
+  lead: { text: string; tip: string | null } | null;
+  /** One sentence for each advisory that covers this mile. */
+  advisories: Chip[];
+}
+
 export interface PopupModel {
   title: string;
   mileLine: string;
@@ -57,6 +75,7 @@ export interface PopupModel {
   reasons: string[];
   filled: boolean;
   why: WhyModel | null;
+  detail: PopupDetail;
 }
 
 function buildWhy(cp: Checkpoint, weightLb: number): WhyModel | null {
@@ -75,11 +94,30 @@ function buildWhy(cp: Checkpoint, weightLb: number): WhyModel | null {
   return { title: t("risk.why.title"), lines: text.lines, rulers, others: text.others, rule: text.rule };
 }
 
-export function dotTooltipText(cp: Pick<Checkpoint, "mile" | "eta_utc" | "level">, tz: string): string {
-  return t("popup.dotTooltip", { mile: formatMileMarker(cp.mile), time: formatClockTime(parseIso(cp.eta_utc), tz), level: levelLabel(cp.level) });
+export function dotTooltipText(cp: Pick<Checkpoint, "mile" | "eta_utc" | "level"> & { tz?: string }, tz: string): string {
+  const zone = cp.tz && isValidZone(cp.tz) ? cp.tz : tz;
+  return t("popup.dotTooltip", { mile: formatMileMarker(cp.mile), time: formatClockTime(parseIso(cp.eta_utc), zone), level: levelLabel(cp.level) });
+}
+
+function buildDetail(route: RouteOption, cp: Checkpoint, zone: string): PopupDetail {
+  const lines = weatherLines(cp.weather);
+  const lead = leadTagText(cp.lead);
+  const probability = cp.weather.precip_probability;
+  return {
+    pass: cp.high_point ? passLine(cp.high_point, cp.weather.freezing_level_ft, cp.weather.temp_f) : null,
+    temperature: lines.temperature,
+    sky: lines.sky,
+    elevation: typeof cp.elevation_ft === "number" ? formatElevation(cp.elevation_ft) : null,
+    precip: typeof probability === "number" ? `${probability}%` : null,
+    night: cp.weather.is_day === false,
+    lead: lead ? { text: lead, tip: leadTagTip(cp.lead) } : null,
+    advisories: chipsAtMile(routeChips(route, zone), cp.mile),
+  };
 }
 
 export function buildPopupModel(route: RouteOption, cp: Checkpoint, tz: string, weightLb: number): PopupModel {
+  // The ETA and the forecast hour are on the clock of the place the checkpoint is in.
+  const zone = cp.tz && isValidZone(cp.tz) ? cp.tz : tz;
   const etaMs = parseIso(cp.eta_utc);
   const windNote =
     cp.levels.wind_table !== cp.levels.wind ? t("popup.windWithLoad", { from: levelLabel(cp.levels.wind_table), to: levelLabel(cp.levels.wind) }) : null;
@@ -94,18 +132,39 @@ export function buildPopupModel(route: RouteOption, cp: Checkpoint, tz: string, 
     title: t("popup.title", { id: route.id, n: cp.index + 1, total: route.checkpoints.length }),
     mileLine: t("popup.mileLine", { mile: formatMileMarker(cp.mile), total: formatMileMarker(route.distance_mi) }),
     level: cp.level,
-    eta: formatDateTime(etaMs, tz),
-    forecastHour: formatSlotRange(parseIso(cp.weather.forecast_time_utc), etaMs, tz),
+    eta: formatDateTime(etaMs, zone),
+    forecastHour: formatSlotRange(parseIso(cp.weather.forecast_time_utc), etaMs, zone),
     rows: [
       row(t("popup.wind"), formatWind(cp.weather.wind_mph, cp.weather.gust_mph), cp.levels.wind, windNote),
-      row(t("popup.rain"), `${formatRate(cp.weather.rain_in_hr)}${NBSP}in/hr`, cp.levels.rain),
-      row(t("popup.snow"), `${formatRate(cp.weather.snow_in_hr)}${NBSP}in/hr`, cp.levels.snow),
+      row(t("popup.rain"), formatRateWithUnit(cp.weather.rain_in_hr), cp.levels.rain),
+      row(t("popup.snow"), formatRateWithUnit(cp.weather.snow_in_hr), cp.levels.snow),
     ],
     load: weightLb === 0 ? `0${NBSP}lb` : formatWeight(weightLb),
     reasons: checkpointReasonLines(cp),
     filled: cp.weather.filled,
     why: buildWhy(cp, weightLb),
+    detail: buildDetail(route, cp, zone),
   };
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/** A small mountain glyph (the pass), built as DOM so no markup is ever parsed from text. */
+function glyphMountain(): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("width", "14");
+  svg.setAttribute("height", "14");
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-width", "2");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-linejoin", "round");
+  path.setAttribute("d", "m3 19 6.5-11 3.5 5.5L15 11l6 8z");
+  svg.append(path);
+  return svg;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -124,6 +183,11 @@ export function renderPopup(m: PopupModel): HTMLElement {
   const root = el("div", "cp-popup");
   root.dataset["level"] = m.level;
   root.append(el("div", "cp-popup__title", m.title));
+  if (m.detail.pass) {
+    const pass = el("div", "cp-popup__pass");
+    pass.append(glyphMountain(), el("span", undefined, m.detail.pass));
+    root.append(pass);
+  }
   const head = el("div", "cp-popup__head");
   head.append(levelBadge(m.level), el("span", "num mono", m.mileLine));
   root.append(head);
@@ -134,7 +198,32 @@ export function renderPopup(m: PopupModel): HTMLElement {
   };
   fact(t("popup.eta"), m.eta);
   fact(t("popup.forecastHour"), m.forecastHour);
+  const d = m.detail;
+  const sky = [d.temperature, d.sky].filter(Boolean).join(" · ");
+  if (sky) fact(t("popup.conditions"), sky);
+  if (d.elevation && !d.pass) fact(t("popup.elevation"), d.elevation);
+  if (d.precip) fact(t("popup.precipChance"), d.precip);
   root.append(dl);
+  if (d.night || d.lead) {
+    const tags = el("div", "cp-popup__tags");
+    if (d.night) tags.append(el("span", "lead-tag lead-tag--night", t("popup.afterDark")));
+    if (d.lead) {
+      const lead = el("span", "lead-tag", d.lead.text);
+      if (d.lead.tip) lead.title = d.lead.tip;
+      tags.append(lead);
+    }
+    root.append(tags);
+  }
+  if (d.advisories.length > 0) {
+    const box = el("div", "cp-popup__adv");
+    box.append(el("div", "cp-popup__adv-title", t("popup.advisories")));
+    for (const c of d.advisories) {
+      const row = el("p", `cp-popup__adv-row cp-popup__adv-row--${c.kind}`);
+      row.append(el("strong", undefined, c.text), el("span", undefined, c.detail));
+      box.append(row);
+    }
+    root.append(box);
+  }
 
   const rows = el("div", "cp-popup__rows");
   for (const r of m.rows) {

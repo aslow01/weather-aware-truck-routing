@@ -9,6 +9,7 @@ import zlib
 from collections.abc import Sequence
 from typing import Any, Protocol
 
+from ..domain.models import RoadStep
 from ..errors import RouteNotFound, UpstreamError
 from . import cache as wtr_cache
 from .base import Clock, Deadline, HttpHelper, NoSegment, RawRoute, RetryPolicy, RouteResponse, Throttle
@@ -41,7 +42,43 @@ class HttpOsrmTransport:
         _, body = self._http.get_json(path, params, deadline, accept=(200, 400))
         if not isinstance(body, dict):
             raise UpstreamError(SERVICE)
+        return trim_steps(body)
+
+
+_STEP_KEYS = ("name", "ref", "distance", "duration", "mode")
+
+
+def trim_steps(body: dict[str, Any]) -> dict[str, Any]:
+    """A copy of an OSRM body whose steps keep only name, ref, length, time and mode.
+
+    `steps=true` also returns the geometry, the lanes and every intersection of each step: about a megabyte
+    for one route, of which the app needs a few bytes. Trimming here keeps the cache and the recorded
+    fixtures small.
+    """
+    routes = body.get("routes")
+    if not isinstance(routes, list):
         return body
+    slim_routes = []
+    for route in routes:
+        legs = route.get("legs") if isinstance(route, dict) else None
+        if not isinstance(legs, list):
+            slim_routes.append(route)
+            continue
+        slim_legs = []
+        for leg in legs:
+            steps = leg.get("steps") if isinstance(leg, dict) else None
+            if isinstance(steps, list):
+                leg = {
+                    **leg,
+                    "steps": [
+                        {k: step[k] for k in _STEP_KEYS if k in step}
+                        for step in steps
+                        if isinstance(step, dict)
+                    ],
+                }
+            slim_legs.append(leg)
+        slim_routes.append({**route, "legs": slim_legs})
+    return {**body, "routes": slim_routes}
 
 
 def build_request(points: Sequence[tuple[float, float]], alternatives: bool) -> tuple[str, dict[str, str]]:
@@ -50,7 +87,7 @@ def build_request(points: Sequence[tuple[float, float]], alternatives: bool) -> 
         "alternatives": "3" if alternatives else "false",
         "overview": "full",
         "geometries": "geojson",
-        "steps": "false",
+        "steps": "true",
         "annotations": "distance,duration",
     }
     return f"/route/v1/driving/{coordinates}", params
@@ -120,9 +157,11 @@ def _parse_route(raw: dict[str, Any]) -> RawRoute:
     seg_dist: list[float] = []
     seg_dur: list[float] = []
     summaries: list[str] = []
+    steps: list[RoadStep] = []
     usable = True
     for leg in raw["legs"]:
         summaries.extend(part for part in str(leg.get("summary", "")).split(", ") if part)
+        steps.extend(_parse_steps(leg.get("steps")))
         annotation = leg.get("annotation") or {}
         d, t = annotation.get("distance"), annotation.get("duration")
         if not isinstance(d, list) or not isinstance(t, list):
@@ -145,4 +184,29 @@ def _parse_route(raw: dict[str, Any]) -> RawRoute:
         seg_dist_m=tuple(float(v) for v in seg_dist) if usable else None,
         seg_dur_s=tuple(float(v) for v in seg_dur) if usable else None,
         summaries=tuple(summaries),
+        steps=tuple(steps),
     )
+
+
+def _parse_steps(raw_steps: Any) -> list[RoadStep]:
+    """Road reference, name and length of each step; a malformed step is skipped, never an error."""
+    if not isinstance(raw_steps, list):
+        return []
+    steps = []
+    for item in raw_steps:
+        if not isinstance(item, dict):
+            continue
+        distance = item.get("distance")
+        if isinstance(distance, bool) or not isinstance(distance, int | float) or not math.isfinite(distance):
+            continue
+        if distance < 0:
+            continue
+        ref, name = item.get("ref"), item.get("name")
+        steps.append(
+            RoadStep(
+                ref=ref.strip()[:60] if isinstance(ref, str) else "",
+                name=name.strip()[:80] if isinstance(name, str) else "",
+                distance_m=float(distance),
+            )
+        )
+    return steps

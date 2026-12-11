@@ -3,10 +3,12 @@ import type { Stop, StopPlace } from "../api/types";
 import { t } from "../i18n";
 import { type PlaceFit, preferAhead } from "../lib/placeOnRoute";
 import { formatMilesNumber } from "../lib/format";
+import { distanceUnit } from "../lib/units";
 import { placeDistance, placeName, placeTags } from "../lib/stopPlaces";
 import { type StopSearchState, type StopSearchStore, searchKey } from "../lib/stopSearch";
 import { stopTitle } from "../lib/stops";
 import { SpinnerIcon } from "./icons";
+import { track } from "../lib/track";
 
 /** What the table needs to look for truck stops around a rest or break: the store and a way to show a place. */
 export interface StopSuggestionsApi {
@@ -21,7 +23,7 @@ export interface StopSuggestionsApi {
 /** `Ahead on route`, `Behind on route`, or `9 mi off route, 18 mi round trip`. */
 function fitText(fit: PlaceFit): string {
   if (fit.onRoute) return fit.ahead ? t("stops.fit.ahead") : t("stops.fit.behind");
-  return t("stops.fit.off", { miles: formatMilesNumber(fit.offMi), round: formatMilesNumber(fit.offMi * 2) });
+  return t("stops.fit.off", { miles: formatMilesNumber(fit.offMi), round: formatMilesNumber(fit.offMi * 2), unit: distanceUnit() });
 }
 
 export const StopSuggestionsContext = createContext<StopSuggestionsApi | null>(null);
@@ -44,7 +46,7 @@ function Inner({ api, stop }: { api: StopSuggestionsApi; stop: Stop }) {
   const state = useSearch(api, stop);
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
-  const find = () => api.store.find(stop.lat, stop.lon);
+  const find = () => { track("stops_requested"); api.store.find(stop.lat, stop.lon); };
 
   if (!state) {
     return (

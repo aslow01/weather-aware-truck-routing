@@ -84,3 +84,55 @@ describe("dot tooltip", () => {
     expect(dotTooltipText(cp, "America/Denver")).toBe("Mile 175 · 6:44 PM MST · No Travel");
   });
 });
+
+describe("popup road and weather detail", () => {
+  const pass: Checkpoint = {
+    ...cp,
+    index: 4,
+    tz: "America/Los_Angeles",
+    elevation_ft: 3022,
+    high_point: { name: "Snoqualmie Pass", elevation_ft: 3022, relief_ft: 2100 },
+    lead: "trend",
+    weather: { ...cp.weather, filled: false, temp_f: 31, feels_like_f: 24, condition: "snow_heavy", visibility_mi: 0.4, precip_probability: 76, freezing_level_ft: 2300, is_day: false },
+  };
+  const wRoute = {
+    id: "A",
+    name: "I-90",
+    distance_mi: 138,
+    checkpoints: [pass],
+    advisories: [{ code: "ice_possible", from_mi: 150, to_mi: 200, eta_from_utc: "2026-12-11T01:00:00Z", eta_to_utc: "2026-12-11T03:00:00Z", params: { temp_f: 22 } }],
+    nws_alerts: [
+      { id: "n1", event: "Winter Weather Advisory", category: "winter", severity: "Minor", headline: "x", from_mi: 140, to_mi: 160, eta_from_utc: "2026-12-11T01:00:00Z", ends_utc: "2026-12-11T14:00:00Z", tz: "America/Los_Angeles", url: null },
+    ],
+  } as unknown as RouteOption;
+  const m = buildPopupModel(wRoute, pass, "America/Denver", 35000);
+
+  it("names the pass with its height and the freezing level", () => {
+    expect(m.detail.pass).toBe("Snoqualmie Pass · 3,022\u00A0ft · freezing level 2,300\u00A0ft");
+    // the pass line already says the height, so the popup does not repeat it as a row
+    expect(m.detail.elevation).toBe("3,022\u00A0ft");
+  });
+  it("writes the weather, the chance of precipitation, night and the forecast age", () => {
+    expect(m.detail.temperature).toBe("31°F (feels 24°F)");
+    expect(m.detail.sky?.replace(/\u00A0/g, " ")).toBe("Heavy snow · Vis 0.4 mi");
+    expect(m.detail.precip).toBe("76%");
+    expect(m.detail.night).toBe(true);
+    expect(m.detail.lead?.text).toBe("Trend");
+  });
+  it("reads the time on the checkpoint's own clock, not the trip's", () => {
+    expect(m.eta).toBe("Thu, Dec 10, 5:44 PM PST");
+  });
+  it("lists the advisories that cover this mile only", () => {
+    const here = buildPopupModel(wRoute, { ...pass, mile: 155 }, "America/Denver", 35000);
+    expect(here.detail.advisories.map((c) => c.kind)).toEqual(["nws", "ice"]);
+    expect(m.detail.advisories.map((c) => c.kind)).toEqual(["ice"]);
+    expect(buildPopupModel(wRoute, { ...pass, mile: 20 }, "America/Denver", 35000).detail.advisories).toEqual([]);
+  });
+  it("says nothing extra for a checkpoint with none of it (an old plan)", () => {
+    const plain = buildPopupModel(route, cp, "America/Denver", 35000);
+    expect(plain.detail).toEqual({ pass: null, temperature: null, sky: null, elevation: null, precip: null, night: false, lead: null, advisories: [] });
+  });
+  it("puts the tooltip of a dot on the checkpoint's clock too", () => {
+    expect(dotTooltipText({ mile: 51, eta_utc: "2026-12-11T01:44:00Z", level: "low", tz: "America/Los_Angeles" }, "America/Denver")).toBe("Mile 51 · 5:44 PM PST · Low");
+  });
+});

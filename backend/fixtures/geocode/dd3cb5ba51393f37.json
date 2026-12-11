@@ -1,7 +1,10 @@
 {
   "key": "minneapolis, mn|us,ca",
   "result": {
+    "candidates": [],
+    "country": "US",
     "display_name": "Minneapolis, Hennepin County, Minnesota, United States",
+    "label": "Minneapolis, MN",
     "lat": "44.9772995",
     "lon": "-93.2654692"
   }

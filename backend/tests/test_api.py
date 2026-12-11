@@ -54,8 +54,8 @@ def test_config_live(client, world):
     assert config["heatmap_max_hour"] == 48
     assert [e["scenario"] for e in config["examples"]] == ["live", "live", "demo"]
     assert config["attribution"] == (
-        "Weather data by Open-Meteo.com (CC BY 4.0) · Routing by OSRM · Geocoding by Nominatim · "
-        "Map data © OpenStreetMap contributors"
+        "Weather data by Open-Meteo.com (CC BY 4.0) · Alerts by the US National Weather Service · "
+        "Routing by OSRM · Geocoding by Nominatim · Map data © OpenStreetMap contributors"
     )
     for example in config["examples"]:
         assert set(example) == {"label", "origin", "destination", "tz", "scenario"}
@@ -114,14 +114,14 @@ def test_identical_plan_twice_makes_no_second_upstream_call(client, world):
     first = get(client).json()
     routing_calls, weather_calls, geocode_calls = (
         len(world.router.calls),
-        len(world.weather.calls),
+        len(world.weather.spot_calls),
         len(world.geocoding.calls),
     )
     second = get(client).json()
     first["meta"].pop("timings_ms")
     second["meta"].pop("timings_ms")
     assert second == first
-    assert (len(world.router.calls), len(world.weather.calls), len(world.geocoding.calls)) == (
+    assert (len(world.router.calls), len(world.weather.spot_calls), len(world.geocoding.calls)) == (
         routing_calls,
         weather_calls,
         geocode_calls,
@@ -277,6 +277,17 @@ def test_no_segment_is_location_not_found(client, world):
     error_of(get(client), 422, "location_not_found")
 
 
+def test_a_router_that_does_not_say_which_end_blames_the_one_off_this_continent(client, world):
+    """OSRM refuses 0,0 without naming it: the message must not also say Denver has no road."""
+    world.router.handler = lambda *a: NoSegment(())
+    error = error_of(get(client, origin="0, 0"), 422, "location_not_found")
+    assert list(error["fields"]) == ["origin"]
+    assert error["fields"]["origin"].startswith('There is no road within 5 miles of "0, 0"')
+    # With both ends plausible and no index, both are named, as before.
+    error = error_of(get(client), 422, "location_not_found")
+    assert sorted(error["fields"]) == ["destination", "origin"]
+
+
 def test_upstream_error_and_timeout_bodies(client, world):
     world.router.handler = lambda *a: UpstreamError("routing")
     error = error_of(get(client), 502, "upstream_error")
@@ -371,7 +382,8 @@ def test_headers_on_every_response(client, world, path):
     assert "Set-Cookie" not in response
     assert response["Content-Security-Policy"] == (
         "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self'; "
-        "script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; "
+        "script-src 'self'; connect-src 'self' https://metricas.matiasormeno.com.ar; "
+        "object-src 'none'; frame-ancestors 'none'; "
         "base-uri 'self'; form-action 'self'"
     )
     assert response["X-Content-Type-Options"] == "nosniff"
@@ -383,7 +395,14 @@ def test_headers_on_every_response(client, world, path):
 def test_a_cached_plan_reports_its_own_timings(client, world):
     first = get(client).json()
     second = get(client).json()
-    assert set(first["meta"]["timings_ms"]) == {"geocode", "routing", "weather", "total"}
+    assert set(first["meta"]["timings_ms"]) == {
+        "geocode",
+        "routing",
+        "elevation",
+        "weather",
+        "alerts",
+        "total",
+    }
     assert set(second["meta"]["timings_ms"]) == {"total"}
     assert second["routes"] == first["routes"]
 
@@ -496,7 +515,7 @@ def test_three_disjoint_3000_mile_routes_fit_the_budget_and_stay_in_the_forecast
     plan = get(
         client, origin="east", destination="west", interval_mi="25", departure="2026-12-15T08:00"
     ).json()
-    cells = set().union(*world.weather.calls)
+    cells = set().union(*world.weather.spot_calls)
     assert len(cells) <= 363
     assert len(plan["routes"]) == 3
     assert all(r["distance_mi"] > 2000 for r in plan["routes"])

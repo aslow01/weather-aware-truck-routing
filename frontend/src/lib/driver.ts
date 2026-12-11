@@ -3,6 +3,7 @@
  * Pure functions over a saved route (`SnapRoute`). A checkpoint stands for the road from its mile to the next one.
  */
 import type { RiskLevel, Stop } from "../api/types";
+import type { SnapCheckpoint, SnapHighPoint } from "./snapshot";
 import { levelScore } from "./risk";
 import type { SnapRoute, Variable } from "./snapshot";
 
@@ -115,6 +116,27 @@ export function nextWindow(route: SnapRoute, mile: number, span = 50): NextWindo
   for (const s of inside) if (!worst || levelScore(s.level) > levelScore(worst.level)) worst = s;
   if (!worst) return null;
   return { fromMile: from, toMile: to, worst, etaFrom: timeAtMile(route, from), etaTo: timeAtMile(route, to) };
+}
+
+/** The checkpoint that stands for the road at `mile`: the last one at or before it (the first when none is). */
+export function checkpointAtMile(route: SnapRoute, mile: number): SnapCheckpoint | null {
+  let found: SnapCheckpoint | null = route.checkpoints[0] ?? null;
+  for (const c of route.checkpoints) {
+    if (c.mile > mile + 1e-6) break;
+    found = c;
+  }
+  return found;
+}
+
+/** The next pass or summit ahead of `mile` within `withinMi` miles, with how far it is; null when none. */
+export function nextHighPoint(route: SnapRoute, mile: number, withinMi = 150): { point: SnapHighPoint; inMi: number } | null {
+  let best: { point: SnapHighPoint; inMi: number } | null = null;
+  for (const h of route.high_points ?? []) {
+    const inMi = h.mile - mile;
+    if (inMi < -1e-6 || inMi > withinMi) continue;
+    if (!best || inMi < best.inMi) best = { point: h, inMi };
+  }
+  return best;
 }
 
 export function nextStop(route: SnapRoute, mile: number): Stop | null {

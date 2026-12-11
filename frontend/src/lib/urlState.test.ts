@@ -40,3 +40,17 @@ describe("mergeSearch", () => {
     expect(parsed?.destination).toBe("Salt Lake City, UT");
   });
 });
+
+describe("the zone is optional", () => {
+  it("leaves tz out of the query when it is automatic, and reads a link without it", () => {
+    const v = { origin: "Seattle, WA", destination: "Spokane, WA", departure: "2026-12-10T09:00", tz: "", weight: "35,000", interval: "25", scenario: "live" as const };
+    expect(planQuery(v)).toBe("origin=Seattle%2C%20WA&destination=Spokane%2C%20WA&departure=2026-12-10T09:00&weight_lb=35000&interval_mi=25");
+    const back = parseUrlState(`?${planQuery(v)}`);
+    expect(back?.tz).toBe("");
+    expect(back?.departure).toBe("2026-12-10T09:00");
+  });
+  it("still keeps an explicit zone in its place between departure and weight", () => {
+    const v = { origin: "A", destination: "B", departure: "2026-12-10T09:00", tz: "America/Denver", weight: "1", interval: "10", scenario: "demo" as const };
+    expect(planQuery(v)).toBe("origin=A&destination=B&departure=2026-12-10T09:00&tz=America%2FDenver&weight_lb=1&interval_mi=10&scenario=demo");
+  });
+});

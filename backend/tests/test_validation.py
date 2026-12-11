@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 import pytest
 
 from planner.errors import ValidationFailed
-from planner.validation import parse_trip_request
+from planner.validation import parse_trip_request, resolve_departure
 
 NOW = datetime(2026, 12, 10, 15, 0, tzinfo=UTC)  # 08:00 in Denver (MST)
 
@@ -200,8 +200,21 @@ def test_invalid_zone(raw):
     assert fields(tz=raw)["tz"] == "Choose a valid time zone."
 
 
-def test_missing_zone_and_etc_zone():
-    assert fields(tz="")["tz"] == "Choose a time zone."
+def test_a_missing_zone_is_not_an_error_the_origin_decides_later():
+    for blank in (None, "", "  "):
+        trip = parse(tz=blank)
+        assert trip.tz is None and trip.departure_utc is None
+        assert trip.departure_local == "2026-12-10T16:00"
+        assert trip.tz_source == "request"
+
+
+def test_the_departure_is_still_checked_for_shape_without_a_zone():
+    assert fields(tz=None, departure="2026-12-10 16:00")["departure"] == "Use the format YYYY-MM-DDTHH:MM."
+    assert fields(tz=None, departure="2026-02-30T10:00")["departure"] == "This date or time does not exist."
+    assert fields(tz=None, departure="")["departure"] == "Enter a departure date and time."
+
+
+def test_etc_zone():
     assert parse(tz="Etc/GMT+5").departure_utc == datetime(2026, 12, 10, 21, 0, tzinfo=UTC)
 
 
@@ -210,10 +223,10 @@ def test_half_hour_zone():
     assert parse(now=now, tz="America/St_Johns").departure_utc == datetime(2026, 12, 10, 19, 30, tzinfo=UTC)
 
 
-def test_no_parameters_lists_five_fields_in_order():
+def test_no_parameters_lists_four_fields_in_order():
     with pytest.raises(ValidationFailed) as info:
         parse_trip_request({}, NOW, "plan")
-    assert list(info.value.fields) == ["origin", "destination", "departure", "tz", "weight_lb"]
+    assert list(info.value.fields) == ["origin", "destination", "departure", "weight_lb"]
 
 
 def test_all_errors_are_reported_together_in_order():
@@ -251,3 +264,30 @@ def test_vs1_scenario():
 
 def test_departure_error_when_zone_invalid_reports_only_the_zone():
     assert list(fields(tz="nope")) == ["tz"]
+
+
+# --- the zone of the origin, applied after geocoding -----------------------------------------------
+
+
+def test_resolve_departure_places_the_time_on_the_origin_clock():
+    trip = parse(tz=None)
+    resolved = resolve_departure(trip, "America/Denver", "origin", NOW)
+    assert resolved.tz == "America/Denver" and resolved.tz_source == "origin"
+    assert resolved.departure_utc == datetime(2026, 12, 10, 23, 0, tzinfo=UTC)
+    assert resolved.departure_local == "2026-12-10T16:00"
+    # The same wall-clock time an hour later in the east is an hour earlier in UTC.
+    east = resolve_departure(trip, "America/New_York", "estimated", NOW)
+    assert east.departure_utc == datetime(2026, 12, 10, 21, 0, tzinfo=UTC) and east.tz_source == "estimated"
+
+
+def test_resolve_departure_reports_the_past_and_the_far_future_like_a_request_with_a_zone():
+    past = parse(tz=None, departure="2026-12-10T07:00")  # 07:00 Denver is 14:00Z: inside the hour of grace
+    assert resolve_departure(past, "America/Denver", "origin", NOW).departure_utc.hour == 14
+    late = parse(tz=None, departure="2026-12-10T05:00")
+    with pytest.raises(ValidationFailed) as info:
+        resolve_departure(late, "America/Denver", "origin", NOW)
+    assert list(info.value.fields) == ["departure"] and "past" in info.value.fields["departure"]
+    far = parse(tz=None, departure="2026-12-20T05:00")
+    with pytest.raises(ValidationFailed) as info:
+        resolve_departure(far, "America/Denver", "origin", NOW)
+    assert info.value.fields["departure"].code == "departure_too_far"

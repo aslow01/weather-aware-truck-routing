@@ -5,11 +5,14 @@ from __future__ import annotations
 import logging
 import math
 from bisect import bisect_right
+from collections.abc import Sequence
 from decimal import Decimal
 
+from . import solar
+from .elevation import ElevationProfile
 from .geometry import haversine_mi, locate
 from .hos import elapsed_s, planned_stops
-from .models import RawRoute, RouteGeometry, SamplePoint, Stop
+from .models import HighPoint, RawRoute, RouteGeometry, SamplePoint, Stop
 from .units import METERS_PER_MILE, MPH_TO_MPS, rhu
 
 log = logging.getLogger(__name__)
@@ -69,6 +72,7 @@ def parse_route(
         osrm_duration_s=int(rhu(raw.duration_s, 1)),
         source=source,
         summaries=raw.summaries,
+        steps=raw.steps,
     )
 
 
@@ -123,15 +127,55 @@ def arrival_ts(route: RouteGeometry, departure_ts: int) -> int:
     return departure_ts + 60 * int(rhu(Decimal(route.duration_s) / Decimal(60), 1))
 
 
-def sample_route(route: RouteGeometry, interval_mi: int, departure_ts: int) -> list[SamplePoint]:
-    """Checkpoints of a route: positions, represented miles, driving time, ETA and weather slot."""
-    positions = checkpoint_positions(route.distance_mi, interval_mi)
+def merge_high_points(
+    positions: list[float], high_points: Sequence[HighPoint], interval_mi: float
+) -> tuple[list[float], dict[float, HighPoint]]:
+    """Regular positions plus one forced position per high point, sorted.
+
+    A regular checkpoint closer than a third of the interval (at most 5 miles) to a high point is dropped:
+    the high point stands for that stretch, and two checkpoints a mile apart would count it twice. The
+    origin and the destination always stay. High points at the very ends are not forced.
+    """
+    total = positions[-1]
+    reach = min(5.0, interval_mi / 3)
+    forced = {hp.mile: hp for hp in high_points if 0 < hp.mile < total}
+    if not forced:
+        return positions, {}
+    last = len(positions) - 1
+    kept = [
+        p for i, p in enumerate(positions) if i in (0, last) or all(abs(p - mile) > reach for mile in forced)
+    ]
+    merged = sorted({*kept, *forced})
+    return merged, forced
+
+
+def sample_route(
+    route: RouteGeometry,
+    interval_mi: int,
+    departure_ts: int,
+    profile: ElevationProfile | None = None,
+    high_points: Sequence[HighPoint] = (),
+) -> list[SamplePoint]:
+    """Checkpoints of a route: positions, represented miles, driving time, ETA and weather slot.
+
+    ``high_points`` (passes and summits from the elevation profile) get a checkpoint of their own, so the
+    forecast is read at the crest and not at a valley cell. ``profile`` gives every checkpoint its road
+    elevation.
+    """
+    positions, forced = merge_high_points(
+        checkpoint_positions(route.distance_mi, interval_mi), high_points, interval_mi
+    )
     represented = represented_miles(positions)
     points = []
     for index, (mile, rep) in enumerate(zip(positions, represented, strict=True)):
-        lat, lon, _, _ = locate(route.coords, route.cum_mi, mile)
+        high = forced.get(mile)
+        if high is not None:
+            lat, lon = high.lat, high.lon
+        else:
+            lat, lon, _, _ = locate(route.coords, route.cum_mi, mile)
         driving = driving_at(route, mile)
         eta = eta_ts(driving, departure_ts)
+        elevation = high.elevation_m if high is not None else (profile.at(mile) if profile else None)
         points.append(
             SamplePoint(
                 index=index,
@@ -142,6 +186,8 @@ def sample_route(route: RouteGeometry, interval_mi: int, departure_ts: int) -> l
                 driving_s=driving,
                 eta_ts=eta,
                 slot_ts=eta - eta % HOUR_S,
+                elevation_m=elevation,
+                high_point=high,
             )
         )
     return points
@@ -176,3 +222,27 @@ def route_stops(route: RouteGeometry, departure_ts: int) -> list[Stop]:
             )
         )
     return stops
+
+
+# --- Night driving -----------------------------------------------------------------------------------
+
+DARK_STEP_S = 300
+
+
+def after_dark_minutes(route: RouteGeometry, departure_ts: int) -> int:
+    """Minutes of driving (stops excluded) with the sun down, in 5-minute steps along the real timeline.
+
+    The truck is where the Hours-of-Service timeline puts it, so a rest in the dark is not counted and a
+    drive that crosses sunset or sunrise is cut at the right place.
+    """
+    total_s = route.cum_s[-1]
+    dark_s = 0.0
+    start = 0.0
+    while start < total_s:
+        end = min(start + DARK_STEP_S, total_s)
+        middle = (start + end) / 2
+        lat, lon, _, _ = locate(route.coords, route.cum_mi, _mile_at_driving(route, middle))
+        if not solar.is_day(lat, lon, departure_ts + elapsed_s(middle)):
+            dark_s += end - start
+        start = end
+    return int(rhu(dark_s / 60, 1))

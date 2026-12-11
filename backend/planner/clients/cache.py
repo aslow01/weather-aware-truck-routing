@@ -21,6 +21,14 @@ TTL_ROUTES_S = 3600
 TTL_PLAN_S = 300
 TTL_HEATMAP_S = 300
 TTL_STOPS_S = 6 * 3600
+TTL_ELEVATION_S = 30 * 24 * 3600
+TTL_RUN_S = 5 * 60
+TTL_PASSES_S = 24 * 3600
+TTL_NWS_ALERTS_S = 5 * 60
+TTL_NWS_ZONE_S = 24 * 3600  # zone borders change a few times a year
+TTL_NWS_STATIONS_S = 24 * 3600  # which stations are near a place does not change
+TTL_NWS_OBSERVATION_S = 10 * 60  # stations report hourly (some every 5 minutes)
+TTL_NWS_FAILURE_S = 60  # after a failure, do not ask again for a minute: the plan must not wait for it
 
 _MISS = object()
 
@@ -47,6 +55,22 @@ def weather_key(mode: str, cell: tuple[int, int]) -> str:
     return f"{PREFIX}:{mode}:wx:{cell[0]}:{cell[1]}"
 
 
+def spot_key(mode: str, spot: tuple[int, int, int]) -> str:
+    return f"{PREFIX}:{mode}:wxs:{spot[0]}:{spot[1]}:{spot[2]}"
+
+
+def run_key(mode: str) -> str:
+    return f"{PREFIX}:{mode}:wxrun"
+
+
+def elevation_key(mode: str, digest: str) -> str:
+    return f"{PREFIX}:{mode}:elev:{digest}"
+
+
+def passes_key(mode: str, search: str) -> str:
+    return f"{PREFIX}:{mode}:passes:{_digest(search)}"
+
+
 def routes_key(mode: str, points: list[tuple[float, float]]) -> str:
     return f"{PREFIX}:{mode}:routes:{_digest(json.dumps(points))}"
 
@@ -61,6 +85,26 @@ def heatmap_key(mode: str, normalized: dict[str, Any]) -> str:
 
 def stops_key(mode: str, search: str) -> str:
     return f"{PREFIX}:{mode}:stops:{_digest(search)}"
+
+
+def nws_alerts_key(mode: str, areas: tuple[str, ...]) -> str:
+    return f"{PREFIX}:{mode}:nws:alerts:{_digest(','.join(areas))}"
+
+
+def nws_zone_key(mode: str, zone_id: str) -> str:
+    return f"{PREFIX}:{mode}:nws:zone:{zone_id}"
+
+
+def nws_stations_key(mode: str, lat: float, lon: float) -> str:
+    return f"{PREFIX}:{mode}:nws:stations:{lat:.2f}:{lon:.2f}"
+
+
+def nws_observation_key(mode: str, station: str) -> str:
+    return f"{PREFIX}:{mode}:nws:obs:{station}"
+
+
+def nws_failure_key(mode: str, what: str) -> str:
+    return f"{PREFIX}:{mode}:nws:failed:{_digest(what)}"
 
 
 def cache_get(key: str) -> Any | None:

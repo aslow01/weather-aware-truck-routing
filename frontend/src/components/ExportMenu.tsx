@@ -7,6 +7,7 @@ import { buildPlanExport } from "../lib/exportJson";
 import { ChevronDownIcon } from "./icons";
 import { BracesIcon, DownloadIcon, LinkIcon, PrinterIcon, TableIcon, TickIcon } from "./icons-export";
 import { useCostAssumptions } from "./useCost";
+import { track } from "../lib/track";
 
 type ItemId = "print" | "csv" | "json" | "link";
 
@@ -80,7 +81,9 @@ export function ExportMenu({ plan, busy }: Props) {
 
   const run = async (id: ItemId) => {
     if (busy) return;
+    track("export_used", { format: id });
     if (id === "print") {
+      track("print");
       close(true);
       window.setTimeout(() => window.print(), 0);
       return;
@@ -100,6 +103,7 @@ export function ExportMenu({ plan, busy }: Props) {
     try {
       if (!navigator.clipboard) throw new Error("no clipboard");
       await navigator.clipboard.writeText(href);
+      track("share_link");
       flash("link", t("export.linkDoneAnnounce"));
     } catch {
       setFallbackLink(href);

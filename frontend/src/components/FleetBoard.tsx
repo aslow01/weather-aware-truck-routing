@@ -1,6 +1,8 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { t } from "../i18n";
-import { type FleetTrip, type SortDir, type SortKey, fleetInsight, fleetSummary, severeMiles, sortTrips } from "../lib/fleet";
+import { t, tp } from "../i18n";
+import { chipBadge } from "../lib/advisories";
+import { type FleetTrip, type SortDir, type SortKey, fleetAdvisories, fleetGlance, fleetInsight, fleetSummary, severeMiles, sortTrips } from "../lib/fleet";
+import { distanceUnit } from "../lib/units";
 import { formatMiles, formatUsd } from "../lib/format";
 import { levelLabel } from "../lib/risk";
 import { type PlanSnapshot, recommendedRoute, tripTitle, worstLevel } from "../lib/snapshot";
@@ -17,7 +19,7 @@ const COLUMNS: ReadonlyArray<{ key: SortKey; label: () => string }> = [
   { key: "departs", label: () => t("fleet.col.departs") },
   { key: "eta", label: () => t("fleet.col.eta") },
   { key: "worst", label: () => t("fleet.col.worst") },
-  { key: "miles", label: () => t("fleet.col.miles") },
+  { key: "miles", label: () => t("fleet.col.miles", { unit: distanceUnit() }) },
   { key: "cost", label: () => t("fleet.col.cost") },
 ];
 
@@ -59,6 +61,29 @@ const eta = (s: PlanSnapshot) => {
 /** A trip that runs on the made-up storm, not on a forecast: said on its row, because "Severe" there is invented. */
 function StormBadge({ trip }: { trip: FleetTrip }) {
   return trip.snapshot.scenario === "demo" ? <span className="pill pill--demo">{t("fleet.demoStorm")}</span> : null;
+}
+
+/** The advisories of a trip's recommended route as small badges (`NWS`, `Ice`, `Gusts`), or a dash. */
+function AlertsCell({ snapshot }: { snapshot: PlanSnapshot }) {
+  const { kinds, count } = fleetAdvisories(snapshot);
+  if (kinds.length === 0) {
+    return (
+      <span className="fleet__none">
+        <span aria-hidden="true">—</span>
+        <span className="sr-only">{t("fleet.alerts.none")}</span>
+      </span>
+    );
+  }
+  return (
+    <span className="fleet__alerts">
+      {kinds.map((k) => (
+        <span key={k} className={`adv-badge adv-badge--${k}`}>
+          {chipBadge(k)}
+        </span>
+      ))}
+      <span className="sr-only">{tp("adv.count", count)}</span>
+    </span>
+  );
 }
 
 export function FleetBoard(props: Props) {
@@ -303,6 +328,10 @@ export function FleetBoard(props: Props) {
                         {tripTitle(s)}
                         <StormBadge trip={trip} />
                       </p>
+                      {fleetGlance(s) ? <p className="fleet__glance">{fleetGlance(s)}</p> : null}
+                      <p className="fleet__card-alerts">
+                        <AlertsCell snapshot={s} />
+                      </p>
                       <p className="fleet__card-line num">
                         {dep(s)} → {eta(s)} · {t("fleet.routeLine", { id: s.recommended })}
                         {cost !== null ? ` · ${formatUsd(cost)}` : ""}
@@ -348,13 +377,14 @@ export function FleetBoard(props: Props) {
                   ["route", false],
                   ["worst", true],
                   ["miles", true],
+                  ["alerts", false],
                   ["cost", true],
                   ["watch", false],
                   ["actions", false],
                 ] as const
               ).map(([key, sortableCol]) => {
                 if (key === "cost" && !showCost) return null;
-                const label = t(`fleet.col.${key}`);
+                const label = t(`fleet.col.${key}`, { unit: distanceUnit() });
                 if (!sortableCol)
                   return (
                     <th key={key} scope="col" className={key === "actions" ? "sr-only-col" : undefined}>
@@ -379,7 +409,7 @@ export function FleetBoard(props: Props) {
             {loading
               ? [0, 1, 2, 3, 4, 5].map((i) => (
                   <tr key={i} className="fleet__row--skeleton" aria-hidden="true">
-                    <td colSpan={showCost ? 11 : 10}>
+                    <td colSpan={showCost ? 12 : 11}>
                       <span className="skeleton__line" />
                     </td>
                   </tr>
@@ -396,6 +426,7 @@ export function FleetBoard(props: Props) {
                       <td className="fleet__trip">
                         {tripTitle(s)}
                         <StormBadge trip={trip} />
+                        {fleetGlance(s) ? <span className="fleet__glance">{fleetGlance(s)}</span> : null}
                       </td>
                       <td className="num fleet__th-num">{dep(s)}</td>
                       <td className="num fleet__th-num">{eta(s)}</td>
@@ -408,6 +439,9 @@ export function FleetBoard(props: Props) {
                         <LevelBadge level={worstLevel(s)} />
                       </td>
                       <td className="num fleet__th-num">{severeText(s)}</td>
+                      <td>
+                        <AlertsCell snapshot={s} />
+                      </td>
                       {showCost ? <td className="num fleet__th-num">{cost === null ? "—" : formatUsd(cost)}</td> : null}
                       <td>{watchCell(trip)}</td>
                       <td className="fleet__actions">

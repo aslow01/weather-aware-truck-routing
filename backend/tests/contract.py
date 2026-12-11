@@ -24,9 +24,21 @@ def is_number(value: Any) -> bool:
 
 
 def check_place(place: dict[str, Any]) -> None:
-    expect_keys(place, {"query", "label", "lat", "lon"}, "place")
+    required = {"query", "label", "lat", "lon"}
+    optional = {"full_label", "country", "candidates"}
+    assert required <= set(place) <= required | optional, f"place: keys {sorted(place)}"
     assert isinstance(place["query"], str) and isinstance(place["label"], str)
     assert decimals(place["lat"]) <= 5 and decimals(place["lon"]) <= 5
+    if "full_label" in place:
+        assert isinstance(place["full_label"], str) and place["full_label"] != place["label"]
+    if "country" in place:
+        assert re.fullmatch(r"[A-Z]{2}", place["country"])
+    if "candidates" in place:
+        assert 1 <= len(place["candidates"]) <= 4
+        for candidate in place["candidates"]:
+            expect_keys(candidate, required, "place candidate")
+            assert candidate["label"] != place["label"]
+            assert decimals(candidate["lat"]) <= 5 and decimals(candidate["lon"]) <= 5
 
 
 def check_checkpoint(cp: dict[str, Any]) -> None:
@@ -47,19 +59,41 @@ def check_checkpoint(cp: dict[str, Any]) -> None:
             "reasons",
             "reasons_data",
             "decider",
+            "elevation_ft",
+            "high_point",
+            "lead_hours",
+            "lead",
+            "advisories",
+            "tz",
         },
         "checkpoint",
     )
     assert isinstance(cp["index"], int)
+    assert isinstance(cp["tz"], str) and "/" in cp["tz"]
     assert decimals(cp["lat"]) <= 5 and decimals(cp["lon"]) <= 5
     assert decimals(cp["mile"]) <= 1 and decimals(cp["represented_mi"]) <= 2
     assert ISO_MINUTES.match(cp["eta_utc"])
     weather = cp["weather"]
     expect_keys(
         weather,
-        {"forecast_time_utc", "wind_mph", "gust_mph", "rain_in_hr", "snow_in_hr", "filled"},
+        {
+            "forecast_time_utc",
+            "wind_mph",
+            "gust_mph",
+            "rain_in_hr",
+            "snow_in_hr",
+            "filled",
+            "temp_f",
+            "feels_like_f",
+            "condition",
+            "visibility_mi",
+            "precip_probability",
+            "freezing_level_ft",
+            "is_day",
+        },
         "weather",
     )
+    check_weather_extras(weather)
     assert ISO_MINUTES.match(weather["forecast_time_utc"])
     assert isinstance(weather["wind_mph"], int)
     assert weather["gust_mph"] is None or isinstance(weather["gust_mph"], int)
@@ -77,6 +111,7 @@ def check_checkpoint(cp: dict[str, Any]) -> None:
     assert cp["reasons"] and all(isinstance(r, str) for r in cp["reasons"])
     check_reasons_data(cp)
     check_decider(cp)
+    check_checkpoint_extras(cp)
 
 
 REASON_CODES = {
@@ -122,6 +157,122 @@ def check_decider(cp: dict[str, Any]) -> None:
         expect_keys(decider["load"], {"weight_lb", "over_lb"}, "load")
 
 
+CONDITIONS = {
+    "clear",
+    "partly_cloudy",
+    "overcast",
+    "fog",
+    "freezing_fog",
+    "drizzle",
+    "freezing_drizzle",
+    "rain_light",
+    "rain",
+    "rain_heavy",
+    "freezing_rain",
+    "snow_light",
+    "snow",
+    "snow_heavy",
+    "thunderstorm",
+}
+
+
+def int_or_none(value: Any) -> bool:
+    return value is None or (isinstance(value, int) and not isinstance(value, bool))
+
+
+def check_weather_extras(weather: dict[str, Any]) -> None:
+    for key in ("temp_f", "feels_like_f", "precip_probability", "freezing_level_ft"):
+        assert int_or_none(weather[key]), key
+    assert weather["condition"] is None or weather["condition"] in CONDITIONS
+    visibility = weather["visibility_mi"]
+    assert visibility is None or (
+        is_number(visibility) and 0 <= visibility < 10 and decimals(visibility) <= 1
+    )
+    assert weather["is_day"] is None or isinstance(weather["is_day"], bool)
+    probability = weather["precip_probability"]
+    assert probability is None or 0 <= probability <= 100
+
+
+def check_checkpoint_extras(cp: dict[str, Any]) -> None:
+    assert int_or_none(cp["elevation_ft"])
+    high = cp["high_point"]
+    if high is not None:
+        expect_keys(high, {"name", "elevation_ft", "relief_ft"}, "high_point")
+        assert high["name"] is None or isinstance(high["name"], str)
+        assert isinstance(high["elevation_ft"], int) and isinstance(high["relief_ft"], int)
+    assert isinstance(cp["lead_hours"], int) and cp["lead_hours"] >= 0
+    expected = "outlook" if cp["lead_hours"] > 72 else "trend" if cp["lead_hours"] >= 24 else "normal"
+    assert cp["lead"] == expected
+    assert set(cp["advisories"]) <= {"ice_possible", "high_gusts", "low_visibility", "snow_on_pass"}
+
+
+def check_route_extras(route: dict[str, Any]) -> None:
+    for state in route["states"]:
+        expect_keys(state, {"code", "name", "from_mi", "to_mi", "road_info_url"}, "state")
+        assert len(state["code"]) == 2 and state["from_mi"] <= state["to_mi"]
+        assert state["road_info_url"].startswith("https://")
+    assert isinstance(route["after_dark_min"], int) and route["after_dark_min"] >= 0
+    for item in route["advisories"]:
+        expect_keys(item, {"code", "from_mi", "to_mi", "eta_from_utc", "eta_to_utc", "params"}, "advisory")
+        assert item["code"] in (
+            "ice_possible",
+            "high_gusts",
+            "low_visibility",
+            "snow_on_pass",
+            "non_interstate",
+        )
+        assert 0 <= item["from_mi"] <= item["to_mi"] <= route["distance_mi"] + 0.1
+        assert ISO_MINUTES.match(item["eta_from_utc"]) and ISO_MINUTES.match(item["eta_to_utc"])
+        if item["code"] == "high_gusts":
+            expect_keys(item["params"], {"gust_mph", "weight_lb", "light_load"}, "gust params")
+        elif item["code"] == "low_visibility":
+            expect_keys(item["params"], {"visibility_mi"}, "visibility params")
+        elif item["code"] == "snow_on_pass":
+            expect_keys(item["params"], {"name", "elevation_ft"}, "snow on pass params")
+        elif item["code"] == "non_interstate":
+            expect_keys(item["params"], {"road", "miles"}, "non-interstate params")
+            assert re.match(r"^[A-Z]{2,3} \d{1,4}[A-Z]?$", item["params"]["road"])
+        else:
+            expect_keys(item["params"], {"temp_f"}, "ice params")
+    profile = route["elevation_profile"]
+    if profile is not None:
+        expect_keys(profile, {"step_mi", "ft"}, "elevation_profile")
+        assert profile["step_mi"] >= 5.0 and len(profile["ft"]) >= 2
+        assert all(isinstance(v, int) for v in profile["ft"])
+    for high in route["high_points"]:
+        expect_keys(
+            high,
+            {"checkpoint_index", "mile", "lat", "lon", "name", "elevation_ft", "relief_ft"},
+            "high point",
+        )
+        assert route["checkpoints"][high["checkpoint_index"]]["high_point"] is not None
+
+
+def check_condition_now(item: dict[str, Any] | None) -> None:
+    if item is None:
+        return
+    expect_keys(
+        item,
+        {
+            "time_utc",
+            "source",
+            "station",
+            "temp_f",
+            "feels_like_f",
+            "condition",
+            "visibility_mi",
+            "wind_mph",
+            "gust_mph",
+            "is_day",
+        },
+        "condition now",
+    )
+    assert item["source"] in ("observed", "forecast")
+    assert (item["station"] is not None) == (item["source"] == "observed")
+    assert ISO_MINUTES.match(item["time_utc"])
+    assert item["condition"] is None or item["condition"] in CONDITIONS
+
+
 def check_breakdown(route: dict[str, Any]) -> None:
     breakdown = route["score_breakdown"]
     expect_keys(breakdown, {"levels", "points_total", "distance_mi", "avg_risk"}, "score_breakdown")
@@ -137,6 +288,50 @@ def check_breakdown(route: dict[str, Any]) -> None:
     assert abs(breakdown["points_total"] / breakdown["distance_mi"] - breakdown["avg_risk"]) <= 0.011
 
 
+def check_shared_start(route: dict[str, Any]) -> None:
+    shared = route["shared_start"]
+    if shared is None:
+        return
+    expect_keys(shared, {"route_id", "miles"}, "shared_start")
+    assert shared["route_id"] in ("A", "B") and shared["route_id"] < route["id"]
+    assert decimals(shared["miles"]) <= 1 and 10 <= shared["miles"] <= route["distance_mi"]
+
+
+NWS_CATEGORIES = {"wind", "winter", "cold", "visibility", "flood", "storm"}
+
+
+def check_nws_alert(alert: dict[str, Any], distance_mi: float) -> None:
+    expect_keys(
+        alert,
+        {
+            "id",
+            "event",
+            "category",
+            "severity",
+            "headline",
+            "area",
+            "sender",
+            "from_mi",
+            "to_mi",
+            "eta_from_utc",
+            "eta_to_utc",
+            "starts_utc",
+            "ends_utc",
+            "tz",
+            "url",
+        },
+        "nws alert",
+    )
+    assert alert["category"] in NWS_CATEGORIES
+    assert alert["severity"] in ("Extreme", "Severe", "Moderate", "Minor", "Unknown")
+    assert 0 <= alert["from_mi"] <= alert["to_mi"] <= distance_mi + 0.1
+    assert decimals(alert["from_mi"]) <= 1 and decimals(alert["to_mi"]) <= 1
+    assert ISO_SECONDS.match(alert["eta_from_utc"]) and ISO_SECONDS.match(alert["eta_to_utc"])
+    for key in ("starts_utc", "ends_utc"):
+        assert alert[key] is None or ISO_SECONDS.match(alert[key])
+    assert alert["url"] is None or alert["url"].startswith("https://forecast.weather.gov/")
+
+
 def check_route(route: dict[str, Any]) -> None:
     expect_keys(
         route,
@@ -150,6 +345,9 @@ def check_route(route: dict[str, Any]) -> None:
             "osrm_duration_s",
             "departure_utc",
             "arrival_utc",
+            "arrival_tz",
+            "shared_start",
+            "nws_alerts",
             "stops",
             "geometry",
             "rank",
@@ -157,6 +355,11 @@ def check_route(route: dict[str, Any]) -> None:
             "summary",
             "score_breakdown",
             "checkpoints",
+            "states",
+            "advisories",
+            "after_dark_min",
+            "elevation_profile",
+            "high_points",
         },
         "route",
     )
@@ -173,6 +376,10 @@ def check_route(route: dict[str, Any]) -> None:
         assert decimals(stop["lat"]) <= 5 and decimals(stop["lon"]) <= 5
         assert ISO_MINUTES.match(stop["start_utc"])
     assert isinstance(route["geometry"], str) and route["geometry"]
+    assert route["arrival_tz"] == route["checkpoints"][-1]["tz"]
+    check_shared_start(route)
+    for alert in route["nws_alerts"]:
+        check_nws_alert(alert, route["distance_mi"])
     assert isinstance(route["recommended"], bool)
     summary = route["summary"]
     expect_keys(summary, {"miles_by_level", "avg_risk", "max_level", "checkpoint_count"}, "summary")
@@ -186,10 +393,18 @@ def check_route(route: dict[str, Any]) -> None:
     assert miles == sorted(miles)
     for cp in route["checkpoints"]:
         check_checkpoint(cp)
+    check_route_extras(route)
 
 
 def check_plan(plan: dict[str, Any]) -> None:
-    expect_keys(plan, {"request", "routes", "recommendation", "warnings", "heatmap_query", "meta"}, "plan")
+    expect_keys(
+        plan,
+        {"request", "routes", "conditions_now", "recommendation", "warnings", "heatmap_query", "meta"},
+        "plan",
+    )
+    expect_keys(plan["conditions_now"], {"origin", "destination"}, "conditions_now")
+    check_condition_now(plan["conditions_now"]["origin"])
+    check_condition_now(plan["conditions_now"]["destination"])
     request = plan["request"]
     expect_keys(
         request,
@@ -202,6 +417,7 @@ def check_plan(plan: dict[str, Any]) -> None:
             "weight_lb",
             "interval_mi",
             "scenario",
+            "tz_source",
         },
         "request",
     )
@@ -210,6 +426,7 @@ def check_plan(plan: dict[str, Any]) -> None:
     assert re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$", request["departure_local"])
     assert ISO_SECONDS.match(request["departure_utc"])
     assert request["scenario"] in ("live", "demo")
+    assert request["tz_source"] in ("request", "origin", "estimated")
     routes = plan["routes"]
     assert 1 <= len(routes) <= 3
     assert [r["id"] for r in routes] == sorted(r["id"] for r in routes)
@@ -252,13 +469,44 @@ def check_plan(plan: dict[str, Any]) -> None:
             "no_safe_route",
             "severe_on_recommended",
             "weather_gap_filled",
+            "outside_us",
+            "elevation_unavailable",
+            "all_routes_cross_pass",
         }
     assert plan["heatmap_query"].startswith("origin=")
     meta = plan["meta"]
-    expect_keys(meta, {"mode", "weather_source", "generated_at", "sources", "timings_ms"}, "meta")
+    expect_keys(
+        meta,
+        {
+            "mode",
+            "weather_source",
+            "generated_at",
+            "sources",
+            "weather_run_utc",
+            "weather_model",
+            "fetched_at",
+            "departure_lead_h",
+            "far_departure",
+            "timings_ms",
+            "nws",
+            "elevation",
+            "hrrr_until_utc",
+        },
+        "meta",
+    )
+    assert meta["elevation"] in ("ok", "unavailable", "off", "profile_only")
+    for key in ("weather_run_utc", "fetched_at", "hrrr_until_utc"):
+        assert meta[key] is None or ISO_SECONDS.match(meta[key]), key
+    assert meta["weather_model"] in (None, "HRRR", "Demo")
+    assert isinstance(meta["departure_lead_h"], int) and isinstance(meta["far_departure"], bool)
+    assert meta["far_departure"] == (meta["departure_lead_h"] > 48)
+    expect_keys(meta["nws"], {"status", "fetched_at", "alert_count"}, "meta nws")
+    assert meta["nws"]["status"] in ("ok", "partial", "unavailable", "not_covered")
+    assert meta["nws"]["fetched_at"] is None or ISO_SECONDS.match(meta["nws"]["fetched_at"])
+    assert isinstance(meta["nws"]["alert_count"], int)
     assert meta["mode"] in ("live", "fixture") and meta["weather_source"] in ("open-meteo", "synthetic")
     assert ISO_SECONDS.match(meta["generated_at"])
-    expect_keys(meta["sources"], {"routing", "geocoding", "weather"}, "sources")
+    expect_keys(meta["sources"], {"routing", "geocoding", "weather", "alerts"}, "sources")
     assert all(isinstance(v, int) for v in meta["timings_ms"].values())
 
 

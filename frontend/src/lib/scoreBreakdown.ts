@@ -1,6 +1,7 @@
 import type { RiskLevel, RouteOption, ScoreRow } from "../api/types";
 import { t } from "../i18n";
 import { formatMilesNumber } from "./format";
+import { distanceUnit } from "./units";
 import { LEVELS, levelLabel } from "./risk";
 
 /**
@@ -69,6 +70,6 @@ export function compositionSegments(b: ScoreBreakdown): CompositionSegment[] {
     .map((r) => ({
       level: r.level,
       share: r.miles / b.totalMiles,
-      label: t("score.barLabel", { level: levelLabel(r.level), miles: formatMilesNumber(r.miles) }),
+      label: t("score.barLabel", { level: levelLabel(r.level), miles: formatMilesNumber(r.miles), unit: distanceUnit() }),
     }));
 }

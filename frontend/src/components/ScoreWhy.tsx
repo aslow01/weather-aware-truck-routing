@@ -2,9 +2,11 @@ import { type ReactNode, useId, useMemo, useState } from "react";
 import type { RouteOption } from "../api/types";
 import { t } from "../i18n";
 import { formatAvgRisk, formatMilesNumber } from "../lib/format";
+import { distanceUnit } from "../lib/units";
 import { LEVEL_INFO, levelLabel } from "../lib/risk";
 import { compositionSegments, scoreBreakdown } from "../lib/scoreBreakdown";
 import { ChevronDownIcon } from "./icons";
+import { track } from "../lib/track";
 
 interface Props {
   route: RouteOption;
@@ -26,7 +28,7 @@ export function ScoreWhy({ route, children }: Props) {
     <>
       <div className="card__avgrow">
         {children}
-        <button type="button" className="why-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="why-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => { if (!open) track("why_opened"); setOpen((o) => !o); }}>
           {t("score.why")}
           <ChevronDownIcon size={14} className="why-toggle__chevron" />
         </button>
@@ -80,6 +82,7 @@ export function ScoreWhy({ route, children }: Props) {
             points: formatMilesNumber(breakdown.totalPoints),
             miles: formatMilesNumber(breakdown.totalMiles),
             avg: formatAvgRisk(breakdown.avg),
+            unit: distanceUnit(),
           })}
         </p>
         <p className="score-why__ranking">{t("score.ranking")}</p>

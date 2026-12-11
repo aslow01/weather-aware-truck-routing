@@ -44,7 +44,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import type { RouteOption } from "../api/types";
 import { t } from "../i18n";
-import { formatMileMarker } from "../lib/format";
+import { formatMileMarker, formatMilesWhole } from "../lib/format";
 import {
   HEAT_LAYERS,
   layerLabel,
@@ -69,6 +69,7 @@ import {
   worstCaption,
 } from "../map/heatRaster";
 import { truckMile } from "../map/truck";
+import { track as trackUsage } from "../lib/track";
 import styles from "./HeatmapDock.module.css";
 
 /** Id of the slider, target of the `Skip to forecast slider` link. */
@@ -237,7 +238,7 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
       caption.text
     ) : (
       <>
-        {t("heat.worstLabel")}{" "}
+        {prepared?.halfWidthMi ? t("heat.worstWithin", { distance: formatMilesWhole(prepared.halfWidthMi) }) : t("heat.worstLabel")}{" "}
         <span
           className={styles.badge}
           style={{
@@ -324,7 +325,7 @@ export function HeatmapDock({ heat, selectedRoute = null, mapRef, onRetry, annou
                   name={`${uid}-layer`}
                   value={l}
                   checked={layer === l}
-                  onChange={() => setLayer(l)}
+                  onChange={() => { trackUsage("metric_toggle", { metric: l, view: "heatmap" }); setLayer(l); }}
                 />
                 <span>{layerLabel(l)}</span>
               </label>

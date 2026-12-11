@@ -13,6 +13,7 @@ KM_PER_MILE = Decimal("1.609344")
 MM_PER_INCH = Decimal("25.4")
 CM_PER_INCH = Decimal("2.54")
 METERS_PER_MILE = 1609.344
+METERS_PER_FOOT = Decimal("0.3048")
 MPH_TO_MPS = 0.44704
 
 
@@ -59,6 +60,16 @@ def sanitize(value: object) -> Decimal | None:
     return Decimal(0) if number < 0 else number + 0  # "+ 0" turns -0 into 0
 
 
+def sanitize_signed(value: object) -> Decimal | None:
+    """Like ``sanitize`` but keeps negative numbers (temperatures); NaN, Infinity, text -> ``None``."""
+    if isinstance(value, bool) or not isinstance(value, int | float | Decimal):
+        return None
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    number = value if isinstance(value, Decimal) else Decimal(str(value))
+    return number + 0 if number.is_finite() else None  # "+ 0" turns -0 into 0
+
+
 # --- Conversions (exact; the result is classified as is) -----------------------------------------
 
 
@@ -74,6 +85,19 @@ def mm_to_in_hr(rain_mm: Number, showers_mm: Number = 0) -> Decimal:
 def cm_to_in_hr(snow_cm: Number) -> Decimal:
     """Snow rate in inches per hour from snowfall (snow depth) in centimetres."""
     return to_decimal(snow_cm) / CM_PER_INCH
+
+
+def c_to_f(celsius: Number) -> Decimal:
+    """Degrees Celsius to Fahrenheit, exact (0 C is exactly 32 F)."""
+    return to_decimal(celsius) * 9 / 5 + 32
+
+
+def m_to_ft(meters: Number) -> Decimal:
+    return to_decimal(meters) / METERS_PER_FOOT
+
+
+def m_to_mi(meters: Number) -> Decimal:
+    return to_decimal(meters) / Decimal(str(METERS_PER_MILE))
 
 
 # --- Display (truncated; at a strict No Travel bound, extra decimals) ----------------------------

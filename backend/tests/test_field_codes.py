@@ -40,7 +40,8 @@ def data_of(error: dict, field: str) -> dict:
 
 def test_required_fields():
     error = failure(origin=None, destination="", tz=None, weight_lb=None, departure=None)
-    for name in ("origin", "destination", "tz", "weight_lb", "departure"):
+    assert "tz" not in error["fields"]  # optional since the zone comes from the origin
+    for name in ("origin", "destination", "weight_lb", "departure"):
         assert data_of(error, name) == {"code": "required", "params": {}}
     assert error["fields"]["origin"] == "Enter an origin."  # the text is unchanged
 

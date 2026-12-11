@@ -64,6 +64,8 @@ export interface PreparedHeatmap {
   stepMs: number;
   /** Lattice spacing in miles (`cell.spacing_mi`), for `Cells about {s} mi wide.` */
   spacingMi: number;
+  /** How far from the road the lattice reaches on each side, in miles (`cell.half_width_mi`). */
+  halfWidthMi?: number;
   /** Node-major: node p, hour h at `p x hours + h`. */
   risk: Int8Array;
   wind: Int16Array;
@@ -141,6 +143,7 @@ export function prepareHeatmap(resp: HeatmapResponse): PreparedHeatmap {
     startMs: Date.parse(resp.start_utc),
     stepMs: resp.step_s * 1000,
     spacingMi: resp.cell.spacing_mi,
+    halfWidthMi: resp.cell.half_width_mi,
     risk,
     wind,
     rain,

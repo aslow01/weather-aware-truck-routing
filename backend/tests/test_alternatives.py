@@ -229,3 +229,75 @@ def test_detours_stop_when_less_than_fifteen_seconds_remain():
     routes = find_routes(trip(), ORIGIN, DEST, router, d)
     assert len(routes.routes) == 1
     assert len(router.calls) == 1
+
+
+# --- Names from steps, highways-only alternatives and the shared start ---------------------------------
+
+
+def steps_on(ref: str, miles: float, name: str = "") -> dict:
+    return {"name": name, "ref": ref, "distance": miles * 1609.344, "mode": "driving"}
+
+
+def total_miles(coords) -> float:
+    from planner.domain.geometry import haversine_mi
+
+    return sum(haversine_mi(*a, *b) for a, b in zip(coords, coords[1:], strict=False))
+
+
+def test_names_come_from_the_step_references_by_distance():
+    miles = total_miles(BASE)
+    steps = [steps_on("I 25", miles * 0.3), steps_on("I 80", miles * 0.7)]
+    body = osrm_body(timed_route(BASE, summary="Some Street, Other Street", steps=steps))
+    routes, _ = run(lambda *a: body if a[2] == 0 else RouteNotFound())
+    assert routes.routes[0].display_name("A") == "I-25 · I-80"
+
+
+def test_a_route_over_county_and_farm_roads_is_not_offered_as_an_alternative():
+    miles = total_miles(NORTH)
+    farm = [steps_on("CR 12", miles * 0.7), steps_on("I 80", miles * 0.3)]
+    highway = [steps_on("US 40", miles)]
+    primary = timed_route(BASE, 30_000, steps=[steps_on("I 80", total_miles(BASE))])
+    for steps, accepted in ((farm, False), (highway, True)):
+        body = osrm_body(primary, timed_route(NORTH, 31_000, steps=steps))
+        routes, _ = run(lambda *a, body=body: body if a[2] == 0 else RouteNotFound())
+        assert (len(routes.routes) == 2) is accepted
+
+
+def test_the_primary_route_is_kept_even_on_minor_roads():
+    miles = total_miles(BASE)
+    body = osrm_body(timed_route(BASE, steps=[steps_on("CR 12", miles)]))
+    routes, _ = run(lambda *a: body if a[2] == 0 else RouteNotFound())
+    assert len(routes.routes) == 1
+
+
+def test_an_alternative_sharing_seventy_percent_of_its_miles_is_dropped():
+    # Same road for the first 85%, then it leaves: about 78% of its miles are shared, not a new option.
+    cut = int(len(BASE) * 0.85)
+    split = BASE[:cut] + shifted(BASE[cut:], 0.6)
+    body = osrm_body(timed_route(BASE, 30_000), timed_route(split, 30_500))
+    routes, _ = run(lambda *a: body if a[2] == 0 else RouteNotFound())
+    assert len(routes.routes) == 1
+    # Sharing about 45%: kept.
+    cut = int(len(BASE) * 0.5)
+    split = BASE[:cut] + shifted(BASE[cut:], 0.6)
+    body = osrm_body(timed_route(BASE, 30_000), timed_route(split, 30_500))
+    routes, _ = run(lambda *a: body if a[2] == 0 else RouteNotFound())
+    assert len(routes.routes) == 2
+
+
+def test_shared_starts_tell_where_the_route_splits_from_an_earlier_one():
+    from planner.clients.osrm import parse_response
+    from planner.domain.sampling import parse_route
+    from planner.services.alternatives import shared_starts
+
+    from .fakes import osrm_route
+
+    cut = int(len(BASE) * 0.4)
+    split = BASE[:cut] + shifted(BASE[cut:], 0.6)
+    parsed = parse_response(osrm_body(osrm_route(BASE), osrm_route(split), osrm_route(NORTH)))
+    routes = tuple(parse_route(r) for r in parsed.routes)
+    starts = shared_starts(routes)
+    assert starts[0] is None
+    assert starts[1] is not None and starts[1][0] == 0
+    assert 0.35 * routes[1].distance_mi < starts[1][1] < 0.45 * routes[1].distance_mi
+    assert starts[2] is None  # a different road from the first mile

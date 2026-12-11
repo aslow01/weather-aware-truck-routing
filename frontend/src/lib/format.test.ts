@@ -59,3 +59,29 @@ describe("stops line", () => {
     expect(plain(formatStops([r, b, r, b, b]) ?? "")).toBe("Includes 2 rests of 10 h and 3 breaks of 30 min");
   });
 });
+
+describe("metric display", () => {
+  it("converts distances, speeds, temperatures, heights and rates; the rules' own units stay imperial", async () => {
+    const { withUnits } = await import("./units");
+    const f = await import("./format");
+    withUnits("metric", () => {
+      expect(plain(f.formatMiles(100))).toBe("160.9 km");
+      expect(plain(f.formatMilesWhole(498))).toBe("801 km");
+      expect(plain(f.formatWind(45, 60))).toBe("72 km/h (gusts 97)");
+      expect(f.formatTemp(32)).toBe("0°C");
+      expect(f.formatTemp(14)).toBe("\u221210°C");
+      expect(plain(f.formatElevation(3022))).toBe("921 m");
+      expect(plain(f.formatVisibility(0.3))).toBe("0.5 km");
+      expect(plain(f.formatRateWithUnit(0.1))).toBe("2.5 mm/h");
+      // The rule texts are written in in/hr and mph: this one never converts.
+      expect(f.formatRate(0.1)).toBe("0.10");
+      // The load stays in pounds.
+      expect(plain(f.formatWeight(35000))).toBe("35,000 lb");
+      // A mile marker is an address on a US road.
+      expect(f.formatMileMarker(51)).toBe("51");
+    });
+    expect(plain(f.formatMiles(100))).toBe("100.0 mi");
+    expect(f.formatTemp(28)).toBe("28°F");
+    expect(plain(f.formatWind(45, null))).toBe("45 mph (gusts n/a)");
+  });
+});

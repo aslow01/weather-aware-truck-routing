@@ -5,7 +5,14 @@ import { t } from "../i18n";
 import { computeCosts, formatUsd } from "../lib/cost";
 import { explainCheckpoint } from "../lib/explain";
 import { decidingLabel } from "../lib/explainText";
-import { formatAvgRisk, formatDecimal, formatDuration, formatMileMarker, formatMiles, formatMilesNumber, formatRate, formatWeight } from "../lib/format";
+import { advisoryCsvCell, routeChips } from "../lib/advisories";
+import { formatAvgRisk, formatDecimal, formatDuration, formatMileMarker, formatMiles, formatMilesNumber, formatRateNumber, formatSpeedNumber, formatWeight } from "../lib/format";
+import { freshnessText } from "../lib/freshness";
+import { arrivalZone, zoneAtMile } from "../lib/planZone";
+import { crossedStates, passLine } from "../lib/roads";
+import { rateUnit, speedUnit } from "../lib/units";
+import { weatherLine } from "../lib/weatherText";
+import { isValidZone } from "../lib/zoneMath";
 import { recommendationReason, warningText } from "../lib/reasonText";
 import { levelLabel } from "../lib/risk";
 import { interleaveStops, stopTitle, stopWhen } from "../lib/stops";
@@ -61,6 +68,8 @@ function PrintSheetBody({ plan, routeId, demo }: Props) {
   const warning = plan.warnings.find((w) => w.code === "no_safe_route" || w.code === "severe_on_recommended");
   const recommended = plan.routes.find((r) => r.id === plan.recommendation.route_id);
   const abbr = shown ? zoneAbbr(parseIso(shown.departure_utc), tz) : "";
+  const chips = shown ? routeChips(shown, tz) : [];
+  const states = crossedStates(shown ? [shown] : []);
 
   return (
     <div className="print-sheet">
@@ -89,11 +98,24 @@ function PrintSheetBody({ plan, routeId, demo }: Props) {
         <h2>{variant === "blocked" ? t("print.headlineBlocked") : t("print.headline", { id: plan.recommendation.route_id })}</h2>
         {recommended ? (
           <p className="print-verdict__facts num">
-            {formatDuration(recommended.duration_s)} · {formatMiles(recommended.distance_mi)} · {formatDateTime(parseIso(recommended.arrival_utc), tz)}
+            {formatDuration(recommended.duration_s)} · {formatMiles(recommended.distance_mi)} · {formatDateTime(parseIso(recommended.arrival_utc), arrivalZone(recommended, tz))}
           </p>
         ) : null}
         <p>{recommendationReason(plan.recommendation)}</p>
         {warning ? <p className="print-callout">{warningText(warning)}</p> : null}
+        {chips.length > 0 ? (
+          <div className="print-adv">
+            <p className="print-label">{t("print.advisories")} · {t("cost.route", { id: shown?.id ?? "" })}</p>
+            <ul>
+              {chips.map((c) => (
+                <li key={c.id}>
+                  <strong>{c.text}</strong>. {c.detail}
+                </li>
+              ))}
+            </ul>
+            <p className="print-note">{t("adv.note")}</p>
+          </div>
+        ) : null}
       </section>
 
       <section className="print-block">
@@ -186,23 +208,24 @@ function PrintSheetBody({ plan, routeId, demo }: Props) {
                   {t("print.col.eta")} ({abbr})
                 </th>
                 <th scope="col">{t("print.col.level")}</th>
-                <th scope="col">{t("print.col.wind")}</th>
-                <th scope="col">{t("print.col.rain")}</th>
-                <th scope="col">{t("print.col.snow")}</th>
+                <th scope="col">{t("cp.col.conditions")}</th>
+                <th scope="col">{t("print.col.wind", { unit: speedUnit() })}</th>
+                <th scope="col">{t("print.col.rain", { unit: rateUnit() })}</th>
+                <th scope="col">{t("print.col.snow", { unit: rateUnit() })}</th>
               </tr>
             </thead>
             <tbody>
               {interleaveStops(shown.checkpoints, shown.stops).map((row) =>
                 row.kind === "stop" ? (
                   <tr key={`stop-${row.stop.start_utc}`} className="print-table__stop">
-                    <td colSpan={6}>
-                      {stopTitle(row.stop)} · {stopWhen(row.stop, tz, abbr)} · {t("print.col.mile")} {formatMileMarker(row.stop.mile)}
+                    <td colSpan={7}>
+                      {stopTitle(row.stop)} · {stopWhen(row.stop, zoneAtMile(shown, row.stop.mile, tz), abbr)} · {t("print.col.mile")} {formatMileMarker(row.stop.mile)}
                     </td>
                   </tr>
                 ) : (
                   <tr key={row.checkpoint.index}>
                     <th scope="row">{formatMileMarker(row.checkpoint.mile)}</th>
-                    <td>{formatTableEta(parseIso(row.checkpoint.eta_utc), tz, abbr)}</td>
+                    <td>{formatTableEta(parseIso(row.checkpoint.eta_utc), row.checkpoint.tz && isValidZone(row.checkpoint.tz) ? row.checkpoint.tz : tz, abbr)}</td>
                     <td>
                       <span className="print-dot" data-level={row.checkpoint.level} />
                       {levelLabel(row.checkpoint.level)}
@@ -211,9 +234,14 @@ function PrintSheetBody({ plan, routeId, demo }: Props) {
                         return why ? ` · ${why}` : "";
                       })()}
                     </td>
-                    <td>{row.checkpoint.weather.wind_mph}</td>
-                    <td>{formatRate(row.checkpoint.weather.rain_in_hr)}</td>
-                    <td>{formatRate(row.checkpoint.weather.snow_in_hr)}</td>
+                    <td>
+                      {[weatherLine(row.checkpoint.weather), row.checkpoint.high_point ? passLine(row.checkpoint.high_point, row.checkpoint.weather.freezing_level_ft, row.checkpoint.weather.temp_f) : null, advisoryCsvCell(chips, row.checkpoint.mile) || null]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </td>
+                    <td>{formatSpeedNumber(row.checkpoint.weather.wind_mph)}</td>
+                    <td>{formatRateNumber(row.checkpoint.weather.rain_in_hr)}</td>
+                    <td>{formatRateNumber(row.checkpoint.weather.snow_in_hr)}</td>
                   </tr>
                 ),
               )}
@@ -224,6 +252,12 @@ function PrintSheetBody({ plan, routeId, demo }: Props) {
 
       <footer className="print-foot">
         <p className="print-label">{t("print.sources")}</p>
+        <p>{freshnessText(plan.meta, Date.parse(plan.meta.generated_at))}</p>
+        {states.length > 0 ? (
+          <p>
+            {t("print.closures")} {states.map((st) => `${st.name}: ${st.road_info_url.replace(/^https:\/\//, "")}`).join(" · ")}
+          </p>
+        ) : null}
         <p>
           {plan.meta.sources.routing} · {plan.meta.sources.geocoding} · {plan.meta.sources.weather}
         </p>

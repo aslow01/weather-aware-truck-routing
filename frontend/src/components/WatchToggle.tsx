@@ -3,6 +3,7 @@ import { t } from "../i18n";
 import type { NotifyPermission } from "../lib/notify";
 import { SpinnerIcon } from "./icons";
 import { EyeIcon } from "./icons2";
+import { track } from "../lib/track";
 
 interface Props {
   watching: boolean;
@@ -50,6 +51,7 @@ export function WatchToggle({ watching, checking, unavailable, offerable, onTogg
     if (unavailable) return;
     const next = !watching;
     onToggle(next);
+    track("watch_toggled", { on: next });
     if (next && offerable) setOffer(true);
     if (!next) setOffer(false);
   };

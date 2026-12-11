@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
@@ -48,15 +48,19 @@ class LocationInput:
 
 @dataclass(frozen=True)
 class TripRequest:
+    """A validated request. Without `tz` the departure time cannot be placed on the clock yet: `tz` and
+    `departure_utc` stay None until the service knows the origin's zone and calls `resolve_departure`."""
+
     origin: LocationInput
     destination: LocationInput
     departure_local: str  # "YYYY-MM-DDTHH:MM" in `tz`, normalized (DST gaps moved forward)
-    tz: str
-    departure_utc: datetime
+    tz: str | None
+    departure_utc: datetime | None
     weight_lb: int
     interval_mi: int
     scenario: Literal["live", "demo"]
     endpoint: Endpoint
+    tz_source: Literal["request", "origin", "estimated"] = "request"
 
 
 @lru_cache(maxsize=1)
@@ -128,7 +132,7 @@ def _parse_departure(raw: str | None, zone: ZoneInfo | None, now_utc: datetime, 
     except ValueError:
         return None, FieldMessage("nonexistent_datetime", "This date or time does not exist.")
     if zone is None:
-        return None, None  # the zone error is reported on `tz`; the date itself is fine
+        return None, None  # no zone yet (or an invalid one, reported on `tz`): the date itself is fine
     lower, upper = departure_bounds(now_utc, endpoint)
     try:
         departure_utc = naive.replace(tzinfo=zone, fold=0).astimezone(UTC)
@@ -181,14 +185,17 @@ def parse_trip_request(query: Any, now_utc: datetime, endpoint: Endpoint) -> Tri
     if errors_d:
         errors["destination"] = errors_d
 
+    # `tz` is optional: without it the departure is read in the zone of the origin, which the service finds
+    # in the forecast data once the origin is geocoded (`resolve_departure`).
     tz_raw = _present(query.get("tz"))
     zone: ZoneInfo | None = None
-    if tz_raw is None or not tz_raw.strip():
-        errors["tz"] = FieldMessage("required", "Choose a time zone.")
-    elif len(tz_raw) > 64 or tz_raw not in _time_zones():
-        errors["tz"] = FieldMessage("invalid_time_zone", "Choose a valid time zone.")
+    if tz_raw is not None and tz_raw.strip():
+        if len(tz_raw) > 64 or tz_raw not in _time_zones():
+            errors["tz"] = FieldMessage("invalid_time_zone", "Choose a valid time zone.")
+        else:
+            zone = ZoneInfo(tz_raw)
     else:
-        zone = ZoneInfo(tz_raw)
+        tz_raw = None
 
     departure_utc, departure_error = _parse_departure(
         _present(query.get("departure")), zone, now_utc, endpoint
@@ -234,17 +241,44 @@ def parse_trip_request(query: Any, now_utc: datetime, endpoint: Endpoint) -> Tri
         ordered = {name: errors[name] for name in _FIELD_ORDER if name in errors}
         raise ValidationFailed(fields=ordered)
 
-    assert origin and destination and zone and departure_utc  # narrowed by the empty `errors`
+    assert origin and destination  # narrowed by the empty `errors`
+    if zone is not None:
+        assert departure_utc is not None
+        departure_local = departure_utc.astimezone(zone).strftime("%Y-%m-%dT%H:%M")
+    else:
+        departure_local = (_present(query.get("departure")) or "").strip()  # checked above: well formed
     return TripRequest(
         origin=origin,
         destination=destination,
-        departure_local=departure_utc.astimezone(zone).strftime("%Y-%m-%dT%H:%M"),
-        tz=tz_raw,  # type: ignore[arg-type]
+        departure_local=departure_local,
+        tz=tz_raw,
         departure_utc=departure_utc,
         weight_lb=weight_lb,
         interval_mi=interval_mi,
         scenario=scenario,  # type: ignore[arg-type]
         endpoint=endpoint,
+    )
+
+
+def resolve_departure(
+    trip: TripRequest, tz: str, source: Literal["request", "origin", "estimated"], now_utc: datetime
+) -> TripRequest:
+    """The trip with its departure placed on the clock of `tz` (the origin's zone when none was asked for).
+
+    Raises `ValidationFailed` on `departure` when the time is in the past or too far ahead in that zone,
+    with the same messages as when the zone comes with the request.
+    """
+    zone = ZoneInfo(tz)
+    departure_utc, error = _parse_departure(trip.departure_local, zone, now_utc, trip.endpoint)
+    if error:
+        raise ValidationFailed(fields={"departure": error})
+    assert departure_utc is not None
+    return replace(
+        trip,
+        tz=tz,
+        departure_utc=departure_utc,
+        departure_local=departure_utc.astimezone(zone).strftime("%Y-%m-%dT%H:%M"),
+        tz_source=source,
     )
 
 

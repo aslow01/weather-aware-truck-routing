@@ -26,3 +26,17 @@ describe("buildPlanExport", () => {
     expect(JSON.parse(JSON.stringify(out))).toEqual(out);
   });
 });
+
+describe("the JSON file keeps the road and weather detail", () => {
+  it("carries the advisories, the NWS alerts, the passes and the weather of each checkpoint untouched", async () => {
+    const { samplePlan } = await import("./testPlan");
+    const plan = samplePlan();
+    const out = buildPlanExport(plan, { diesel: 3.9, mpg: 6.5, pay: 30, delay: 80 } as never, "https://x.example/?a=1");
+    const route = out.plan.routes[0]!;
+    expect(route.advisories?.length).toBeGreaterThan(0);
+    expect(route.nws_alerts?.[0]?.event).toBe("High Wind Warning");
+    expect(route.high_points?.length).toBeGreaterThan(0);
+    expect(route.checkpoints[3]?.weather.temp_f).toBe(24);
+    expect(out.plan.meta.nws?.status).toBe("ok");
+  });
+});

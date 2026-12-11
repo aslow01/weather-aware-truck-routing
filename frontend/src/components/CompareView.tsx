@@ -4,6 +4,7 @@ import { t, tp } from "../i18n";
 import { useLocale } from "../i18n/useLocale";
 import { type RouteMetrics, defaultRoutePair, metricDeltas, routeMetrics, topLevels } from "../lib/compare";
 import { NBSP, formatAvgRisk, formatDuration, formatMiles, formatMilesNumber, formatUsd, formatWeight } from "../lib/format";
+import { distanceUnit } from "../lib/units";
 import { LEVELS, levelLabel } from "../lib/risk";
 import { type PlanSnapshot, type SnapRoute, recommendedRoute, tripTitle } from "../lib/snapshot";
 import { formatClockTime, formatDateTime, parseIso } from "../lib/time";
@@ -43,7 +44,7 @@ function Bar({ metrics }: { metrics: RouteMetrics }) {
 function topText(metrics: RouteMetrics): string {
   const top = topLevels(metrics.milesByLevel, 2);
   if (top.length === 0) return t("compare.allLow");
-  return top.map((x) => `${levelLabel(x.level)} ${formatMilesNumber(x.miles)}${NBSP}mi`).join(" · ");
+  return top.map((x) => `${levelLabel(x.level)} ${formatMilesNumber(x.miles)}${NBSP}${distanceUnit()}`).join(" · ");
 }
 
 function stopsText(m: RouteMetrics): string {

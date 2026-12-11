@@ -1,7 +1,10 @@
 {
   "key": "chicago, il|us,ca",
   "result": {
+    "candidates": [],
+    "country": "US",
     "display_name": "Chicago, South Chicago Township, Cook County, Illinois, United States",
+    "label": "Chicago, IL",
     "lat": "41.8755616",
     "lon": "-87.6244212"
   }

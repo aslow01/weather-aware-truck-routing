@@ -33,5 +33,5 @@
    "scenario": "live"
   }
  ],
- "attribution": "Weather data by Open-Meteo.com (CC BY 4.0) · Routing by OSRM · Geocoding by Nominatim · Map data © OpenStreetMap contributors"
+ "attribution": "Weather data by Open-Meteo.com (CC BY 4.0) · Alerts by the US National Weather Service · Routing by OSRM · Geocoding by Nominatim · Map data © OpenStreetMap contributors"
 }

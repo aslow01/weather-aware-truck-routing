@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { RouteId, RouteOption } from "../api/types";
 import { type MessageKey, t } from "../i18n";
 import { type RouteCost, formatUsd } from "../lib/cost";
-import { NBSP, formatAvgRisk, formatDuration, formatMiles, formatStops } from "../lib/format";
+import { NBSP, formatAvgRisk, formatDuration, formatMiles, formatMilesWhole, formatStops } from "../lib/format";
 import { levelLabel } from "../lib/risk";
+import { arrivalZone } from "../lib/planZone";
 import { formatDateTime, parseIso } from "../lib/time";
+import { glanceText } from "../lib/weatherText";
+import { AdvisoryChips } from "./AdvisoryChips";
 import { CheckpointTable } from "./CheckpointTable";
 import { ChevronIcon, CoffeeIcon } from "./icons";
 import { MilesByLevel } from "./MilesByLevel";
@@ -44,6 +47,14 @@ function routeSubtitle(route: RouteOption): string {
   return named ? `${route.name} · ${how}` : how;
 }
 
+/** `Coldest 22°F · Heavy snow · 1 h 04 min after dark`: what the weather will feel like, in one line. */
+function glanceLine(route: RouteOption): string | null {
+  const dark = route.after_dark_min ?? 0;
+  const parts = [glanceText(route), dark >= 15 ? t("card.afterDark", { duration: formatDuration(dark * 60) }) : null];
+  const text = parts.filter(Boolean).join(" · ");
+  return text || null;
+}
+
 export function RouteCard({ route, tz, weightLb, cost, selected, openIndex, focusRequest, onSelect, onPreview, onCheckpoint }: Props) {
   const [open, setOpen] = useState(false);
   const detailsRef = useRef<HTMLDetailsElement>(null);
@@ -51,6 +62,8 @@ export function RouteCard({ route, tz, weightLb, cost, selected, openIndex, focu
   const handled = useRef(0);
   const stops = formatStops(route.stops);
   const worst = route.summary.max_level;
+  const glance = glanceLine(route);
+  const share = route.shared_start;
 
   // "View checkpoints": open this card's disclosure, scroll it into view, focus the first non-Low row.
   useEffect(() => {
@@ -101,7 +114,9 @@ export function RouteCard({ route, tz, weightLb, cost, selected, openIndex, focu
         <span className="card__facts num">
           {formatDuration(route.duration_s)} · {formatMiles(route.distance_mi)}
         </span>
-        <span className="card__arrives num">{t("card.arrives", { when: formatDateTime(parseIso(route.arrival_utc), tz) })}</span>
+        <span className="card__arrives num">{t("card.arrives", { when: formatDateTime(parseIso(route.arrival_utc), arrivalZone(route, tz)) })}</span>
+        {share ? <span className="card__shares">{t("card.sharesStart", { distance: formatMilesWhole(share.miles), id: share.route_id })}</span> : null}
+        {glance ? <span className="card__glance">{glance}</span> : null}
         {stops ? (
           <span className="card__stops">
             <CoffeeIcon size={14} />
@@ -112,6 +127,7 @@ export function RouteCard({ route, tz, weightLb, cost, selected, openIndex, focu
       </button>
 
       <div className="card__body">
+        <AdvisoryChips route={route} zone={tz} max={4} />
         <RiskStrip route={route} />
         <MilesByLevel miles={route.summary.miles_by_level} />
         <ScoreWhy route={route}>

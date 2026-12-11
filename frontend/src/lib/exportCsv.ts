@@ -1,8 +1,10 @@
 import type { PlanRequestEcho, PlanResponse } from "../api/types";
 import { type MessageKey, t } from "../i18n";
+import { advisoryCsvCell, routeChips } from "./advisories";
 import { decidingVariables, explainCheckpoint } from "./explain";
 import { checkpointReasonLines } from "./reasonText";
 import { parseIso, utcToLocalString } from "./time";
+import { isValidZone } from "./zoneMath";
 
 /**
  * CSV and file names for the export menu. Pure.
@@ -52,6 +54,15 @@ export const CSV_COLUMNS = [
   "forecast_hour_utc",
   "forecast_hour_filled",
   "reasons",
+  "temp_f",
+  "feels_like_f",
+  "condition",
+  "visibility_mi",
+  "precip_probability",
+  "elevation_ft",
+  "high_point",
+  "forecast_lead",
+  "advisories",
 ] as const;
 
 /** The header row in the active language. The values below it stay data (codes, ISO times, plain numbers). */
@@ -64,7 +75,10 @@ export function checkpointsCsv(plan: PlanResponse): string {
   const tz = plan.request.tz;
   const lines: string[] = [csvRow(csvHeader())];
   for (const route of [...plan.routes].sort((a, b) => a.rank - b.rank)) {
+    const chips = routeChips(route, tz);
     for (const cp of route.checkpoints) {
+      // Each checkpoint's time is on its own zone's clock (the column says which); `tz` of the plan is the origin's.
+      const zone = cp.tz && isValidZone(cp.tz) ? cp.tz : tz;
       const why = explainCheckpoint(cp, plan.request.weight_lb);
       lines.push(
         csvRow([
@@ -75,8 +89,8 @@ export function checkpointsCsv(plan: PlanResponse): string {
           cp.mile,
           cp.lat,
           cp.lon,
-          utcToLocalString(parseIso(cp.eta_utc), tz),
-          tz,
+          utcToLocalString(parseIso(cp.eta_utc), zone),
+          zone,
           cp.eta_utc,
           cp.level,
           why ? decidingVariables(why).join("+") : "",
@@ -88,6 +102,16 @@ export function checkpointsCsv(plan: PlanResponse): string {
           cp.weather.forecast_time_utc,
           cp.weather.filled,
           checkpointReasonLines(cp).join("; "),
+          // Values as the API gives them (°F, miles, feet), whatever unit system the page shows.
+          cp.weather.temp_f ?? null,
+          cp.weather.feels_like_f ?? null,
+          cp.weather.condition ?? null,
+          cp.weather.visibility_mi ?? null,
+          cp.weather.precip_probability ?? null,
+          cp.elevation_ft ?? null,
+          cp.high_point ? (cp.high_point.name ?? "high point") : "",
+          cp.lead ?? null,
+          advisoryCsvCell(chips, cp.mile),
         ]),
       );
     }

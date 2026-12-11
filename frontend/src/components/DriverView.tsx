@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
-import { driverStatus, nextStop, nextWindow, restOfTrip } from "../lib/driver";
+import { checkpointAtMile, driverStatus, nextHighPoint, nextStop, nextWindow, restOfTrip } from "../lib/driver";
+import { chipsInSpan, routeChips } from "../lib/advisories";
+import { zoneAtMile } from "../lib/planZone";
+import { passTitle } from "../lib/roads";
+import { weatherLines } from "../lib/weatherText";
 import type { FleetTrip } from "../lib/fleet";
-import { formatDuration, formatMileMarker } from "../lib/format";
+import { formatDuration, formatMileMarker, formatMiles } from "../lib/format";
 import { levelLabel } from "../lib/risk";
 import { recommendedRoute, tripTitle, worstLevel } from "../lib/snapshot";
 import { formatClockOnly, formatClockTime, formatDateTime, zonedParts } from "../lib/time";
 import { formatValue, unitText, variableText } from "../lib/watchText";
 import { CoffeeIcon, BedIcon, SpinnerIcon } from "./icons";
+import { ChipView } from "./AdvisoryChips";
+import { MountainIcon } from "./icons2";
 import { ArrowLeftIcon, TruckIcon } from "./icons2";
 import { LevelBadge } from "./LevelDot";
 
@@ -103,13 +109,19 @@ export function DriverView({ trip, trips, canUseCurrent, onPick, onUseCurrent, n
   const arrival = Date.parse(route.arrival_utc);
   const pending = trip.watch?.pending ?? null;
   const first = pending?.diff.changes[0] ?? null;
-  const abbr = zonedParts(arrival, tz).abbr;
+  const arrivalTz = route.arrival_tz ?? tz;
+  const abbr = zonedParts(arrival, arrivalTz).abbr;
+  const startTz = window ? zoneAtMile(route, window.fromMile, tz) : tz;
+  const endTz = window ? zoneAtMile(route, window.toMile, tz) : tz;
+  const sky = window ? weatherLines(checkpointAtMile(route, window.worst.fromMile) ?? { temp_f: null, feels_like_f: null, condition: null, visibility_mi: null }) : null;
+  const chips = window ? chipsInSpan(routeChips(route, tz), window.fromMile, window.toMile) : [];
+  const pass = status.phase === "arrived" ? null : nextHighPoint(route, status.mile);
 
   const statusLine =
     status.phase === "before"
       ? t("driver.departsIn", { duration: formatDuration(status.departsInMs / 1000) })
       : status.phase === "arrived"
-        ? t("driver.arrived", { time: formatClockTime(arrival, tz) })
+        ? t("driver.arrived", { time: formatClockTime(arrival, arrivalTz) })
         : t("driver.onRoad", { mile: Math.round(status.mile), total: Math.round(status.total) });
 
   return (
@@ -162,9 +174,31 @@ export function DriverView({ trip, trips, canUseCurrent, onPick, onUseCurrent, n
             {t("driver.miles", {
               from: formatMileMarker(window.fromMile),
               to: formatMileMarker(window.toMile),
-              start: formatClockOnly(window.etaFrom, tz),
-              end: `${formatClockOnly(window.etaTo, tz)} ${abbr}`,
+              start: formatClockOnly(window.etaFrom, startTz),
+              end: `${formatClockOnly(window.etaTo, endTz)} ${zonedParts(window.etaTo, endTz).abbr}`,
             })}
+          </p>
+          {sky && (sky.temperature || sky.sky) ? (
+            <p className="driver__sky num">{[sky.temperature, sky.sky].filter(Boolean).join(" · ")}</p>
+          ) : null}
+          {chips.length > 0 ? (
+            <ul className="adv-chips driver__chips" aria-label={t("driver.ahead")}>
+              {chips.map((c) => (
+                <li key={c.id}>
+                  <ChipView chip={c} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </article>
+      ) : null}
+
+      {pass ? (
+        <article className="driver__card driver__card--plain driver__card--pass">
+          <p className="driver__overline">{t("driver.passTitle")}</p>
+          <p className="driver__stop">
+            <MountainIcon size={20} />
+            {t("driver.passAhead", { pass: passTitle(pass.point), distance: formatMiles(pass.inMi) })}
           </p>
         </article>
       ) : null}
@@ -178,7 +212,7 @@ export function DriverView({ trip, trips, canUseCurrent, onPick, onUseCurrent, n
                 {stop.kind === "break_30min" ? <CoffeeIcon size={20} /> : <BedIcon size={20} />}
                 {stop.kind === "break_30min" ? t("driver.stop.break") : t("driver.stop.rest")}
               </p>
-              <p className="driver__when num">{t("driver.stopAt", { mile: formatMileMarker(stop.mile), time: formatClockOnly(Date.parse(stop.start_utc), tz) })}</p>
+              <p className="driver__when num">{t("driver.stopAt", { mile: formatMileMarker(stop.mile), time: formatClockOnly(Date.parse(stop.start_utc), zoneAtMile(route, stop.mile, tz)) })}</p>
             </>
           ) : (
             <p className="driver__when">{t("driver.noStop")}</p>
@@ -189,7 +223,7 @@ export function DriverView({ trip, trips, canUseCurrent, onPick, onUseCurrent, n
       <div className="driver__arrive">
         <p className="driver__overline">{t("driver.arrive")}</p>
         <p className="driver__arrive-time num">
-          {formatClockOnly(arrival, tz)} <span className="driver__arrive-date">{formatDateTime(arrival, tz).split(",").slice(0, 2).join(",")}</span>
+          {formatClockOnly(arrival, arrivalTz)} {abbr} <span className="driver__arrive-date">{formatDateTime(arrival, arrivalTz).split(",").slice(0, 2).join(",")}</span>
         </p>
       </div>
 

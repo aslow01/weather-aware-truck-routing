@@ -113,6 +113,40 @@ def test_falls_back_to_the_second_server_when_the_first_is_down():
     assert [c["url"].split("/")[2] for c in session.calls] == ["one.test", "two.test"]  # one attempt each
 
 
+def test_a_server_that_just_failed_goes_to_the_back_of_the_line_for_a_while():
+    """The next search tries the working mirror first instead of waiting for the broken one again."""
+
+    def handler(url, params):
+        return FakeResponse(503, {}) if "one.test" in url else FakeResponse(200, answer(REST))
+
+    session = FakeSession(handler=handler)
+    clock = FakeClock()
+    mirrors = transport(session, clock)
+    mirrors.fetch(make_key(*DENVER, 10), deadline(clock))
+    session.calls.clear()
+    mirrors.fetch(make_key(*DENVER, 25), deadline(clock))
+    assert [c["url"].split("/")[2] for c in session.calls] == ["two.test"]  # the broken one is skipped
+    session.calls.clear()
+    clock.advance(10 * 60)  # after the pause the first mirror gets another chance
+    mirrors.fetch(make_key(*DENVER, 50), deadline(clock))
+    assert [c["url"].split("/")[2] for c in session.calls][0] == "one.test"
+
+
+def test_the_first_server_may_not_spend_the_time_the_next_one_needs():
+    """With a 10 s budget the first mirror's read timeout leaves 4 s or more for the second."""
+
+    def handler(url, params):
+        return FakeResponse(504, {}) if "one.test" in url else FakeResponse(200, answer(REST))
+
+    clock = FakeClock()
+    session = FakeSession(handler=handler)
+    body = transport(session, clock).fetch(make_key(*DENVER, 10), Deadline(clock, 10))
+    assert body["elements"] == [REST]
+    first, second = session.calls
+    assert first["timeout"][1] <= 5.0 and 10 - first["timeout"][1] - 1 >= 4.0  # room left for server two
+    assert second["timeout"][1] > 0
+
+
 def test_every_server_down_raises_the_last_error():
     session = FakeSession(TIMEOUT)
     with pytest.raises(UpstreamTimeout) as info:

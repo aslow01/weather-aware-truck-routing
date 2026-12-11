@@ -34,8 +34,8 @@ export const stopsMessages = {
   "stops.tag.showers": "Showers",
   "stops.tag.toilets": "Toilets",
   "stops.tag.open247": "Open 24/7",
-  "stops.distance": "{miles} mi",
+  "stops.distance": "{miles} {unit}",
   "stops.fit.ahead": "Ahead on route",
   "stops.fit.behind": "Behind on route",
-  "stops.fit.off": "{miles} mi off route, {round} mi round trip",
+  "stops.fit.off": "{miles} {unit} off route, {round} {unit} round trip",
 } as const;

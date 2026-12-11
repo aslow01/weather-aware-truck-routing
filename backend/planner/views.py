@@ -25,8 +25,8 @@ from .validation import (
 )
 
 ATTRIBUTION = (
-    "Weather data by Open-Meteo.com (CC BY 4.0) · Routing by OSRM · Geocoding by Nominatim · "
-    "Map data © OpenStreetMap contributors"
+    "Weather data by Open-Meteo.com (CC BY 4.0) · Alerts by the US National Weather Service · "
+    "Routing by OSRM · Geocoding by Nominatim · Map data © OpenStreetMap contributors"
 )
 EXAMPLES = (
     {

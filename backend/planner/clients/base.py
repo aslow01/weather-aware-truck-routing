@@ -5,22 +5,49 @@ Adapters turn upstream payloads into the domain's `RawRoute` and `WeatherSeries`
 
 from __future__ import annotations
 
+import json
 import logging
 import threading
 import time
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from typing import Any, NamedTuple, Protocol
 
 import requests
 
 from ..domain.models import RawRoute, WeatherSeries
-from ..errors import UpstreamError, UpstreamTimeout
+from ..errors import UpstreamError, UpstreamLimited, UpstreamTimeout
 
 logger = logging.getLogger(__name__)
 
-Cell = tuple[int, int]  # (ilat, ilon) of a 0.05 degree weather cell
+MAX_BODY_BYTES = 8_000_000  # the biggest answer read (the NWS can send several MB on a winter day)
+
+Cell = tuple[int, int]  # (ilat, ilon) of a 0.05 degree weather cell (heatmap)
+
+NO_ELEVATION = -32768  # `Spot.elev_m` when the road elevation is not known
+
+
+class Spot(NamedTuple):
+    """A forecast point of the plan: a 0.01 degree cell (about 1 km) and the road elevation in metres.
+
+    Plans read the forecast where the road is, not at the centre of a 0.05 degree cell: in the mountains a
+    valley cell can sit 300 m below the pass it is supposed to describe. The elevation (rounded to 10 m)
+    goes to the provider so that temperature and the grid point follow the road.
+    """
+
+    ilat: int
+    ilon: int
+    elev_m: int = NO_ELEVATION
+
+
+@dataclass(frozen=True)
+class WeatherRun:
+    """The newest forecast run of the model behind the series (unix seconds, UTC)."""
+
+    init_ts: int  # when the model run started
+    available_ts: int | None = None  # when its data became available
+    end_ts: int | None = None  # the last hour the run covers, when the provider says
 
 
 # --- Clock and deadline ---------------------------------------------------------------------------
@@ -120,7 +147,26 @@ class Router(Protocol):
 class WeatherProvider(Protocol):
     source: str  # "open-meteo" or "synthetic"
 
-    def series(self, cells: Iterable[Cell], deadline: Deadline) -> dict[Cell, WeatherSeries]: ...
+    def series(self, cells: Iterable[Cell], deadline: Deadline) -> dict[Cell, WeatherSeries]:
+        """Wind, rain and snow for 0.05 degree cells (the heatmap)."""
+
+    def spot_series(self, spots: Iterable[Spot], deadline: Deadline) -> dict[Spot, WeatherSeries]:
+        """Every variable of the plan for forecast spots (0.01 degrees, road elevation)."""
+
+    def run_info(self, deadline: Deadline) -> WeatherRun | None:
+        """The newest model run, or None when it cannot be told (never raises)."""
+
+
+class ElevationProvider(Protocol):
+    def elevations(self, points: Sequence[tuple[float, float]], deadline: Deadline) -> list[float]:
+        """Ground elevation in metres of each (lat, lon). Raises an upstream error."""
+
+
+class PassNameProvider(Protocol):
+    def names(
+        self, points: Sequence[tuple[float, float]], deadline: Deadline
+    ) -> dict[tuple[float, float], str]:
+        """Names of mountain passes near each (lat, lon); a point without a name is left out."""
 
 
 class StopsProvider(Protocol):
@@ -196,12 +242,14 @@ class HttpHelper:
         where = "/" + path.strip("/").split("/", 1)[0]  # OSRM paths carry coordinates: log the first segment
         attempt = 0
         timed_out = False
+        limited = False  # the last answer was "too many requests"
         while True:
             if self._throttle is not None:
                 self._throttle.wait()
             connect, read = self._timeouts
             read = deadline.timeout_for(read, self.service)
             wait = 0.0
+            limited = False
             try:
                 response = self._session.get(
                     url,
@@ -209,6 +257,7 @@ class HttpHelper:
                     headers=self._headers,
                     timeout=(min(connect, read), read),
                     allow_redirects=False,
+                    stream=True,
                 )
             except requests.Timeout:
                 timed_out = True
@@ -223,22 +272,28 @@ class HttpHelper:
                 if status in accept:
                     return status, self._parse(response)
                 timed_out = False
+                close = getattr(response, "close", None)
+                if close is not None:
+                    close()  # a streamed answer we will not read must still give its connection back
                 # Service, first path segment and status only: never the query string or the upstream
                 # body, which can echo the user's places.
                 logger.warning(
                     "upstream %s %s status %d (attempt %d)", self.service, where, status, attempt + 1
                 )
                 if status == 429:
+                    limited = True
                     wait = self._rate_limit_wait(response, attempt)
                 elif status < 500:
                     raise UpstreamError(self.service)
             if attempt >= self._policy.retries:
-                raise (UpstreamTimeout if timed_out else UpstreamError)(self.service)
+                raise (UpstreamTimeout if timed_out else UpstreamLimited if limited else UpstreamError)(
+                    self.service
+                )
             if not wait:
                 backoffs = self._policy.backoff_s
                 wait = backoffs[min(attempt, len(backoffs) - 1)] if backoffs else 0.0
             if not deadline.can_retry(wait):
-                raise UpstreamTimeout(self.service)
+                raise (UpstreamLimited if limited else UpstreamTimeout)(self.service)
             self._clock.sleep(wait)
             attempt += 1
 
@@ -255,7 +310,28 @@ class HttpHelper:
         return backoffs[min(attempt, len(backoffs) - 1)] if backoffs else 0.0
 
     def _parse(self, response: Any) -> Any:
+        """The JSON body, read in pieces so that one that is too big is refused before it is all in memory."""
+        declared = response.headers.get("Content-Length", "")
+        if str(declared).isdigit() and int(declared) > MAX_BODY_BYTES:
+            self._refuse(response)
+        reader = getattr(response, "iter_content", None)
         try:
-            return response.json()
-        except ValueError:
+            if reader is None:
+                return response.json()
+            chunks: list[bytes] = []
+            size = 0
+            for chunk in reader(chunk_size=65536):
+                size += len(chunk)
+                if size > MAX_BODY_BYTES:
+                    self._refuse(response)
+                chunks.append(chunk)
+            return json.loads(b"".join(chunks))
+        except (ValueError, requests.RequestException):
             raise UpstreamError(self.service) from None
+
+    def _refuse(self, response: Any) -> None:
+        logger.warning("upstream %s answer is too big; refused", self.service)
+        close = getattr(response, "close", None)
+        if close is not None:
+            close()
+        raise UpstreamError(self.service)

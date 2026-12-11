@@ -18,6 +18,8 @@ interface Props {
   heading: string | null;
   onChange(patch: Partial<TripValues>): void;
   onSubmit(): void;
+  /** Set the departure to now (rounded up to 5 minutes) and find routes. */
+  onLeaveNow(): void;
 }
 
 export const FIELD_ID: Record<FieldKey, string> = {
@@ -65,7 +67,7 @@ function Field({
   );
 }
 
-export function TripForm({ config, mode, values, errors, zones, heading, onChange, onSubmit }: Props) {
+export function TripForm({ config, mode, values, errors, zones, heading, onChange, onSubmit, onLeaveNow }: Props) {
   const intervalHintId = useId();
   const busy = mode === "busy-first" || mode === "busy-replan";
   const disabledSubmit = mode === "booting" || busy;
@@ -129,22 +131,27 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
 
       <Field field="departure" label={t("form.departure")} hint={t("form.departureHint")} error={errors.departure}>
         {({ id, describedBy, invalid }) => (
-          <input
-            id={id}
-            className="input"
-            type="datetime-local"
-            name="departure"
-            // A date that does not exist (a link with 2026-02-30) would make the browser warn: the field stays empty and the error says why.
-            value={parseLocal(values.departure) ? values.departure : ""}
-            readOnly={busy}
-            aria-invalid={invalid || undefined}
-            aria-describedby={describedBy || undefined}
-            onChange={(e) => onChange({ departure: e.target.value })}
-          />
+          <div className="input-action">
+            <input
+              id={id}
+              className="input"
+              type="datetime-local"
+              name="departure"
+              // A date that does not exist (a link with 2026-02-30) would make the browser warn: the field stays empty and the error says why.
+              value={parseLocal(values.departure) ? values.departure : ""}
+              readOnly={busy}
+              aria-invalid={invalid || undefined}
+              aria-describedby={describedBy || undefined}
+              onChange={(e) => onChange({ departure: e.target.value })}
+            />
+            <button type="button" className="btn btn--secondary input-action__btn" title={t("form.leaveNowName")} aria-disabled={disabledSubmit || undefined} onClick={() => !disabledSubmit && onLeaveNow()}>
+              {t("form.leaveNow")}
+            </button>
+          </div>
         )}
       </Field>
 
-      <Field field="tz" label={t("form.timeZone")} error={errors.tz}>
+      <Field field="tz" label={t("form.timeZone")} hint={t("form.timeZoneHint")} error={errors.tz}>
         {({ id, describedBy, invalid }) => (
           <div className="select-wrap">
             <select
@@ -157,6 +164,7 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
               aria-describedby={describedBy || undefined}
               onChange={(e) => onChange({ tz: e.target.value })}
             >
+              <option value="">{t("zone.auto")}</option>
               {zones.map((z) => (
                 <option key={z.value} value={z.value}>
                   {z.label}

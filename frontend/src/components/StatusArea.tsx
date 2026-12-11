@@ -1,5 +1,13 @@
-import { t } from "../i18n";
-import { AlertCircleIcon, InfoIcon, RotateCwIcon, SpinnerIcon } from "./icons";
+import { type MessageKey, t } from "../i18n";
+import { STAGES, type StageId } from "../lib/stages";
+import { AlertCircleIcon, CheckIcon, InfoIcon, RotateCwIcon, SpinnerIcon } from "./icons";
+
+const STAGE_KEY: Record<StageId, MessageKey> = {
+  places: "status.stagePlaces",
+  routes: "status.stageRoutes",
+  weather: "status.stageWeather",
+  alerts: "status.stageAlerts",
+};
 
 export interface StatusError {
   message: string;
@@ -13,12 +21,16 @@ interface Props {
   bootError: string | null;
   loading: boolean;
   slow: boolean;
+  /** Which step the loading card is on (timed on the page: the server answers once). */
+  stage: StageId;
+  /** Over 20 s: say so and offer to try again. */
+  verySlow: boolean;
   error: StatusError | null;
   onRetry(): void;
   onBootRetry(): void;
 }
 
-export function StatusArea({ liveMessage, bootSlow, bootError, loading, slow, error, onRetry, onBootRetry }: Props) {
+export function StatusArea({ liveMessage, bootSlow, bootError, loading, slow, stage, verySlow, error, onRetry, onBootRetry }: Props) {
   return (
     <div className="status-area">
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
@@ -62,20 +74,31 @@ export function StatusArea({ liveMessage, bootSlow, bootError, loading, slow, er
         <div className="loading-steps">
           <p className="loading-steps__title">{t("status.finding")}</p>
           <ol>
-            <li>
-              <SpinnerIcon size={16} />
-              <span>{t("status.stepRoutes")}</span>
-            </li>
-            <li className="is-waiting">
-              <span className="dot-wait" aria-hidden="true" />
-              <span>{t("status.stepCorridor")}</span>
-            </li>
+            {STAGES.map((st, i) => {
+              const at = STAGES.findIndex((x) => x.id === stage);
+              const state = i < at ? "done" : i === at ? "now" : "wait";
+              return (
+                <li key={st.id} className={state === "wait" ? "is-waiting" : state === "done" ? "is-done" : undefined} aria-current={state === "now" ? "step" : undefined}>
+                  {state === "now" ? <SpinnerIcon size={16} /> : state === "done" ? <CheckIcon size={16} /> : <span className="dot-wait" aria-hidden="true" />}
+                  <span>{t(STAGE_KEY[st.id])}</span>
+                </li>
+              );
+            })}
           </ol>
           <p className="loading-steps__usual">{t("status.usual")}</p>
           {slow ? <p className="loading-steps__slow">
               <InfoIcon size={14} />
               <span>{t("status.waking")}</span>
             </p> : null}
+          {verySlow ? (
+            <div className="loading-steps__slow loading-steps__slow--retry">
+              <p>{t("status.slow")}</p>
+              <button type="button" className="btn btn--secondary btn--sm" onClick={onRetry}>
+                <RotateCwIcon size={14} />
+                {t("status.slowRetry")}
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
 

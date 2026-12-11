@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { ApiError, createSequence, getConfig, getHeatmap, getPlan, getStops, isAbort } from "./api/client";
 import type { ConfigResponse, ExampleTrip, PlanResponse, RouteId } from "./api/types";
 import { AppFooter } from "./components/AppFooter";
-import { AlertsPanel } from "./components/AlertsPanel";
 import { AppHeader, DemoNote } from "./components/AppHeader";
 import { AppliedStrip, ChangeStrip } from "./components/ChangeStrip";
-import { CompareView, type CompareSource } from "./components/CompareView";
-import { DriverView } from "./components/DriverView";
-import { FleetBoard } from "./components/FleetBoard";
-import { HistoryDrawer } from "./components/HistoryDrawer";
+import { ConditionsStrip } from "./components/ConditionsStrip";
+import { UnitsSwitch } from "./components/UnitsSwitch";
+import type { CompareSource } from "./components/CompareView";
 import { LanguageSwitch } from "./components/LanguageSwitch";
 import { Toast } from "./components/Toast";
 import { WatchToggle } from "./components/WatchToggle";
@@ -27,6 +25,7 @@ import { SkipLinks } from "./components/SkipLinks";
 import { InfoNotes, StatusArea, type StatusError } from "./components/StatusArea";
 import { FIELD_ID, TripForm, type FormMode } from "./components/TripForm";
 import { TripSummary } from "./components/TripSummary";
+import { track } from "./lib/track";
 import { formatWeightText, weightForApi } from "./lib/weightInput";
 import { mergePlaces } from "./lib/stopPlaces";
 import { StopSearchStore, searchKey } from "./lib/stopSearch";
@@ -40,7 +39,12 @@ import { prepareGeometry } from "./lib/polyline";
 import { useCostAssumptions } from "./components/useCost";
 import { type ViewName, parseView, viewHref } from "./lib/view";
 import { tripWatchState } from "./lib/fleet";
-import { formatClockTime } from "./lib/time";
+import { formatClockTime, parseIso } from "./lib/time";
+import { type StageId, SLOW_AFTER_MS, stageAt } from "./lib/stages";
+import { canShift, leaveNowValue, shiftedDeparture } from "./lib/leaveNow";
+import { crossedStates } from "./lib/roads";
+import { localToUtcMs } from "./lib/zoneMath";
+import { useUnits } from "./state/useUnits";
 import { type AlertSource, useFeatures } from "./state/useFeatures";
 import { parseUrlState, planQuery, writeUrl } from "./lib/urlState";
 import { FIELD_ORDER, type FieldErrors, type FieldKey, type TripValues, firstInvalid, hasErrors, validateTrip } from "./lib/validation";
@@ -48,6 +52,13 @@ import { type ClientClock, browserZone, makeClock, makeOffsetClock, nextFullHour
 import { warningText } from "./lib/reasonText";
 import type { MapController, Insets } from "./map/mapController";
 import { HeatmapDataError, prepareHeatmap } from "./map/heatRaster";
+
+/* The secondary views and drawers are separate chunks: the planner, which every visit starts on, stays light. */
+const AlertsPanel = lazy(() => import("./components/AlertsPanel").then((m) => ({ default: m.AlertsPanel })));
+const CompareView = lazy(() => import("./components/CompareView").then((m) => ({ default: m.CompareView })));
+const DriverView = lazy(() => import("./components/DriverView").then((m) => ({ default: m.DriverView })));
+const FleetBoard = lazy(() => import("./components/FleetBoard").then((m) => ({ default: m.FleetBoard })));
+const HistoryDrawer = lazy(() => import("./components/HistoryDrawer").then((m) => ({ default: m.HistoryDrawer })));
 
 /* Basemap: OpenStreetMap tiles (no API key), toned down in CSS so the weather is the only color on the map.
    VITE_TILE_URL switches provider; VITE_TILE_LABELS_URL adds a labels-only layer drawn above the heatmap (off by default).
@@ -60,7 +71,7 @@ const attributionHtml = (): string =>
 
 const WIDE = "(min-width: 900px)";
 const DOCK_HEIGHT_ESTIMATE = 200;
-const retryable = new Set(["upstream_error", "upstream_timeout", "internal_error", "network"]);
+const retryable = new Set(["upstream_error", "upstream_timeout", "upstream_limited", "internal_error", "network"]);
 const FIELD_ERROR_CODES = new Set(["validation_error", "location_not_found", "same_location", "too_many_checkpoints"]);
 
 /* ---------------- plan state ---------------- */
@@ -93,7 +104,7 @@ function defaultValues(): TripValues {
     origin: "",
     destination: "",
     departure: "",
-    tz: browserZone() ?? "America/Denver",
+    tz: "", // automatic: the departure is read on the origin's clock
     weight: formatWeightText("35000"),
     interval: "25",
     scenario: "live",
@@ -134,13 +145,17 @@ export default function App() {
   const legendRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const planSeq = useRef(createSequence());
+  const planRef = useRef<PlanResponse | null>(null);
   const heatSeq = useRef(createSequence());
   const planAbort = useRef<AbortController | null>(null);
   const heatAbort = useRef<AbortController | null>(null);
   const selectedRef = useRef<RouteId | null>(null);
   const reduced = useMemo(prefersReducedMotion, []);
+  /** What was last sent (the form may have moved on since). */
+  const submitted = useRef<TripValues | null>(null);
 
   const locale = useLocale();
+  const units = useUnits();
   const serverErrors = useRef<ApiError | null>(null);
   const [config, setConfig] = useState<ConfigResponse | null>(null);
   const [bootError, setBootError] = useState(false);
@@ -155,6 +170,13 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<RouteId | null>(null);
   const [editing, setEditing] = useState(false);
   const [slow, setSlow] = useState(false);
+  const [stage, setStage] = useState<StageId>("places");
+  const [verySlow, setVerySlow] = useState(false);
+  /** The departure the form was given by default: while it is untouched and the zone is automatic, it is read on the browser's clock. */
+  const defaultDeparture = useRef<string | null>(null);
+  /** The submitted plan was read on a stand-in clock (UTC, or the browser's): once the origin's zone is known the form is rewritten in it. */
+  const autoZone = useRef(false);
+  const [tick, setTick] = useState(0);
   const [liveMessage, setLiveMessage] = useState("");
   const [openCp, setOpenCp] = useState<{ routeId: RouteId; index: number } | null>(null);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
@@ -179,6 +201,12 @@ export default function App() {
   const features = useFeatures({ now: appNow, fetchPlan: getPlan, announce, onReview: setAlertsFor });
   const { onPlanShown } = features;
   const view = route.view;
+
+  /* ---- anonymous usage metrics (no-ops unless VITE_METRICS_URL is set; never any place or text) ---- */
+  useEffect(() => track("page_view"), []);
+  useEffect(() => (view === "fleet" ? track("fleet_opened") : view === "driver" ? track("driver_opened") : undefined), [view]);
+  useEffect(() => (historyOpen ? track("history_opened") : undefined), [historyOpen]);
+  useEffect(() => (compare ? track("compare_opened") : undefined), [compare]);
 
   /* ---- boot: config ---- */
   useEffect(() => {
@@ -241,6 +269,14 @@ export default function App() {
       dispatchPlan({ type: "success", data });
       setEditing(false);
       setShownQuery(query);
+      if (!fromWatch && autoZone.current) {
+        // The trip was read on a stand-in clock: now that the origin's zone is known, the form and the link say it on that clock.
+        autoZone.current = false;
+        defaultDeparture.current = null;
+        const local = { tz: "", departure: data.request.departure_local };
+        setValues((v) => ({ ...v, ...local }));
+        if (submitted.current) writeUrl({ ...submitted.current, ...local });
+      }
       const n = data.routes.length;
       const blocked = data.warnings.some((w) => w.code === "no_safe_route");
       announce(`${tp("app.routesFound", n)} ${t("app.recommendedIs", { id: rec })}${blocked ? ` ${t("app.noSafeRoute")}` : ""}`);
@@ -260,16 +296,25 @@ export default function App() {
       planAbort.current = ctrl;
       const id = planSeq.current.next();
       dispatchPlan({ type: "start" });
+      track("plan_submitted");
+      const t0 = performance.now();
       setSlow(false);
+      setVerySlow(false);
+      setStage("places");
+      const startedAt = performance.now();
       const slowTimer = window.setTimeout(() => setSlow(true), 10_000);
+      const verySlowTimer = window.setTimeout(() => setVerySlow(true), SLOW_AFTER_MS);
+      const stageTimer = window.setInterval(() => setStage(stageAt(performance.now() - startedAt)), 500);
       getPlan(planQuery(v), ctrl.signal)
         .then((data) => {
           if (!planSeq.current.isCurrent(id)) return;
+          track("plan_ok", { ms: performance.now() - t0, routes: data.routes.length });
           showPlan(data, planQuery(v), false);
         })
         .catch((e: unknown) => {
           if (isAbort(e) || !planSeq.current.isCurrent(id)) return;
           const err = e instanceof ApiError ? e : new ApiError("internal_error", "");
+          track("plan_error", { error: err.code.toLowerCase().replace(/[^a-z_]/g, "_"), ms: performance.now() - t0 });
           const hasFields = Object.keys(err.fields).length > 0;
           if (FIELD_ERROR_CODES.has(err.code) && hasFields) {
             serverErrors.current = err;
@@ -283,16 +328,27 @@ export default function App() {
           }
           dispatchPlan({ type: "fail", error: { get message() { return errorMessage(err); }, retry: retryable.has(err.code) } });
         })
-        .finally(() => window.clearTimeout(slowTimer));
+        .finally(() => {
+          window.clearTimeout(slowTimer);
+          window.clearTimeout(verySlowTimer);
+          window.clearInterval(stageTimer);
+        });
     },
     [showPlan],
   );
 
+  /**
+   * Find routes. `stand` reads the departure on a clock other than the form's: "Leave now" before the origin's zone is
+   * known (UTC), and an untouched default departure with the automatic zone (the browser's). Either way the instant is
+   * right, and once the plan arrives the form is rewritten on the origin's clock.
+   */
   const submit = useCallback(
-    (v: TripValues) => {
+    (v: TripValues, stand?: { tz: string; departure: string }) => {
       const clock = clockRef.current;
       if (!clock) return;
-      const errs = validateTrip(v, clock.now());
+      const untouched = v.tz === "" && v.departure === defaultDeparture.current;
+      const sent: TripValues = stand ? { ...v, ...stand } : untouched ? { ...v, tz: browserZone() ?? "UTC" } : v;
+      const errs = validateTrip(sent, clock.now());
       serverErrors.current = null;
       setErrors(errs);
       if (hasErrors(errs)) {
@@ -301,8 +357,10 @@ export default function App() {
         if (first) window.setTimeout(() => focusField(first), 0);
         return;
       }
-      writeUrl(v);
-      runPlan(v);
+      autoZone.current = Boolean(stand) || untouched;
+      submitted.current = sent;
+      writeUrl(sent);
+      runPlan(sent);
     },
     [runPlan],
   );
@@ -317,9 +375,11 @@ export default function App() {
       submit(fromUrl);
       return;
     }
+    const first = nextFullHour(clock.now(), values.tz || browserZone() || "America/Denver");
+    defaultDeparture.current = values.departure ? null : first;
     setValues((v) => ({
       ...v,
-      departure: v.departure || nextFullHour(clock.now(), v.tz),
+      departure: v.departure || first,
       interval: String(config.default_interval_mi),
       weight: weightForApi(v.weight) === "35000" ? formatWeightText(String(config.weight_lb.default)) : v.weight,
     }));
@@ -395,8 +455,48 @@ export default function App() {
         departure: nextFullHour(clock.now(), ex.tz),
       };
       setValues(next);
+      track("example_clicked", { example: ex.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24) });
       setRunningExample(ex.label);
       setHoverExample(null);
+      submit(next);
+    },
+    [submit, values],
+  );
+
+  /** "Leave now": now, rounded up to 5 minutes, on the chosen zone's clock (UTC when the zone is automatic: see `submit`). */
+  const onLeaveNow = useCallback(() => {
+    const clock = clockRef.current;
+    if (!clock) return;
+    track("leave_now");
+    const now = leaveNowValue(clock.now(), values.tz);
+    defaultDeparture.current = null;
+    setRunningExample(null);
+    submit(values, { tz: now.zone, departure: now.departure });
+  }, [submit, values]);
+
+  /** "+2 h / +6 h": the same trip, leaving later; written on the origin's clock. */
+  const onShift = useCallback(
+    (hours: number) => {
+      const plan0 = planRef.current;
+      if (!plan0) return;
+      const departure = shiftedDeparture(Date.parse(plan0.request.departure_utc), hours, plan0.request.tz);
+      const next: TripValues = { ...values, tz: "", departure };
+      defaultDeparture.current = null;
+      setValues(next);
+      setRunningExample(null);
+      submit(next);
+    },
+    [submit, values],
+  );
+
+  /** The user picked another place with the same name ("Springfield, MO"): plan the trip again with it. */
+  const onPickPlace = useCallback(
+    (which: "origin" | "destination", query: string) => {
+      const plan0 = planRef.current;
+      const next: TripValues = { ...values, [which]: query, ...(plan0 ? { tz: "", departure: plan0.request.departure_local } : {}) };
+      defaultDeparture.current = null;
+      setValues(next);
+      setRunningExample(null);
       submit(next);
     },
     [submit, values],
@@ -442,7 +542,9 @@ export default function App() {
         const legendW = legendRef.current?.offsetWidth ?? 0;
         // The dock is still hidden or in its short loading layout when a plan is first drawn: reserve its full height.
         const dockH = Math.max(dockRef.current?.offsetHeight ?? 0, DOCK_HEIGHT_ESTIMATE);
-        return { topLeft: [legendW + 24, 24], bottomRight: [24, dockH + 48] };
+        // The conditions strip floats at the top right of the map: the route is fitted below it.
+        const stripH = document.querySelector<HTMLElement>(".cstrip")?.offsetHeight ?? 0;
+        return { topLeft: [legendW + 24, stripH > 0 ? stripH + 32 : 24], bottomRight: [24, dockH + 48] };
       },
       onRouteClick: (id: RouteId) => {
         setSelectedId(id);
@@ -459,6 +561,7 @@ export default function App() {
   );
 
   const data = plan.data;
+  planRef.current = data;
   const hasResults = data !== null;
   const firstLoad = plan.status === "loading" && !hasResults;
   const mode: FormMode = !config ? "booting" : plan.status === "loading" ? (hasResults ? "busy-replan" : "busy-first") : "idle";
@@ -502,6 +605,22 @@ export default function App() {
     document.querySelector('meta[name="description"]')?.setAttribute("content", t("meta.description"));
   }, [locale]);
 
+  /* ---- the unit system changed: the map's route labels and pass names are written again ---- */
+  const shownUnits = useRef(units);
+  useEffect(() => {
+    if (shownUnits.current === units) return;
+    shownUnits.current = units;
+    mapRef.current?.relabel(attributionHtml());
+  }, [units]);
+
+  /* ---- the age of the forecast moves on while the page is open ---- */
+  useEffect(() => {
+    if (!data) return;
+    const timer = window.setInterval(() => setTick((x) => x + 1), 30_000);
+    return () => window.clearInterval(timer);
+  }, [data]);
+  void tick;
+
   /* ---- the language changed: the map's own texts, and the form errors already on screen ---- */
   const valuesRef = useRef(values);
   valuesRef.current = values;
@@ -527,7 +646,7 @@ export default function App() {
     if (config?.mode === "fixture") out.push(t("app.demoMode"));
     else if (data?.meta.weather_source === "synthetic") out.push(t("app.demoStorm"));
     for (const w of data?.warnings ?? []) {
-      if (w.code === "fewer_than_three_routes" || w.code === "weather_gap_filled") out.push(warningText(w));
+      if (w.code === "fewer_than_three_routes" || w.code === "weather_gap_filled" || w.code === "outside_us") out.push(warningText(w));
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the notes are written in the active language
@@ -548,7 +667,10 @@ export default function App() {
 
   const navigate = useCallback(
     (next: ViewName, tripId?: string) => {
-      const trip = tripId ?? (next === "driver" ? tripForDriver() : undefined);
+      let trip = tripId ?? (next === "driver" ? tripForDriver() : undefined);
+      // The Driver view of the plan that is on screen opens it, instead of asking for one more click: the plan
+      // goes on the board (as "Add the plan on screen and open it" would do) and is opened.
+      if (next === "driver" && !trip && data && shownQuery) trip = features.fleet.addCurrent(data, shownQuery);
       if (next === "driver" && trip) lastDriverTrip.current = trip;
       const search = next === "planner" ? (shownQuery ? `?${shownQuery}` : "") : viewHref(next, trip ? { trip } : {});
       window.history.pushState(null, "", `${window.location.pathname}${search}`);
@@ -556,7 +678,7 @@ export default function App() {
       setRoute(parseView(next === "planner" ? "" : search));
       window.scrollTo({ top: 0, behavior: "auto" });
     },
-    [shownQuery, tripForDriver, view],
+    [data, features.fleet.addCurrent, shownQuery, tripForDriver, view],
   );
 
   useEffect(() => {
@@ -573,7 +695,15 @@ export default function App() {
       return;
     }
     const id = view === "fleet" ? "fleet-title" : view === "driver" ? "driver-title" : "results-headline";
-    window.setTimeout(() => document.getElementById(id)?.focus({ preventScroll: true }), 0);
+    // The fleet and driver views load as separate chunks: ask again until the heading exists (at most 3 seconds).
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const node = document.getElementById(id);
+      tries += 1;
+      if (node) node.focus({ preventScroll: true });
+      if (node || tries > 60) window.clearInterval(timer);
+    }, 50);
+    return () => window.clearInterval(timer);
   }, [view, route.trip]);
 
   /** Run a saved query (history, fleet "Open", an update that is no longer in memory) in the planner. */
@@ -590,6 +720,27 @@ export default function App() {
     },
     [navigate, submit, view],
   );
+
+  /**
+   * Refresh the forecast of the trip on screen: the same query, asked again. A departure that has already gone by is moved
+   * to now (a forecast hours old for a departure in the past would be refused as "in the past").
+   */
+  const onRefresh = useCallback(() => {
+    const clock = clockRef.current;
+    const plan0 = planRef.current;
+    if (!clock || !plan0 || !shownQuery) return;
+    const v = parseUrlState(`?${shownQuery}`);
+    if (!v) return;
+    const departureMs = localToUtcMs(v.departure, v.tz || plan0.request.tz);
+    if (departureMs !== null && departureMs < clock.now() - 30 * 60_000) {
+      const now = leaveNowValue(clock.now(), v.tz);
+      setRunningExample(null);
+      setValues(v);
+      submit(v, { tz: now.zone, departure: now.departure });
+      return;
+    }
+    openQuery(shownQuery);
+  }, [openQuery, shownQuery, submit]);
 
   const watchState = features.watch.state;
   const watchedHere = hasResults && watchState !== null && watchState.query === shownQuery;
@@ -636,6 +787,7 @@ export default function App() {
   const overlays = (
     <>
       {historyOpen ? (
+        <Suspense fallback={null}>
         <HistoryDrawer
           entries={features.history.entries}
           writable={features.history.writable}
@@ -649,9 +801,18 @@ export default function App() {
           onAnnounce={announce}
           onClose={() => setHistoryOpen(false)}
         />
+        </Suspense>
       ) : null}
-      {compare ? <CompareView source={compare} costOf={costOfRoute} onClose={() => setCompare(null)} /> : null}
-      {alertsProps ? <AlertsPanel {...alertsProps} onClose={() => setAlertsFor(null)} /> : null}
+      {compare ? (
+        <Suspense fallback={null}>
+          <CompareView source={compare} costOf={costOfRoute} onClose={() => setCompare(null)} />
+        </Suspense>
+      ) : null}
+      {alertsProps ? (
+        <Suspense fallback={null}>
+          <AlertsPanel {...alertsProps} onClose={() => setAlertsFor(null)} />
+        </Suspense>
+      ) : null}
       {features.toast ? (
         <Toast
           toast={features.toast}
@@ -673,6 +834,7 @@ export default function App() {
       planQuery={shownQuery}
       onNavigate={(v) => navigate(v)}
       onHistory={() => setHistoryOpen(true)}
+      units={<UnitsSwitch onAnnounce={announce} />}
     >
       <LanguageSwitch onAnnounce={announce} />
     </AppHeader>
@@ -686,6 +848,7 @@ export default function App() {
           {header}
           {demo ? <DemoNote /> : null}
           <main className="page">
+            <Suspense fallback={null}>
             {view === "fleet" ? (
               <FleetBoard
                 trips={features.fleet.trips}
@@ -697,7 +860,7 @@ export default function App() {
                 costOf={costOfPlan}
                 canAddCurrent={hasResults && shownQuery !== null}
                 canLoadSample={config !== null}
-                onLoadSample={() => config && void features.fleet.loadSample(config.examples, clockRef.current?.now() ?? appNow(), config.default_interval_mi)}
+                onLoadSample={() => config && (track("sample_fleet_loaded"), void features.fleet.loadSample(config.examples, clockRef.current?.now() ?? appNow(), config.default_interval_mi))}
                 onAddCurrent={() => data && shownQuery && features.fleet.addCurrent(data, shownQuery)}
                 onRefreshAll={() => void features.fleet.refreshAll()}
                 onRefreshOne={(id) => void features.fleet.refreshOne(id)}
@@ -727,8 +890,9 @@ export default function App() {
                 onPlan={() => navigate("planner")}
               />
             )}
+            </Suspense>
           </main>
-          <StatusArea liveMessage={liveMessage} bootSlow={false} bootError={null} loading={false} slow={false} error={null} onRetry={() => undefined} onBootRetry={() => undefined} />
+          <StatusArea liveMessage={liveMessage} bootSlow={false} bootError={null} loading={false} slow={false} stage="places" verySlow={false} error={null} onRetry={() => undefined} onBootRetry={() => undefined} />
           <AppFooter attribution={locale === "en" ? config?.attribution ?? t("footer.attribution") : t("footer.attribution")} />
         </div>
         {overlays}
@@ -744,7 +908,14 @@ export default function App() {
         {demo ? <DemoNote /> : null}
 
         {hasResults && data ? (
-          <TripSummary request={data.request} editing={editing} onToggleEdit={onToggleEdit} />
+          <TripSummary
+            request={data.request}
+            editing={editing}
+            onToggleEdit={onToggleEdit}
+            shifts={[2, 6].filter((h) => canShift(parseIso(data.request.departure_utc), h, appNow()))}
+            onShift={onShift}
+            onPickPlace={onPickPlace}
+          />
         ) : null}
         {watchedHere && watchState?.pending ? (
           <div className="strip-slot">
@@ -772,6 +943,7 @@ export default function App() {
                 setRunningExample(null);
                 submit(values);
               }}
+              onLeaveNow={onLeaveNow}
             />
           </div>
         ) : null}
@@ -782,6 +954,8 @@ export default function App() {
           bootError={bootError ? t("app.bootError") : null}
           loading={firstLoad || plan.status === "loading"}
           slow={slow}
+          stage={stage}
+          verySlow={verySlow}
           error={plan.error}
           onRetry={() => submit(values)}
           onBootRetry={() => setBootNonce((n) => n + 1)}
@@ -830,6 +1004,7 @@ export default function App() {
         ) : null}
 
         <div className={hasResults ? "map-section map-section--results" : "map-section"}>
+          {hasResults && data ? <ConditionsStrip plan={data} route={selectedRoute ?? data.routes.find((r) => r.id === data.recommendation.route_id) ?? null} nowMs={appNow()} refreshing={plan.status === "loading"} onRefresh={onRefresh} tucked={openCp !== null} /> : null}
           {hasResults ? <MapLegend legendRef={legendRef} cellMi={heat.prepared && heat.prepared.spacingMi > 0 ? Math.round(heat.prepared.spacingMi) : null} /> : null}
           <MapView
             mapRef={mapRef}
@@ -882,7 +1057,7 @@ export default function App() {
         <InfoNotes notes={notes} />
 
         {hasResults ? <AssumptionsNote /> : null}
-        <AppFooter attribution={locale === "en" ? config?.attribution ?? t("footer.attribution") : t("footer.attribution")} />
+        <AppFooter attribution={locale === "en" ? config?.attribution ?? t("footer.attribution") : t("footer.attribution")} states={data ? crossedStates(data.routes) : []} />
       </div>
       {hasResults && data ? <PrintSheet plan={data} routeId={selectedId} demo={Boolean(demo)} /> : null}
       {overlays}

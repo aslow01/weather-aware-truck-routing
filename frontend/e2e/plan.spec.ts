@@ -73,7 +73,7 @@ test.describe("plan", () => {
     await expect(page.locator("#results-headline")).toBeVisible();
     expect(page.url()).toContain(CANONICAL_URL);
     await page.getByRole("button", { name: "Edit trip" }).click();
-    await expect(page.getByLabel("Time zone (for departure and all times shown)")).toHaveValue("America/Denver");
+    await expect(page.getByLabel("Departure time zone")).toHaveValue("America/Denver");
     await expect(page.getByLabel("Load weight")).toHaveValue("35,000");
     await expect(page.getByLabel("25 mi")).toBeChecked();
   });
@@ -87,7 +87,7 @@ test.describe("plan", () => {
     await expect(page.locator(".tag--recommended")).toHaveCount(1);
     await expect(page.locator(".banner__reason")).not.toBeEmpty();
     await expect(page.getByText(/^From\s*Denver/)).toBeVisible();
-    await expect(page.getByText(/Departs .* \(America\/Denver\)/)).toBeVisible();
+    await expect(page.getByText(/Departs .*MST/)).toBeVisible();
     await expect(page.locator("path.route-line")).toHaveCount(n);
     await expect(page.locator(".route-label")).toHaveCount(n);
     const counts = await page.locator("article.card").evaluateAll((els) =>

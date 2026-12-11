@@ -112,6 +112,8 @@ export function errorMessage(err: ApiError): string {
       return t("api.beyondForecast");
     case "upstream_error":
       return t("api.upstreamError", { service: service ? t(service) : t("api.service.generic") });
+    case "upstream_limited":
+      return t("api.upstreamLimited", { service: service ? t(service) : t("api.service.generic") });
     case "upstream_timeout":
       return t("api.upstreamTimeout", { service: service ? t(service) : t("api.service.generic") });
     case "fixture_missing":

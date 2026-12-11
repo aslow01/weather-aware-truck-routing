@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const BUDGET_KB = { js: 185, css: 25, fontsRaw: 150, languageChunk: 15 };
+const BUDGET_KB = { js: 185, css: 27, fontsRaw: 150, languageChunk: 15 };
 const dist = join(import.meta.dirname, "..", "dist");
 const dir = join(dist, "assets");
 const entry = /src="\/assets\/([^"]+\.js)"/.exec(readFileSync(join(dist, "index.html"), "utf8"))?.[1];

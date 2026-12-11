@@ -142,3 +142,36 @@ function parse(line: string): string[] {
   out.push(cur);
   return out;
 }
+
+describe("checkpointsCsv, the road and weather columns", () => {
+  const lines = checkpointsCsv(plan).split("\r\n");
+  const header = lines[0]!.split(",");
+  const col = (row: string, name: string) => row.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)[header.indexOf(name)];
+
+  it("adds the weather, the elevation, the pass, the forecast age and the advisories at the end", () => {
+    expect(header.slice(-9)).toEqual(["temp_f", "feels_like_f", "condition", "visibility_mi", "precip_probability", "elevation_ft", "high_point", "forecast_lead", "advisories"]);
+  });
+  it("writes the values as the API gives them (°F, miles, feet), whatever the page shows", () => {
+    const row = lines.find((l) => l.startsWith("A,") && col(l, "checkpoint") === "4")!;
+    expect(col(row, "temp_f")).toBe("24");
+    expect(col(row, "feels_like_f")).toBe("17");
+    expect(col(row, "condition")).toBe("snow_heavy");
+    expect(col(row, "visibility_mi")).toBe("8.2");
+    expect(col(row, "elevation_ft")).toBe("5367");
+    expect(col(row, "forecast_lead")).toBe("normal");
+  });
+  it("names a pass, and an unnamed one is still marked", () => {
+    const row = lines.find((l) => l.startsWith("A,") && col(l, "high_point") !== "")!;
+    expect(col(row, "high_point")).toBe("high point");
+    expect(col(row, "elevation_ft")).toBe("8031");
+  });
+  it("lists the advisories that cover a checkpoint's mile", () => {
+    const withAdvisory = lines.filter((l) => l && col(l, "advisories") !== "");
+    expect(withAdvisory.length).toBeGreaterThan(0);
+    expect(withAdvisory.some((l) => /(NWS|Demo) High Wind Warning/.test(l))).toBe(true);
+  });
+  it("writes each checkpoint's time on its own zone's clock and names the zone", () => {
+    const rows = lines.slice(1).filter(Boolean);
+    expect(rows.every((r) => col(r, "time_zone") === "America/Denver")).toBe(true);
+  });
+});

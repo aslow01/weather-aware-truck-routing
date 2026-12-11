@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { t } from "../i18n";
+import { formatMilesWhole } from "../lib/format";
 import { ChevronDownIcon, XIcon } from "./icons";
 
 export function MapLegend({ legendRef, cellMi = null }: { legendRef: Ref<HTMLDivElement>; cellMi?: number | null }) {
@@ -24,7 +25,7 @@ export function MapLegend({ legendRef, cellMi = null }: { legendRef: Ref<HTMLDiv
             </button>
           </div>
           <p className="legend__text">{t("legend.dots")}</p>
-          <p className="legend__text">{cellMi ? t("legend.heatmapCells", { mi: cellMi }) : t("legend.heatmap")}</p>
+          <p className="legend__text">{cellMi ? t("legend.heatmapCells", { size: formatMilesWhole(cellMi) }) : t("legend.heatmap")}</p>
         </section>
       ) : (
         <button id="legend-toggle" type="button" className="legend__show" onClick={() => { toggled.current = true; setShown(true); }}>

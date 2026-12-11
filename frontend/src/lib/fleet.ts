@@ -4,8 +4,12 @@
  * kept in this browser. Pure functions; the board component owns fetching and rendering.
  */
 import type { ExampleTrip, RiskLevel } from "../api/types";
+import { type ChipKind, routeChips } from "./advisories";
+import { formatTemp } from "./format";
 import { historyId } from "./history";
 import { levelScore } from "./risk";
+import { conditionLabel, conditionRank } from "./weatherText";
+import { t } from "../i18n";
 import { type PlanSnapshot, isPlanSnapshot, recommendedRoute, worstLevel } from "./snapshot";
 import { type JsonStore, type KeyValueStorage, createJsonStore, isRecord } from "./store";
 import { HOUR_MS, localToUtcMs, nextFullHour, utcToLocalString } from "./time";
@@ -27,6 +31,33 @@ export interface FleetTrip {
   snapshot: PlanSnapshot;
   /** Present while the trip is watched; its baseline is `snapshot`. */
   watch: WatchMeta | null;
+}
+
+/** The kinds of advisory on the recommended route (NWS alerts first, then ice, then gusts), once each, with how many there are. */
+export function fleetAdvisories(s: PlanSnapshot): { kinds: ChipKind[]; count: number } {
+  const route = recommendedRoute(s);
+  if (!route) return { kinds: [], count: 0 };
+  const chips = routeChips(route, s.tz);
+  const kinds = (["nws", "ice", "gusts"] as const).filter((k) => chips.some((c) => c.kind === k));
+  return { kinds, count: chips.length };
+}
+
+/** `Coldest 22°F · Heavy snow` over the recommended route; null for a trip saved before the weather detail existed. */
+export function fleetGlance(s: PlanSnapshot): string | null {
+  const route = recommendedRoute(s);
+  if (!route) return null;
+  let coldest: number | null = null;
+  let worst: ReturnType<typeof conditionRank> = -1;
+  let worstKey: NonNullable<(typeof route.checkpoints)[number]["condition"]> | null = null;
+  for (const c of route.checkpoints) {
+    if (typeof c.temp_f === "number" && (coldest === null || c.temp_f < coldest)) coldest = c.temp_f;
+    if (c.condition && conditionRank(c.condition) > worst) {
+      worst = conditionRank(c.condition);
+      worstKey = c.condition;
+    }
+  }
+  const parts = [coldest === null ? null : t("weather.coldest", { temp: formatTemp(coldest) }), worstKey ? conditionLabel(worstKey) : null].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 export function newTrip(snapshot: PlanSnapshot, truck: string, driver: string, sample: boolean): FleetTrip {

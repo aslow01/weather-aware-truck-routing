@@ -17,6 +17,7 @@ from ..domain.geometry import (
     haversine_mi,
     revisit_fraction,
     shared_fraction,
+    shared_start_mi,
 )
 from ..domain.models import Place, RouteGeometry
 from ..domain.sampling import parse_route
@@ -35,7 +36,9 @@ MIN_ROUTE_MI = 1.0
 MAX_ROUTE_MI = 3000.0
 MAX_TIME_RATIO = 1.5  # reasonable-time filter: compared on trip time with Hours-of-Service stops
 MAX_REVISIT_FRACTION = 0.03  # spur filter
-MIN_SHARED_FRACTION = 0.80  # distinctness filter
+MIN_SHARED_FRACTION = 0.70  # distinctness filter: an option this much like another is not a new choice
+MIN_NUMBERED_SHARE = 0.50  # an alternative needs at least this much of its miles on numbered highways
+MIN_SHARED_START_MI = 10.0  # a shared start shorter than this is just leaving the city
 WANTED_ROUTES = 3
 
 # (fraction of the primary length, side, offset factor k)
@@ -70,11 +73,52 @@ def _check_snap(response: RouteResponse, trip: TripRequest) -> None:
         raise NoRoadNear(far)
 
 
-def _no_segment(trip: TripRequest, error: NoSegment) -> NoRoadNear:
+def _plausible_in_north_america(place: Place) -> bool:
+    return 14.0 <= place.lat <= 72.0 and -180.0 <= place.lon <= -50.0
+
+
+def _no_segment(trip: TripRequest, error: NoSegment, origin: Place, destination: Place) -> NoRoadNear:
     which = {0: "origin", 1: "destination"}
-    names = [which[i] for i in error.indexes if i in which] or ["origin", "destination"]
+    names = [which[i] for i in error.indexes if i in which]
+    if not names:
+        # The router did not say which end it refused (it does not for coordinates like 0,0). Blame the
+        # end that is not on this continent; only when both look fine, or neither does, blame both.
+        far = [
+            n
+            for n, p in (("origin", origin), ("destination", destination))
+            if not _plausible_in_north_america(p)
+        ]
+        names = far if len(far) == 1 else ["origin", "destination"]
     inputs = {"origin": trip.origin, "destination": trip.destination}
     return NoRoadNear({n: (inputs[n].query, inputs[n].coords is not None) for n in names})
+
+
+def _on_numbered_roads(candidate: RouteGeometry) -> bool:
+    """Alternatives that leave the Interstate, US and state routes for county and farm roads are dropped.
+
+    The public OSRM server only has a car profile, so it happily sends a truck over a farm road to make a
+    "different" route. Judged on the step references; a route without steps is not judged.
+    """
+    share = candidate.numbered_share
+    return share is None or share >= MIN_NUMBERED_SHARE
+
+
+def shared_starts(routes: tuple[RouteGeometry, ...]) -> list[tuple[int, float] | None]:
+    """For each route, the earlier route it follows longest from the start and for how many miles.
+
+    `None` for the first route and for a split within the first 10 miles. The index is the position in
+    `routes` of the route that is followed.
+    """
+    indexes = [corridor_cells(r.coords, r.cum_mi) for r in routes]
+    result: list[tuple[int, float] | None] = []
+    for position, route in enumerate(routes):
+        best: tuple[int, float] | None = None
+        for other in range(position):
+            miles = shared_start_mi(route.coords, route.cum_mi, indexes[other])
+            if miles >= MIN_SHARED_START_MI and (best is None or miles > best[1]):
+                best = (other, miles)
+        result.append(best)
+    return result
 
 
 def _try_accept(
@@ -90,6 +134,8 @@ def _try_accept(
         return False
     if revisit_fraction(candidate.coords, candidate.cum_mi) > MAX_REVISIT_FRACTION:
         return False
+    if accepted and not _on_numbered_roads(candidate):
+        return False
     for index in indexes:
         if shared_fraction(candidate.coords, candidate.cum_mi, index) >= MIN_SHARED_FRACTION:
             return False
@@ -104,7 +150,7 @@ def find_routes(trip: TripRequest, origin: Place, destination: Place, router, de
     try:
         response = router.route(points, True, deadline)
     except NoSegment as error:
-        raise _no_segment(trip, error) from None
+        raise _no_segment(trip, error, origin, destination) from None
     _check_snap(response, trip)
 
     parsed = [parse_route(raw, max_speed_mph=cap) for raw in response.routes]

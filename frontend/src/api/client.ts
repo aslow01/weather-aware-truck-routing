@@ -1,3 +1,4 @@
+import { withOriginZone } from "../lib/planZone";
 import type { ApiErrorBody, ConfigResponse, ErrorCode, FieldData, HeatmapResponse, PlanResponse, StopNeed, StopsResponse } from "./types";
 
 export const MSG_NETWORK = "Cannot reach the server. Check your connection and try again.";
@@ -87,7 +88,9 @@ export async function getJson<T>(path: string, signal?: AbortSignal, timeoutMs =
 }
 
 export const getConfig = (signal?: AbortSignal) => getJson<ConfigResponse>("/api/config", signal);
-export const getPlan = (query: string, signal?: AbortSignal) => getJson<PlanResponse>(`/api/plan?${query}`, signal);
+/** The plan, with its times on the origin's clock (see `withOriginZone`): every screen reads one zone for "the trip". */
+export const getPlan = async (query: string, signal?: AbortSignal): Promise<PlanResponse> =>
+  withOriginZone(await getJson<PlanResponse>(`/api/plan?${query}`, signal));
 /** `heatmapQuery` is `plan.heatmap_query`, appended verbatim. */
 export const getHeatmap = (heatmapQuery: string, signal?: AbortSignal) =>
   getJson<HeatmapResponse>(`/api/heatmap?${heatmapQuery}`, signal);

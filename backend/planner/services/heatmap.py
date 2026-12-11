@@ -12,7 +12,7 @@ from ..clients.open_meteo import cell_of
 from ..domain.heatmap import FRAMES, HeatmapFrames, build_lattice, heatmap_start, pack_frames
 from ..validation import TripRequest
 from .alternatives import cached_routes
-from .common import iso_dt, iso_ts, normalized_trip, resolve_places, with_cached_timings
+from .common import iso_dt, iso_ts, normalized_trip, resolve_places, resolve_trip_zone, with_cached_timings
 
 STEP_S = 3600
 
@@ -25,6 +25,7 @@ def build_heatmap(trip: TripRequest, clients: Clients, deadline: Deadline) -> di
         return with_cached_timings(cached, started)
 
     origin, destination = resolve_places(trip, clients.geocoder, deadline)
+    trip = resolve_trip_zone(trip, origin, clients, deadline)
     route_set = cached_routes(trip, origin, destination, clients, deadline)
     lattice = build_lattice(route_set.routes)
     t_routing = time.perf_counter()

@@ -1,0 +1,28 @@
+{
+ "features": [
+  {
+   "properties": {
+    "stationIdentifier": "KFLG",
+    "name": "Flagstaff Pulliam Airport"
+   }
+  },
+  {
+   "properties": {
+    "stationIdentifier": "AZT05",
+    "name": "I-40 @ Roirdan Overpass"
+   }
+  },
+  {
+   "properties": {
+    "stationIdentifier": "F1362",
+    "name": "AL3A Flagstaff"
+   }
+  },
+  {
+   "properties": {
+    "stationIdentifier": "AU373",
+    "name": "WX7FGZ-6 Snowbowl"
+   }
+  }
+ ]
+}

@@ -9,17 +9,31 @@ from typing import Any
 
 from django.conf import settings
 
-from .base import Clock, FrozenClock, Geocoder, Router, StopsProvider, SystemClock, WeatherProvider
+from .base import (
+    Clock,
+    ElevationProvider,
+    FrozenClock,
+    Geocoder,
+    PassNameProvider,
+    Router,
+    StopsProvider,
+    SystemClock,
+    WeatherProvider,
+)
+from .demo_alerts import DemoNwsTransport
 from .fixtures import (
+    FixtureElevationTransport,
     FixtureGeocodeTransport,
+    FixtureNwsTransport,
     FixtureOsrmTransport,
     FixtureOverpassTransport,
     load_seeds,
 )
 from .nominatim import CachedGeocoder, HttpGeocodeTransport
-from .open_meteo import OpenMeteoProvider
+from .nws import HttpNwsTransport, NwsProvider
+from .open_meteo import HttpElevationTransport, OpenMeteoElevation, OpenMeteoProvider
 from .osrm import HttpOsrmTransport, OsrmRouter
-from .overpass import CachedStopsProvider, HttpOverpassTransport
+from .overpass import CachedPassNames, CachedStopsProvider, HttpOverpassTransport
 from .synthetic_weather import SyntheticWeatherProvider
 
 
@@ -31,6 +45,9 @@ class Clients:
     router: Router
     weather: WeatherProvider
     stops: StopsProvider | None = None  # tests that do not look for stops leave it out
+    elevation: ElevationProvider | None = None  # without it a plan has no elevation profile or high points
+    passes: PassNameProvider | None = None  # without it high points are not named
+    nws: NwsProvider | None = None  # None: no alerts (a plan then says they are unavailable)
 
 
 _lock = threading.Lock()
@@ -54,8 +71,14 @@ def _live_parts() -> dict[str, Any]:
             )
             _live["router"] = OsrmRouter(HttpOsrmTransport(agent, clock), "live")
             _live["weather"] = OpenMeteoProvider("live", agent, clock, base_url=settings.WTR_OPEN_METEO_URL)
-            _live["stops"] = CachedStopsProvider(
-                HttpOverpassTransport(agent, clock, tuple(settings.WTR_OVERPASS_URLS)), "live"
+            overpass = HttpOverpassTransport(agent, clock, tuple(settings.WTR_OVERPASS_URLS))
+            _live["stops"] = CachedStopsProvider(overpass, "live")
+            _live["passes"] = CachedPassNames(overpass, "live")
+            _live["elevation"] = OpenMeteoElevation(
+                HttpElevationTransport(agent, clock, base_url=settings.WTR_OPEN_METEO_URL), "live"
+            )
+            _live["nws"] = NwsProvider(
+                HttpNwsTransport(settings.WTR_NWS_USER_AGENT, clock, settings.WTR_NWS_URL), "live", clock
             )
         return _live
 
@@ -71,10 +94,21 @@ def build_clients(mode: str) -> Clients:
             router=OsrmRouter(FixtureOsrmTransport(root), "fixture"),
             weather=SyntheticWeatherProvider(now),
             stops=CachedStopsProvider(FixtureOverpassTransport(root), "fixture"),
+            elevation=OpenMeteoElevation(FixtureElevationTransport(root), "fixture"),
+            passes=CachedPassNames(FixtureOverpassTransport(root), "fixture"),
+            nws=NwsProvider(FixtureNwsTransport(root, now), "fixture", FrozenClock(now)),
         )
     parts = _live_parts()
     return Clients(
-        "live", parts["clock"], parts["geocoder"], parts["router"], parts["weather"], parts["stops"]
+        "live",
+        parts["clock"],
+        parts["geocoder"],
+        parts["router"],
+        parts["weather"],
+        parts["stops"],
+        parts["elevation"],
+        parts["passes"],
+        parts["nws"],
     )
 
 
@@ -83,4 +117,8 @@ def for_scenario(clients: Clients, scenario: str) -> Clients:
     if scenario != "demo" or clients.mode == "fixture":
         return clients
     anchor = clients.clock.now().replace(minute=0, second=0, microsecond=0)
-    return replace(clients, weather=SyntheticWeatherProvider(anchor))
+    return replace(
+        clients,
+        weather=SyntheticWeatherProvider(anchor),
+        nws=NwsProvider(DemoNwsTransport(anchor), "demo", clients.clock),
+    )

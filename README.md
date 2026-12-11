@@ -27,7 +27,9 @@ Plan a truck trip, compare up to three routes by weather risk and travel time, a
 10. Fleet board and Driver view (`?view=fleet`, `?view=driver`): sample trips for a dispatcher, one big-type trip for a driver. They are views, not logins, and the data is fictitious.
 11. On request, truck stops, rest areas and fuel near each Hours-of-Service stop, from OpenStreetMap (the server queries Overpass; nothing is looked up until you ask).
 
-12. **Languages:** English, Spanish, French and Portuguese (Brazil), with a switch in the header. Everything is translated, including the reason for the recommendation, the warnings, the errors and the map; units stay mi, mph, in/hr and lb.
+12. **The road, not only the route.** Routes are named by the roads they use (`I-25 · US 287 · I-80`), and a stretch of 20 miles or more on a US or state highway is flagged. Each checkpoint reads the forecast at the road's own height: passes and summits get a checkpoint of their own with the name and height on the road ("Snoqualmie Pass · 3,022 ft"), with a table of well-known crossings and the Eisenhower Tunnel behind it. Every checkpoint shows temperature, wind chill, sky and visibility. Advisories that never change a level: ice possible, high gusts, low visibility, snow on a pass. Active National Weather Service alerts are intersected with the road and the time the truck gets there ("NWS High Wind Warning · mile 95-130 · until 8:00 AM MST"). Origin and destination show the nearest station's thermometer reading, with the station and the time, and fall back to the forecast. Times are in the zone of each place (Dallas to Atlanta arrives in Eastern time), there is a Leave now button, a metric switch, and a note on how old the forecast is and where the high-resolution model run ends.
+
+13. **Languages:** English, Spanish, French and Portuguese (Brazil), with a switch in the header. Everything is translated, including the reason for the recommendation, the warnings, the errors and the map; units stay mi, mph, in/hr and lb.
 
 Everything on screen can be reproduced without any network in **fixture mode** (recorded routes and truck-stop searches, synthetic storms, a frozen clock).
 
@@ -105,6 +107,12 @@ The route options themselves are filtered: no option may take more than 1.5 time
 - ETAs follow the US Hours-of-Service minimum for a driver who starts with full hours: a 30-minute break after 8 hours of driving and a 10-hour rest after 11. The 14-hour window and the 60/70-hour limits never bind on a trip of at most 3,000 miles, so they are not modeled.
 - Wind is the sustained 10 m wind, not gusts (gusts are shown in the popup). A checkpoint stands for the stretch around it; per-level miles are rounded separately, so they can differ from the total by 0.1.
 - The forecast covers about 5 days; accuracy drops with lead time. A departure outside the forecast is rejected with a clear message.
+- **Closures and chain laws are not checked.** The page says so and links the traveler-information site of each state the route crosses.
+- **The routing is a car profile.** A truck can be sent over a two-lane US highway or a county road; the page names the roads, flags US and state highway stretches of 20 miles or more, and does not claim to know lanes, grades or truck restrictions. A self-hosted router with a truck profile is the real fix.
+- **How far the forecast can be trusted.** Open-Meteo's high-resolution HRRR run covers 18 to 48 hours; after it a coarser global model answers, and the page says "then a global model" when a route arrives later. A forecast 24 to 72 hours ahead is marked a trend and beyond that an outlook. HRRR itself exists only over the contiguous United States.
+- **National Weather Service data is for the United States** (Alaska and Hawaii included, Canada not). An alert is shown where its zones (the machine-readable part) cover the road; an alert whose words name a road its zones do not cover is not shown. If the NWS is slow or down the plan is complete and says "NWS alerts unavailable". The station thermometer needs a report under two hours old; otherwise the model's value is shown.
+- **Elevation comes from a 90 m ground model.** It reads the mountain above a tunnel, so well-known passes and the Eisenhower Tunnel take the height on the road from a table; a pass outside the table can be off by a few hundred feet, and a tunnel outside it by more. If the elevation lookup fails the plan says "passes not checked" instead of looking fine.
+- **The made-up weather is labeled.** The Demo storm and fixture mode have no forecast model: the page says "Demo weather · not a real forecast" and the alerts say "Demo".
 - Free public APIs have rate limits; results are cached (plans 5 minutes, geocodes 30 days, truck-stop searches 6 hours). The hosted instance is a free Render service and sleeps when idle.
 - The "Demo storm" example and fixture mode use **synthetic** storms. They are labeled on screen and exist so every risk level and the load rule can be seen on a calm day.
 
@@ -159,10 +167,11 @@ CI (`.github/workflows/ci.yml`) runs on every push and pull request: backend (ru
 
 | Layer | Tool | Count |
 | --- | --- | --- |
-| Backend: domain, services, clients, API, fixtures | pytest | 875 tests |
-| Frontend: pure modules, API client, contract drift, catalogs of the four languages, no loose text | Vitest | 416 tests in 44 files |
-| Whole app, desktop and 360 px, including each language | Playwright | 120 passed, 44 skipped on purpose (a test written for one viewport is skipped in the other; the screenshot spec only runs on request), 0 failed, on Windows and in Linux (Docker) |
-| Lint and format | ruff | 63 files clean |
+| Backend: domain, services, clients, API, fixtures | pytest | 1,270 tests |
+| Frontend: pure modules, API client, contract drift, catalogs of the four languages, no loose text | Vitest | 501 tests in 52 files |
+| Weather relay (Cloudflare Worker rules, no network) | node --test | 14 tests |
+| Whole app, desktop and 360 px, including each language | Playwright | 158 passed, 54 skipped on purpose (a test written for one viewport is skipped in the other; the screenshot spec only runs on request), 0 failed, on Windows and in Linux (Docker) |
+| Lint and format | ruff | 95 files clean |
 | Types | TypeScript strict | 0 errors |
 | Dependencies | npm audit, pip-audit | 0 known vulnerabilities |
 
@@ -175,8 +184,9 @@ Measured on 10 Dec 2026 on a Windows laptop, in fixture mode (no network), for D
 | Plan response time, fixture mode | about 90 ms for the first request; about 11 ms when it is repeated (cached) |
 | Plan response size | 87.8 KB raw, 43.2 KB gzipped (2 routes, 22 and 23 checkpoints, with the explanation data) |
 | Stops response (one stop, 10 mi) | about 1 KB, a few ms from the recorded search |
-| Frontend bundle (`dist`) | entry JS 180.2 KB gzipped (the English catalog included) plus three language chunks of about 9.5 KB loaded on demand; CSS 24.0 KB gzipped; fonts 44 KB (budgets 185 / 25 / 150 KB, 15 KB per language chunk, checked in CI) |
-| Plan time on Render, awake and after a cold start | to measure on Render |
+| Frontend bundle (`dist`) | entry JS 184.5 KB gzipped (the English catalog included) plus three language chunks of about 13 KB loaded on demand; CSS 25.6 KB gzipped; fonts 44 KB (budgets 185 / 27 / 150 KB, 15 KB per language chunk, checked in CI) |
+| Plan time, live mode on a laptop, empty caches (11 Dec) | Seattle to Spokane 16.3 s (places 2.0, routing 6.8, elevation 2.3, forecast 5.2); Denver to Salt Lake City 10.0 s (routing 6.8, elevation 1.3, forecast 1.9). The NWS alerts and the station readings are asked for while the forecast is, and added under 10 ms. OSRM's public server is most of it. |
+| Plan time on Render, awake and after a cold start | to measure on Render (add up to 50 s for a cold start) |
 | Heatmap time on Render | to measure on Render |
 | Lighthouse (mobile) on the hosted URL | to measure on Render |
 
@@ -200,7 +210,7 @@ One Docker web service on Render's free plan serves the API and the built fronte
 
 ## Data sources and licenses
 
-- Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+- Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), through a small Cloudflare Worker relay (`infra/weather-proxy`) on the hosted demo, so the free tier's per-IP limit is not spent by a shared host. Alerts and station observations from the [National Weather Service](https://www.weather.gov/) (`api.weather.gov`, US public domain).
 - Routing by [OSRM](https://project-osrm.org/) public demo server; geocoding by [Nominatim](https://nominatim.org/); truck stops by [Overpass](https://overpass-api.de/) (OpenStreetMap data, ODbL; names are volunteer data and are shown as text only).
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), tiles by the OpenStreetMap Foundation. The recorded fixtures are OSM-derived data.
 - Typefaces: [Geist and Geist Mono](https://github.com/vercel/geist-font) by Vercel (SIL Open Font License 1.1), subset to Latin and served from the app itself; the license text is in `frontend/src/assets/fonts/OFL.txt`.

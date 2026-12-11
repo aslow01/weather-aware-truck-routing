@@ -37,8 +37,6 @@ export const watchHistoryFleetMessages = {
   "watch.var.wind": "wind",
   "watch.var.rain": "rain",
   "watch.var.snow": "snow",
-  "watch.unit.wind": "mph",
-  "watch.unit.precip": "in/hr",
 
   /* ---- change strip, alerts panel, toast ---- */
   "alerts.title": "Forecast changes",
@@ -222,7 +220,7 @@ export const watchHistoryFleetMessages = {
   "driver.retry": "Try again",
   "driver.lastSaved": "Last saved summary",
   "driver.refresh": "Refresh forecast",
-  "fleet.col.miles": "Severe+ mi",
+  "fleet.col.miles": "Severe+ {unit}",
   "fleet.col.milesName": "Miles at Severe or No Travel on the recommended route",
   "fleet.demoStorm": "Demo storm",
   "fleet.sampleBoard": "Sample fleet loaded",

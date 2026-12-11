@@ -1,4 +1,5 @@
 import type { Catalog } from "./index";
+import { esRealism } from "./es.realism";
 
 /**
  * Spanish (neutral Latin American, "tú"; never "vos"). Terms: ruta, punto de control, pausa (30 min), descanso (10 h),
@@ -83,6 +84,7 @@ export const es: Catalog = {
   "api.beyondForecast": "El pronóstico del clima no llega hasta el final de este viaje. Elige una salida más temprana.",
   "api.upstreamError": "El servicio {service} no está disponible en este momento. Inténtalo de nuevo más tarde.",
   "api.upstreamTimeout": "El servicio {service} tardó demasiado. Inténtalo de nuevo.",
+  "api.upstreamLimited": "El servicio {service} está ocupado en este momento. Inténtalo de nuevo en alrededor de un minuto.",
   "api.fixtureMissing":
     "El modo demostración solo tiene viajes grabados: Denver, CO → Salt Lake City, UT y Chicago, IL → Minneapolis, MN.",
 
@@ -124,7 +126,7 @@ export const es: Catalog = {
   "warning.fewer.two": "Solo se encontraron 2 rutas distintas para este viaje; se muestran ambas.",
   "warning.noSafeRoute":
     "Ninguna ruta evita las condiciones de No viajar a esta hora de salida. Considera salir más tarde; el control del pronóstico muestra las próximas 48 horas.",
-  "warning.severeOnRecommended": "La ruta recomendada todavía tiene {miles} millas en nivel Severo. Revisa sus puntos de control antes de salir.",
+  "warning.severeOnRecommended": "La ruta recomendada todavía tiene {distance} de camino en nivel Severo. Revisa sus puntos de control antes de salir.",
   "warning.gapFilled": "Algunos puntos de control usan la hora de pronóstico más cercana porque faltaba un valor.",
 
   /* ---- app shell ---- */
@@ -143,6 +145,7 @@ export const es: Catalog = {
     "La ruta recomendada tiene menos millas en No viajar, Severo y Alto; después, menor riesgo promedio y luego menor tiempo.",
   "footer.attribution":
     "Datos del clima de Open-Meteo.com (CC BY 4.0) · Rutas de OSRM · Geocodificación de Nominatim · Datos del mapa © colaboradores de OpenStreetMap",
+  "footer.metrics": "Métricas de uso anónimas, sin cookies.",
   "meta.description": "Compara hasta 3 rutas de camión según el riesgo del clima y el tiempo de viaje.",
   "common.retry": "Reintentar",
   "common.mile": "milla {mile}",
@@ -155,8 +158,8 @@ export const es: Catalog = {
   "form.destination": "Destino",
   "form.placePlaceholder": "Ciudad, ST o lat, lon",
   "form.departure": "Salida",
-  "form.departureHint": "Hasta 5 días por delante (límite del pronóstico).",
-  "form.timeZone": "Zona horaria (para la salida y todas las horas mostradas)",
+  "form.departureHint": "Hasta 5 días por delante (límite del pronóstico). Hora local del origen, salvo que elijas una zona.",
+  "form.timeZone": "Zona horaria de la salida",
   "form.weight": "Peso de la carga",
   "form.weightHint": "Peso de la carga, de 0 a {max}.",
   "form.interval": "Punto de control cada",
@@ -176,14 +179,12 @@ export const es: Catalog = {
   "hero.demoOnly": "Modo demostración: solo están grabados estos viajes.",
   "status.connecting": "Conectando con el servidor. El servidor gratuito puede estar despertando. Puede tardar hasta un minuto.",
   "status.finding": "Buscando lugares, rutas y clima…",
-  "status.stepRoutes": "Rutas y clima en los puntos de control",
-  "status.stepCorridor": "Corredor meteorológico (0–48 h)",
-  "status.usual": "Normalmente de 3 a 8 segundos.",
+  "status.usual": "La primera búsqueda puede tardar de 5 a 15 segundos; repetir el mismo viaje tarda 2 o 3.",
   "status.waking": "El servidor gratuito puede estar despertando. Puede tardar hasta un minuto.",
   "summary.label": "Resumen del viaje",
   "summary.from": "Desde",
   "summary.to": "Hasta",
-  "summary.departs": "Sale el {when} ({zone})",
+  "summary.departs": "Sale el {when}",
   "summary.interval": "Punto de control cada {mi} mi",
   "summary.edit": "Editar viaje",
   "banner.overline": "Recomendación",
@@ -212,9 +213,9 @@ export const es: Catalog = {
   "cp.col.mile": "Milla",
   "cp.col.eta": "ETA ({zone})",
   "cp.col.level": "Nivel",
-  "cp.col.wind": "Viento mph",
-  "cp.col.rain": "Lluvia in/hr",
-  "cp.col.snow": "Nieve in/hr",
+  "cp.col.wind": "Viento {unit}",
+  "cp.col.rain": "Lluvia {unit}",
+  "cp.col.snow": "Nieve {unit}",
   "cp.showOnMap": "Mostrar en el mapa el punto de control de la milla {mile}",
   "assumptions.label": "Supuestos",
   "assumptions.eta":
@@ -235,7 +236,7 @@ export const es: Catalog = {
   "legend.hide": "Ocultar la leyenda",
   "legend.dots": "Puntos sobre una ruta: el clima cuando llega el camión.",
   "legend.heatmap": "Mapa de calor: el clima en todas partes a la hora elegida. Las condiciones bajas quedan sin color.",
-  "legend.heatmapCells": "Mapa de calor: el clima en todas partes a la hora elegida, en celdas de unas {mi} mi de ancho. Las condiciones bajas quedan sin color.",
+  "legend.heatmapCells": "Mapa de calor: el clima en todas partes a la hora elegida, en celdas de unas {size} de ancho. Las condiciones bajas quedan sin color.",
   "popup.eta": "ETA",
   "popup.dotTooltip": "Milla {mile} · {time} · {level}",
   "popup.windWithLoad": "{from} → {to} con la carga",
@@ -256,6 +257,7 @@ export const es: Catalog = {
   "heat.loading": "Cargando el corredor meteorológico…",
   "heat.noData": "No hay datos de pronóstico para esta hora.",
   "heat.worstLabel": "Peor nivel en el corredor:",
+  "heat.worstWithin": "Peor nivel a menos de {distance} de la ruta:",
   "heat.someMissing": "(algunas zonas no tienen datos)",
   "heat.pause": "Pausar el pronóstico",
   "heat.play": "Reproducir el pronóstico",
@@ -328,9 +330,9 @@ export const es: Catalog = {
   "score.col.weight": "× Peso",
   "score.col.points": "= Puntos",
   "score.total": "Total",
-  "score.formula": "{points} ÷ {miles} mi = {avg}. 0 significa todo Bajo y 4 significa todo No viajar.",
+  "score.formula": "{points} ÷ {miles} {unit} = {avg}. 0 significa todo Bajo y 4 significa todo No viajar.",
   "score.ranking": "Las rutas se ordenan por millas de No viajar, luego Severo, Alto, riesgo promedio y tiempo.",
-  "score.barLabel": "{level} {miles} mi",
+  "score.barLabel": "{level} {miles} {unit}",
 
   /* ---- trip cost ---- */
   "cost.toggle": "Costo del viaje",
@@ -407,9 +409,9 @@ export const es: Catalog = {
   "print.col.mile": "Milla",
   "print.col.eta": "ETA",
   "print.col.level": "Nivel (motivo)",
-  "print.col.wind": "Viento mph",
-  "print.col.rain": "Lluvia in/hr",
-  "print.col.snow": "Nieve in/hr",
+  "print.col.wind": "Viento {unit}",
+  "print.col.rain": "Lluvia {unit}",
+  "print.col.snow": "Nieve {unit}",
   "print.checkpoints": "Puntos de control de la ruta {id}",
   "print.noStops": "Este viaje no tiene pausas ni descansos.",
   "print.costNote": "Las estimaciones de costo usan {diesel} USD/gal, {mpg} mpg, {pay} USD/h de pago al conductor y {delay} USD/h de penalización por entrega tardía.",
@@ -448,8 +450,6 @@ export const es: Catalog = {
   "watch.var.wind": "viento",
   "watch.var.rain": "lluvia",
   "watch.var.snow": "nieve",
-  "watch.unit.wind": "mph",
-  "watch.unit.precip": "in/hr",
 
   /* ---- change strip, alerts panel, toast ---- */
   "alerts.title": "Cambios del pronóstico",
@@ -666,8 +666,8 @@ export const es: Catalog = {
   "stops.tag.showers": "Duchas",
   "stops.tag.toilets": "Baños",
   "stops.tag.open247": "Abierto 24/7",
-  "stops.distance": "{miles} mi",
-  "fleet.col.miles": "Mi severo+",
+  "stops.distance": "{miles} {unit}",
+  "fleet.col.miles": "{unit} severo+",
   "fleet.col.milesName": "Millas en Severo o No viajar en la ruta recomendada",
   "fleet.demoStorm": "Tormenta de demo",
   "fleet.sampleBoard": "Flota de ejemplo cargada",
@@ -677,8 +677,9 @@ export const es: Catalog = {
   "appbar.brandShort": "Rutas y clima",
   "stops.fit.ahead": "Adelante en la ruta",
   "stops.fit.behind": "Ya pasó en la ruta",
-  "stops.fit.off": "A {miles} mi de la ruta, {round} mi ida y vuelta",
+  "stops.fit.off": "A {miles} {unit} de la ruta, {round} {unit} ida y vuelta",
   "driver.pick.label": "Viajes en el tablero",
   "driver.empty.current": "Agregar el plan en pantalla y abrirlo",
   "alerts.sampleNote": "Cambio de ejemplo: el pronóstico de la demo está grabado y nunca cambia, así que este cambio es inventado para mostrar cómo se ve una alerta.",
+  ...esRealism,
 };
