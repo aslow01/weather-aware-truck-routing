@@ -92,13 +92,16 @@ export function searchPlaces(index: PlaceIndex, query: string, limit = 8): Sugge
 
 export const pickFor = (s: Suggestion): PlacePick => ({ label: s.label, lat: s.lat, lon: s.lon });
 
-/** A place typed in full as "City, ST" is the same place a suggestion would have been. */
+/**
+ * A place typed in full as "City, ST" (or "City ST") is the same place a suggestion would have been: the name and the state
+ * are both exactly one entry of the index. Case, accents, dots and the separator between them do not matter.
+ */
 export function resolveTyped(index: PlaceIndex, text: string): PlacePick | null {
   if (text.length > MAX_QUERY) return null;
-  const m = /^(.+?)\s*,\s*([A-Za-z]{2})$/.exec(text.trim());
-  if (!m) return null;
-  const key = normalize(m[1] as string);
-  const st = (m[2] as string).toLowerCase();
+  const m = /^(.+) ([a-z]{2})$/.exec(normalize(text));
+  if (!m || !index.states.has(m[2] as string)) return null;
+  const key = m[1] as string;
+  const st = m[2] as string;
   const hit = index.entries.find((e) => e.st.toLowerCase() === st && e.key === key);
   return hit ? { label: placeLabel(hit), lat: hit.lat, lon: hit.lon } : null;
 }

@@ -4,7 +4,7 @@
  * so the card, the popup, the table, the driver view, the print sheet and the exports say the same thing.
  */
 import type { AdvisoryCode, NwsAlert, NwsCategory, RouteAdvisory } from "../api/types";
-import { hasKey, t, tk } from "../i18n";
+import { getLocale, hasKey, t, tk } from "../i18n";
 import { formatElevation, formatMiles, formatSpeed, formatTemp, formatVisibility, whole } from "./format";
 import { alertWindowText } from "./alertWindow";
 
@@ -130,7 +130,9 @@ export function nwsGloss(category: NwsCategory): string {
 
 export function nwsDetail(a: NwsLike): string {
   if (a.sender === "Demo") return `${t("nws.demoGloss")} ${a.headline}`;
-  return `${nwsGloss(a.category)}. ${a.headline}`;
+  // The alert's own words are the Weather Service's, in English: kept as they are, and said so when the page is not in English.
+  const label = getLocale() === "en" ? "" : `${t("nws.originalText")} `;
+  return `${nwsGloss(a.category)}. ${label}${a.headline}`;
 }
 
 /** Every chip of a route: NWS first (most severe first), then the app's own: ice and gusts, snow on a pass, the road, visibility; each by position. */

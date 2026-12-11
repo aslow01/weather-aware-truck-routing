@@ -91,6 +91,7 @@ export const ptRealism: RealismCatalog = {
   "nws.cat.flood": "Alerta de inundação do Serviço Meteorológico Nacional dos EUA",
   "nws.cat.storm": "Alerta de tempestade severa do Serviço Meteorológico Nacional dos EUA",
   "nws.openText": "Ler o aviso completo",
+  "nws.originalText": "Texto original do NWS (em inglês):",
   "nws.status.unavailable": "Alertas do NWS indisponíveis",
   "nws.status.partial": "Alguns alertas do NWS podem estar faltando",
   "nws.status.none": "Sem alertas do NWS",

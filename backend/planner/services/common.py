@@ -43,18 +43,23 @@ def resolve_places(trip: TripRequest, geocoder: Geocoder, deadline: Deadline) ->
     return origin, destination
 
 
-def origin_zone(origin: Place, clients, deadline: Deadline) -> tuple[str, str]:
-    """(IANA zone, source) of the origin: what the forecast provider says about its cell, else an estimate.
+def zone_at(lat: float, lon: float, clients, deadline: Deadline) -> tuple[str, str]:
+    """(IANA zone, source) of a point: what the forecast provider says about its cell, else an estimate.
 
     The cell's series is cached, so the plan's own weather request finds it already there. A failing
     provider is not caught: the plan needs the same data next, and would fail the same way.
     """
-    cell = cell_of(origin.lat, origin.lon)
+    cell = cell_of(lat, lon)
     series = clients.weather.series([cell], deadline)[cell]
     zone = valid_zone(getattr(series, "tz", None))
     if zone:
         return zone, "origin"
-    return estimate_zone(origin.lat, origin.lon), "estimated"
+    return estimate_zone(lat, lon), "estimated"
+
+
+def origin_zone(origin: Place, clients, deadline: Deadline) -> tuple[str, str]:
+    """(IANA zone, source) of the origin: see `zone_at`."""
+    return zone_at(origin.lat, origin.lon, clients, deadline)
 
 
 def resolve_trip_zone(trip: TripRequest, origin: Place, clients, deadline: Deadline) -> TripRequest:

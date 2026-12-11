@@ -94,6 +94,22 @@ describe("pickFor and resolveTyped", () => {
     expect(resolveTyped(index, "47.6, -122.3")).toBeNull();
   });
 
+  it("the state may follow with a comma, a space or stray punctuation, in any case, and accents and dots do not matter", () => {
+    const seattle = { label: "Seattle, WA", lat: 47.619, lon: -122.352 };
+    for (const text of ["Seattle WA", "seattle  wa", "SEATTLE,WA", "Seattle , WA", "Seattle, WA.", "  Seattle,   wa  "]) expect(resolveTyped(index, text), text).toEqual(seattle);
+    expect(resolveTyped(index, "Salt Lake City UT")?.label).toBe("Salt Lake City, UT");
+    expect(resolveTyped(index, "Sante, WA")?.label).toBe("Santé, WA");
+  });
+
+  it("is a place only when the name and the state are both exactly one of the index", () => {
+    expect(resolveTyped(index, "Springfield, MO")?.lat).toBe(37.194);
+    expect(resolveTyped(index, "Springfield, IL")?.lat).toBe(39.791);
+    expect(resolveTyped(index, "Spring, MO")).toBeNull();
+    expect(resolveTyped(index, "Seattle WA extra")).toBeNull();
+    expect(resolveTyped(index, "Los Angeles")).toBeNull(); // "Angeles" is not a state
+    expect(resolveTyped(index, "Seattle, ZZ")).toBeNull();
+  });
+
   it("placeLabel writes City, ST", () => {
     expect(placeLabel({ name: "Boise City", st: "ID" })).toBe("Boise City, ID");
   });

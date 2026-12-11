@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canShift, leaveNowValue, roundUpFiveMin, shiftedDeparture } from "./leaveNow";
+import { canShift, leaveNowValue, onUtcClock, roundUpFiveMin, shiftedDeparture } from "./leaveNow";
 
 const ms = (iso: string) => Date.parse(iso);
 
@@ -24,6 +24,19 @@ describe("leaveNowValue", () => {
   });
   it("rolls the date over at midnight", () => {
     expect(leaveNowValue(ms("2026-12-11T06:58:00Z"), "America/Denver")).toEqual({ departure: "2026-12-10T23:59".replace("23:59", "00:00").replace("12-10", "12-11"), zone: "America/Denver" });
+  });
+});
+
+describe("onUtcClock", () => {
+  it("writes a departure that was read on the browser's clock as the same instant in UTC", () => {
+    expect(onUtcClock("2026-12-10T12:00", "America/Buenos_Aires")).toEqual({ departure: "2026-12-10T15:00", zone: "UTC" });
+    expect(onUtcClock("2026-12-10T12:00", "America/Denver")).toEqual({ departure: "2026-12-10T19:00", zone: "UTC" });
+  });
+  it("takes the departure as UTC when the browser's zone is unknown", () => {
+    expect(onUtcClock("2026-12-10T12:00", null)).toEqual({ departure: "2026-12-10T12:00", zone: "UTC" });
+  });
+  it("gives nothing for a time that does not exist", () => {
+    expect(onUtcClock("2026-02-30T12:00", "America/Denver")).toBeNull();
   });
 });
 

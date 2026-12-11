@@ -42,7 +42,7 @@ import { type ViewName, parseView, viewHref } from "./lib/view";
 import { tripWatchState } from "./lib/fleet";
 import { formatClockTime, parseIso } from "./lib/time";
 import { type StageId, SLOW_AFTER_MS, stageAt } from "./lib/stages";
-import { canShift, leaveNowValue, shiftedDeparture } from "./lib/leaveNow";
+import { canShift, leaveNowValue, onUtcClock, shiftedDeparture } from "./lib/leaveNow";
 import { crossedStates } from "./lib/roads";
 import { localToUtcMs } from "./lib/zoneMath";
 import { useUnits } from "./state/useUnits";
@@ -281,21 +281,26 @@ export default function App() {
       setFocusRequest(null);
       dispatchPlan({ type: "success", data });
       setEditing(false);
-      setShownQuery(query);
+      let shown = query;
       if (!fromWatch && autoZone.current) {
-        // The trip was read on a stand-in clock: now that the origin's zone is known, the form and the link say it on that clock.
+        // The trip was read on a stand-in clock: now that the origin's zone is known, the form, the link and the history say it on that clock.
         autoZone.current = false;
         defaultDeparture.current = null;
         const local = { tz: "", departure: data.request.departure_local };
         setValues((v) => ({ ...v, ...local }));
-        if (submitted.current) writeUrl({ ...submitted.current, ...local });
+        if (submitted.current) {
+          const onOrigin = { ...submitted.current, ...local };
+          writeUrl(onOrigin);
+          shown = planQuery(onOrigin);
+        }
       }
+      setShownQuery(shown);
       const n = data.routes.length;
       const blocked = data.warnings.some((w) => w.code === "no_safe_route");
       announce(`${tp("app.routesFound", n)} ${t("app.recommendedIs", { id: rec })}${blocked ? ` ${t("app.noSafeRoute")}` : ""}`);
       setHeadlineNonce((x) => x + 1);
       loadHeatmap(data);
-      onPlanShown(data, query, fromWatch);
+      onPlanShown(data, shown, fromWatch);
     },
     [announce, loadHeatmap, onPlanShown],
   );
@@ -358,15 +363,18 @@ export default function App() {
 
   /**
    * Find routes. `stand` reads the departure on a clock other than the form's: "Leave now" before the origin's zone is
-   * known (UTC), and an untouched default departure with the automatic zone (the browser's). Either way the instant is
-   * right, and once the plan arrives the form is rewritten on the origin's clock.
+   * known (UTC). So is an untouched default departure (the next full hour on the browser's clock) with the automatic zone:
+   * it is an instant, sent in UTC. A time the person typed is never moved: with the automatic zone it is read on the
+   * origin's clock, and the browser's zone is only sent when it was picked. Once the plan arrives the form is rewritten
+   * on the origin's clock.
    */
   const submit = useCallback(
     (v: TripValues, stand?: { tz: string; departure: string }) => {
       const clock = clockRef.current;
       if (!clock) return;
       const untouched = v.tz === "" && v.departure === defaultDeparture.current;
-      const sent: TripValues = stand ? { ...v, ...stand } : untouched ? { ...v, tz: browserZone() ?? "UTC" } : v;
+      const instant = !stand && untouched ? onUtcClock(v.departure, browserZone()) : null;
+      const sent: TripValues = stand ? { ...v, ...stand } : instant ? { ...v, tz: instant.zone, departure: instant.departure } : v;
       const errs = validateTrip(sent, clock.now());
       serverErrors.current = null;
       setErrors(errs);
@@ -376,7 +384,7 @@ export default function App() {
         if (first) window.setTimeout(() => focusField(first), 0);
         return;
       }
-      autoZone.current = Boolean(stand) || untouched;
+      autoZone.current = Boolean(stand) || instant !== null;
       submitted.current = sent;
       writeUrl(sent);
       runPlan(sent);
@@ -473,6 +481,8 @@ export default function App() {
 
   /* ---- handlers ---- */
   const onChange = useCallback((patch: Partial<TripValues>) => {
+    // Typing a departure (even the same text as the default) or choosing a zone makes it the person's own.
+    if ("departure" in patch || "tz" in patch) defaultDeparture.current = null;
     setValues((v) => ({ ...v, ...patch }));
     setErrors((e) => {
       if (!hasErrors(e)) return e;

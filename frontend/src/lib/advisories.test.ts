@@ -95,6 +95,15 @@ describe("NWS chips", () => {
       expect(nwsGloss("wind")).toContain("viento");
     });
   });
+  it("labels the official English text of an alert when the page is not in English, and only then", () => {
+    const headline = nws().headline;
+    const detail = () => routeChips({ nws_alerts: [nws()] }, "America/Denver")[0]?.detail ?? "";
+    expect(detail()).toBe(`${nwsGloss("wind")}. ${headline}`);
+    expect(detail()).not.toContain("Original NWS text");
+    withLocale("es", () => expect(detail()).toBe(`${nwsGloss("wind")}. Texto original del NWS (en inglés): ${headline}`));
+    withLocale("fr", () => expect(detail()).toContain("Texte original du NWS (en anglais)\u00A0: "));
+    withLocale("pt", () => expect(detail()).toContain("Texto original do NWS (em inglês): "));
+  });
   it("falls back to a general gloss for a category the page does not know", () => {
     expect(nwsGloss("tsunami" as NwsAlert["category"])).toContain("storm");
   });

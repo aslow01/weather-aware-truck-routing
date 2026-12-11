@@ -186,6 +186,44 @@ test.describe("departure and places", () => {
     await expect(page.getByLabel("Departure", { exact: true })).toHaveValue("2026-12-10T08:00");
   });
 
+  test.describe("a browser in another zone", () => {
+    test.use({ timezoneId: "America/Argentina/Buenos_Aires" });
+
+    test("a departure the person types is read on the origin's clock: the browser's zone is never sent", async ({ page }, info) => {
+      desktopOnly(info);
+      await open(page);
+      await expect(page.getByRole("button", { name: /Denver → Salt Lake City/ })).toBeEnabled();
+      await page.getByLabel("Origin").fill("Denver, CO");
+      await page.getByLabel("Destination").fill("Salt Lake City, UT");
+      // 11:30 is noon-ish in Denver and 14:30 in Buenos Aires: read in the browser's zone it would be another trip.
+      const typed = "2026-12-10T11:30";
+      await page.getByLabel("Departure", { exact: true }).fill(typed);
+      const sent = page.waitForRequest((r) => /\/api\/plan\?/.test(r.url()));
+      await page.getByRole("button", { name: "Find routes" }).click();
+      const url = new URL((await sent).url());
+      expect(url.searchParams.has("tz")).toBe(false);
+      expect(url.searchParams.get("departure")).toBe(typed);
+      await expect(page.locator("#results-headline")).toBeVisible();
+    });
+
+    test("the untouched default is an instant: it goes in UTC, not in the browser's zone, and the form then reads on the origin's clock", async ({ page }, info) => {
+      desktopOnly(info);
+      await open(page);
+      await expect(page.getByRole("button", { name: /Denver → Salt Lake City/ })).toBeEnabled();
+      await page.getByLabel("Origin").fill("Denver, CO");
+      await page.getByLabel("Destination").fill("Salt Lake City, UT");
+      const sent = page.waitForRequest((r) => /\/api\/plan\?/.test(r.url()));
+      await page.getByRole("button", { name: "Find routes" }).click();
+      const url = new URL((await sent).url());
+      expect(url.searchParams.get("tz")).toBe("UTC");
+      await expect(page.locator("#results-headline")).toBeVisible();
+      expect(page.url()).not.toContain("tz=");
+      await page.getByRole("button", { name: "Edit trip" }).click();
+      await expect(page.getByLabel(/Departure time zone/)).toHaveValue("");
+      await expect(page.getByLabel("Departure", { exact: true })).toHaveValue(/^2026-12-10T\d\d:00$/);
+    });
+  });
+
   test("+2 h and +6 h move the departure and update the routes", async ({ page }, info) => {
     desktopOnly(info);
     await open(page, DENVER_QUERY);

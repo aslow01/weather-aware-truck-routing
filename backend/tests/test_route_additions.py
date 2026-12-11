@@ -84,6 +84,40 @@ def test_without_zone_data_the_estimate_stands_in_and_says_so(client, world):
     assert {cp["tz"] for cp in plan["routes"][0]["checkpoints"]} == {"America/Denver"}
 
 
+def test_a_plan_asked_on_a_stand_in_clock_answers_the_same_trip_on_the_origin_clock_from_the_cache(
+    client, world
+):
+    zoned_weather(world, lambda cell: "America/Denver")
+    first = get(
+        client, tz="UTC", departure="2026-12-10T23:00"
+    ).json()  # "leave now": an instant written in UTC
+    assert first["request"]["tz"] == "UTC"
+    again = get(
+        client, tz=None, departure="2026-12-10T16:00"
+    ).json()  # the same instant on the origin's wall clock
+    assert set(again["meta"]["timings_ms"]) == {"total"}  # no second build
+    assert again["routes"] == first["routes"]
+    request = again["request"]
+    assert request["tz"] == "America/Denver" and request["tz_source"] == "origin"
+    assert (
+        request["departure_local"] == "2026-12-10T16:00"
+        and request["departure_utc"] == "2026-12-10T23:00:00Z"
+    )
+    assert (
+        "tz=America%2FDenver" in again["heatmap_query"]
+        and "departure=2026-12-10T16%3A00" in again["heatmap_query"]
+    )
+    # The first answer keeps saying what was asked.
+    assert get(client, tz="UTC", departure="2026-12-10T23:00").json()["request"]["tz"] == "UTC"
+
+
+def test_the_origin_clock_alias_is_not_made_for_another_instant(client, world):
+    zoned_weather(world, lambda cell: "America/Denver")
+    get(client, tz="UTC", departure="2026-12-10T23:00")
+    other = get(client, tz=None, departure="2026-12-10T17:00").json()
+    assert "routing" in other["meta"]["timings_ms"]  # 17:00 Denver is another hour: a real build
+
+
 def test_a_departure_in_the_past_on_the_origin_clock_is_a_field_error(client, world):
     zoned_weather(world, lambda cell: "America/Denver")
     response = get(client, tz=None, departure="2026-12-10T05:00")

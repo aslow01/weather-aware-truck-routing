@@ -4,8 +4,11 @@ import type { TripValues } from "../lib/validation";
 import { resetStreamSupport } from "./planStream";
 import { runPlan } from "./planRun";
 
+const index = parsePlaces("#places-us v1\nDenver\tCO\t39.762\t-104.876\t715522\nSalt Lake City\tUT\t40.777\t-111.931\t217783\n");
+const places = vi.hoisted(() => ({ loaded: true, load: null as null | (() => Promise<unknown>) }));
 vi.mock("../lib/placesIndex", () => ({
-  loadedPlaces: () => parsePlaces("#places-us v1\nDenver\tCO\t39.762\t-104.876\t715522\nSalt Lake City\tUT\t40.777\t-111.931\t217783\n"),
+  loadedPlaces: () => (places.loaded ? index : null),
+  loadPlaces: () => (places.load ? places.load() : Promise.resolve(index)),
 }));
 
 const plan = { request: { origin: { query: "x", label: "x", lat: 0, lon: 0 }, destination: { query: "y", label: "y", lat: 0, lon: 0 } }, routes: [{ id: "A", checkpoints: [] }], recommendation: {}, meta: {} };
@@ -23,6 +26,9 @@ function spy() {
 const run = (extra: { byName?: boolean }) => runPlan({ values: trip, signal: new AbortController().signal, onProgress: () => {}, announce: () => {}, coordinates: true, ...extra });
 
 afterEach(() => {
+  places.loaded = true;
+  places.load = null;
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   resetStreamSupport();
 });
@@ -39,5 +45,48 @@ describe("runPlan: names or coordinates", () => {
     await run({ byName: true });
     expect(decodeURIComponent(urls[0]!)).toContain("origin=Denver, CO");
     expect(decodeURIComponent(urls[0]!)).toContain("destination=Salt Lake City, UT");
+  });
+
+  it("waits for the places list when it is still loading, so a typed City, ST is not left to the geocoder", async () => {
+    places.loaded = false;
+    places.load = async () => {
+      places.loaded = true; // the list arrives a moment after the person pressed the button
+      return index;
+    };
+    const urls = spy();
+    await run({});
+    const sent = decodeURIComponent(urls[0]!);
+    expect(sent).toContain("origin=39.762,-104.876");
+    expect(sent).toContain("destination=40.777,-111.931");
+  });
+
+  it("does not wait for the list when both places are already coordinates or picks", async () => {
+    places.loaded = false;
+    const load = vi.fn(() => new Promise<never>(() => {}));
+    places.load = load;
+    const urls = spy();
+    const pick = { label: "Denver, CO", lat: 39.762, lon: -104.876 };
+    await runPlan({ values: { ...trip, origin: "Denver, CO", originPick: pick, destination: "40.777,-111.931" }, signal: new AbortController().signal, onProgress: () => {}, announce: () => {}, coordinates: true });
+    expect(load).not.toHaveBeenCalled();
+    expect(decodeURIComponent(urls[0]!)).toContain("origin=39.762,-104.876");
+  });
+
+  it("gives up on a list that does not arrive and sends the names", async () => {
+    vi.useFakeTimers();
+    places.loaded = false;
+    places.load = () => new Promise<never>(() => {});
+    const urls = spy();
+    const done = run({});
+    await vi.advanceTimersByTimeAsync(5_000);
+    await done;
+    expect(decodeURIComponent(urls[0]!)).toContain("origin=Denver, CO");
+  });
+
+  it("sends the names when the list cannot be read", async () => {
+    places.loaded = false;
+    places.load = () => Promise.reject(new Error("places 500"));
+    const urls = spy();
+    await run({});
+    expect(decodeURIComponent(urls[0]!)).toContain("origin=Denver, CO");
   });
 });

@@ -7,10 +7,13 @@ import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from concurrent.futures import TimeoutError as FutureTimeout
+from dataclasses import replace
+from datetime import UTC, datetime
 from decimal import Decimal
 from functools import partial
 from typing import Any
 from urllib.parse import quote, urlencode
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 
@@ -50,7 +53,15 @@ from ..validation import INTERVALS_MI, TripRequest
 from . import flight
 from . import nws as nws_service
 from .alternatives import IDS, RouteSet, cached_routes, shared_starts
-from .common import iso_dt, iso_ts, normalized_trip, resolve_places, resolve_trip_zone, with_cached_timings
+from .common import (
+    iso_dt,
+    iso_ts,
+    normalized_trip,
+    resolve_places,
+    resolve_trip_zone,
+    with_cached_timings,
+    zone_at,
+)
 from .elevation import ELEVATION_OK, ELEVATION_UNAVAILABLE, RouteElevation, route_elevations
 from .flight import Emit
 from .zones import attach_zones
@@ -580,10 +591,49 @@ def build_plan(
             raise
         pool.finish(cancel=False)  # an extra still running fills its cache and ends on its own
         wtr_cache.cache_set(key, body, plan_ttl)
+        alias = _origin_clock_alias(trip, clients, body, deadline)
+        if alias is not None and alias[0] != key:
+            wtr_cache.cache_set(alias[0], alias[1], plan_ttl)
         return body
 
     # The key says everything that shapes the plan, so two requests with the same key want the same build.
     return flight.run(key, emit, build, max(deadline.remaining(), 1.0))
+
+
+def _origin_clock_alias(
+    trip: TripRequest, clients: Clients, body: dict[str, Any], deadline: Deadline
+) -> tuple[str, dict[str, Any]] | None:
+    """The same finished plan as it is asked once the page has the origin's clock: no zone, a local wall time.
+
+    A departure written on a stand-in clock ("leave now" is an instant in UTC) is shown to the person on the
+    origin's clock, and asking again then sends that wall time without a zone. It is the same trip, so it
+    must find the plan already built. Returns (cache key, body as that request would be answered) or None.
+    """
+    if trip.tz is None or trip.departure_utc is None:
+        return None  # already the origin-clock form (or nothing to place)
+    request = body["request"]
+    try:
+        zone, source = zone_at(request["origin"]["lat"], request["origin"]["lon"], clients, deadline)
+    except Exception:  # best effort: the plan is built and cached as asked, only the alias is lost
+        logger.debug("no origin-clock alias for the plan", exc_info=True)
+        return None
+    local_zone = ZoneInfo(zone)
+    local = trip.departure_utc.astimezone(local_zone).strftime("%Y-%m-%dT%H:%M")
+    # A wall time that happens twice (clocks going back) reads as its first occurrence: no alias then.
+    if (
+        datetime.strptime(local, "%Y-%m-%dT%H:%M").replace(tzinfo=local_zone, fold=0).astimezone(UTC)
+        != trip.departure_utc
+    ):
+        return None
+    asked = replace(trip, tz=None, departure_utc=None, departure_local=local)
+    resolved = replace(trip, tz=zone, departure_local=local, tz_source=source)
+    key = wtr_cache.plan_key(clients.mode, normalized_trip(asked))
+    patched = {
+        **body,
+        "request": {**request, "tz": zone, "tz_source": source, "departure_local": local},
+        "heatmap_query": heatmap_query(resolved),
+    }
+    return key, patched
 
 
 def _request_json(origin: Place, destination: Place, trip: TripRequest) -> dict[str, Any]:

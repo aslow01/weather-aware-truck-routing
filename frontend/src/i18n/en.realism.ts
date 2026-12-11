@@ -95,6 +95,7 @@ export const realismMessages = {
   "nws.cat.flood": "Flood alert from the National Weather Service",
   "nws.cat.storm": "Severe storm alert from the National Weather Service",
   "nws.openText": "Read the full alert",
+  "nws.originalText": "Original NWS text (English):",
   "nws.status.unavailable": "NWS alerts unavailable",
   "nws.status.partial": "Some NWS alerts may be missing",
   "nws.status.none": "No NWS alerts",
