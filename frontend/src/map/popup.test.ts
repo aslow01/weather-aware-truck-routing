@@ -8,7 +8,7 @@ const cp: Checkpoint = {
   index: 7, lat: 41.6, lon: -106.3, mile: 175, represented_mi: 25, eta_utc: "2026-12-11T01:44:00Z",
   weather: { forecast_time_utc: "2026-12-11T01:00:00Z", wind_mph: 46, gust_mph: 65, rain_in_hr: 0, snow_in_hr: 0.11, filled: true },
   levels: { wind_table: "severe", wind: "no_travel", rain: "low", snow: "low" },
-  load_rule: "no_travel_wind_45_54_over_30000_lb", level: "no_travel", score: 4, reasons: [evil],
+  load_rule: "no_travel_wind_45_54_over_30000_lb", level: "no_travel", score: 4, reasons: [evil], reasons_data: [], decider: null,
 };
 const route = { id: "B", name: evil, distance_mi: 498.2, checkpoints: Array.from({ length: 21 }, () => cp) } as unknown as RouteOption;
 
@@ -32,6 +32,50 @@ describe("popup model", () => {
     expect(wind.decisive).toBe(true);
     expect(m.rows[1]!.decisive).toBe(false);
     expect(wind.value.replaceAll("\u00A0", " ")).toBe("46 mph (gusts 65)");
+  });
+});
+
+describe("popup: Why this level?", () => {
+  const plain = (s: string) => s.replaceAll(" ", " ");
+
+  it("explains the load rule with the table level and the raised level", () => {
+    const why = buildPopupModel(route, cp, "America/Denver", 35000).why;
+    expect(why?.title).toBe("Why this level?");
+    expect(why?.lines.map(plain)).toEqual([
+      "Wind 46 mph is Severe by the wind table.",
+      "Loads over 30,000 lb raise it to No Travel (this load: 35,000 lb).",
+    ]);
+    expect(plain(why?.others ?? "")).toBe("Rain 0.00 in/hr → Low · Snow 0.11 in/hr → Low");
+    expect(why?.rule).toBe("The level is the worst of wind, rain and snow.");
+  });
+
+  it("draws one ruler per deciding variable: the table band is current, the raised band is marked", () => {
+    const ruler = buildPopupModel(route, cp, "America/Denver", 35000).why?.rulers[0];
+    expect(ruler?.bands.map((b) => b.state)).toEqual(["muted", "muted", "muted", "current", "raised"]);
+    expect(ruler?.bands.map((b) => b.level)).toEqual(["low", "moderate", "high", "severe", "no_travel"]);
+    expect(plain(ruler?.flag ?? "")).toBe("46 mph");
+    expect(ruler?.ticks.map((t) => t.label)).toEqual(["0", "25", "35", "45", "55"]);
+    expect(ruler?.position).toBeCloseTo((3 + 0.1) / 5, 6);
+  });
+
+  it("only the band holding the value is current when no load rule applies", () => {
+    const snowy: Checkpoint = {
+      ...cp,
+      weather: { ...cp.weather, wind_mph: 11, snow_in_hr: 2.74 },
+      levels: { wind_table: "low", wind: "low", rain: "low", snow: "severe" },
+      load_rule: "none", level: "severe", score: 3,
+    };
+    const why = buildPopupModel(route, snowy, "America/Denver", 35000).why;
+    expect(why?.rulers[0]?.bands.map((b) => b.state)).toEqual(["muted", "muted", "muted", "current", "muted"]);
+    expect(why?.lines.map(plain)).toEqual(["Snow decided it: 2.74 in/hr is in the Severe band (2.0–3.0 in/hr)."]);
+    expect(why?.rulers[0]?.caption).toBeNull(); // a caption only when there are several rulers
+  });
+
+  it("falls back to the server's reasons when the mirror and the server disagree", () => {
+    const odd: Checkpoint = { ...cp, level: "high", score: 2 };
+    const m = buildPopupModel(route, odd, "America/Denver", 35000);
+    expect(m.why).toBeNull();
+    expect(m.reasons).toEqual([evil]);
   });
 });
 

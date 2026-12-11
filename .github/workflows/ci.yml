@@ -40,6 +40,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run check:bundle
 
   e2e:
     runs-on: ubuntu-latest
@@ -77,4 +78,12 @@ jobs:
           node-version: 24
       - run: npm audit --audit-level=high
         working-directory: frontend
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.13"
+      - name: Audit the Python dependencies (pip-audit, a tool, not a project dependency)
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements-audit.txt
+          uvx pip-audit -r requirements-audit.txt --no-deps --disable-pip
+        working-directory: backend
       - run: docker build -t weather-aware-truck-routing .

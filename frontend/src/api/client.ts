@@ -1,4 +1,4 @@
-import type { ApiErrorBody, ConfigResponse, ErrorCode, HeatmapResponse, PlanResponse } from "./types";
+import type { ApiErrorBody, ConfigResponse, ErrorCode, FieldData, HeatmapResponse, PlanResponse, StopNeed, StopsResponse } from "./types";
 
 export const MSG_NETWORK = "Cannot reach the server. Check your connection and try again.";
 export const MSG_INTERNAL = "Something went wrong on our side.";
@@ -10,13 +10,23 @@ export class ApiError extends Error {
   readonly status: number;
   readonly fields: Record<string, string>;
   readonly service: string | undefined;
-  constructor(code: ApiError["code"], message: string, status = 0, fields: Record<string, string> = {}, service?: string) {
+  /** The same messages as data (code + params), so the interface can write them in its own language. */
+  readonly fieldsData: Record<string, FieldData>;
+  constructor(
+    code: ApiError["code"],
+    message: string,
+    status = 0,
+    fields: Record<string, string> = {},
+    service?: string,
+    fieldsData: Record<string, FieldData> = {},
+  ) {
     super(message);
     this.name = "ApiError";
     this.code = code;
     this.status = status;
     this.fields = fields;
     this.service = service;
+    this.fieldsData = fieldsData;
   }
 }
 
@@ -64,8 +74,8 @@ export async function getJson<T>(path: string, signal?: AbortSignal, timeoutMs =
     }
     if (!res.ok) {
       if (isErrorBody(body)) {
-        const { code, message, fields, service } = body.error;
-        throw new ApiError(code, message, res.status, fields ?? {}, service);
+        const { code, message, fields, fields_data, service } = body.error;
+        throw new ApiError(code, message, res.status, fields ?? {}, service, fields_data ?? {});
       }
       throw new ApiError("internal_error", MSG_INTERNAL, res.status);
     }
@@ -90,3 +100,7 @@ export function createSequence() {
     isCurrent: (id: number) => id === current,
   };
 }
+
+/** Truck-relevant places around a point (on demand; the plan never depends on it). */
+export const getStops = (lat: number, lon: number, need: StopNeed = "any", signal?: AbortSignal) =>
+  getJson<StopsResponse>(`/api/stops?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius_mi=10&limit=12&need=${need}`, signal, 25_000);

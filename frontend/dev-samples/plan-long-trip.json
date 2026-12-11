@@ -35,49 +35,65 @@
           "kind": "break_30min",
           "mile": 488,
           "start_utc": "2026-12-11T06:00:00Z",
-          "duration_s": 1800
+          "duration_s": 1800,
+          "lat": 35.1575,
+          "lon": -110.19774
         },
         {
           "kind": "rest_10h",
           "mile": 671,
           "start_utc": "2026-12-11T09:30:00Z",
-          "duration_s": 36000
+          "duration_s": 36000,
+          "lat": 35.09445,
+          "lon": -107.08604
         },
         {
           "kind": "break_30min",
           "mile": 1159,
           "start_utc": "2026-12-12T03:30:00Z",
-          "duration_s": 1800
+          "duration_s": 1800,
+          "lat": 35.40212,
+          "lon": -98.79485
         },
         {
           "kind": "rest_10h",
           "mile": 1342,
           "start_utc": "2026-12-12T07:00:00Z",
-          "duration_s": 36000
+          "duration_s": 36000,
+          "lat": 36.24779,
+          "lon": -96.1942
         },
         {
           "kind": "break_30min",
           "mile": 1830,
           "start_utc": "2026-12-13T01:00:00Z",
-          "duration_s": 1800
+          "duration_s": 1800,
+          "lat": 38.51771,
+          "lon": -91.07133
         },
         {
           "kind": "rest_10h",
           "mile": 2013,
           "start_utc": "2026-12-13T04:30:00Z",
-          "duration_s": 36000
+          "duration_s": 36000,
+          "lat": 39.25434,
+          "lon": -87.95749
         },
         {
           "kind": "break_30min",
           "mile": 2501,
           "start_utc": "2026-12-13T22:30:00Z",
-          "duration_s": 1800
+          "duration_s": 1800,
+          "lat": 40.4597,
+          "lon": -79.29666
         },
         {
           "kind": "rest_10h",
           "mile": 2684,
           "start_utc": "2026-12-14T02:00:00Z",
-          "duration_s": 36000
+          "duration_s": 36000,
+          "lat": 40.63147,
+          "lon": -75.95683
         }
       ],
       "geometry": "myynE~mupUwkCcyV_tEymUgqHyuSayCeqV_cBqqWciG{mTktGegTkkBqlWukCeyVilHyxSsbF_eU_uA_zWccE{wUotH}sS_iDqgVu{A}uWa{FkvTi_Hs`TsvByeWy}BoaWudHk}SmrFo{TqxA{wWmrD}aVcuHmsSsyDs}UwvA_yWukFo_UghHg{SscC_~VqqB{hWyzGicTiaGsrTq~AgtWabDwkV{dGmpTqCusWekAwhVfzAemYhl@sqXmmBgtUgW{gWflB_xYiJsoWwpBgrUd`@ijXv`BcqYy`A}nVewAqaVbpAagYzz@kzX_gBaxUog@e~V~iBsvYgo@oyVic@ekVjbC{oYl@yaWmxAkkU|~@kgXhrBefYkr@ebVuz@c}U`lBmbY|hAkmXytAqmUoHg{VpaCkoYfQ}kW}{AeiU`o@{}WzyBwjYmd@ojV{eAovU~`By{X~vAwuXkmA_rUmXwqVf~BimY~a@_vW}|AshUn^}sWd_C{mYgUusVaoA}pUdtActXlcBg}XwcAywUkg@whVlxB{iYlr@{_Xk{AoiUtM{iW|aCqoY}h@ygVfs@gpXsbBcuU}|AoxUdhAy|XjWq_XcaCybUoh@_xVbyA_gYi_@o}VocCkaUxNkzWvlAq_YouA_}UciBgqUf~@yvXbf@khX}zBqfU{x@cnVfwA{eYqNqgW{eC_`UKspWhsAocY_gAueVksBakUhr@uoXps@mpXqrBqkUkhA{dVvrAecYd@qqWweCa`UcPsfWnwA_fYiw@aoVs{BcfUxd@sgXf_AmwXm`BmvUaxA_fVmu@wzV|bAedYy~@cuViwCa`UhAy|Wzq@_zXesBuuUwxBkrUxm@owXzGw`X{tCoaUafAypVjbA{cYan@e_Wa{Cw}ToLksWvy@s~XmeB_~UcdCqkU|b@_qXbVgiXwmCyeUavAegVh_A_bYg]iiWi|C_}T_]miWf_A_bYkvA_gVomC}eUhVkiXvb@{pXidCmkU{]}hWa~Hw`TitEe`Vc}J{zRqtJa`S_nE_dVmaGaeUyzKciRy_Iu_T{}DsmVkzH_cTe|KghRqfGabUgkEseVswJe~RqxL`tK_hRj}NoaOx_MaiKpwJunOvgMsdRh{N}hMz}Ka{KjbKqbQzfNieQnhNa}KpcKueM|{KocRrzNcrOxiMkiKvwJ}}Nt}LuhRv}NqxMhgLwzMphLcoDeqV}n@_~XyNkqYywD}kVmlDwrVkFkvYo|@}uXstEszUiwBurWxFm_ZsuBusWauEkzUa~@}tXqE}vYakDqsV_yDgkVyOupYqm@}~X_oE_~UwgCwhWlEu~YydBw}W_xEsxUenAikXPe{Yy|Ca|VwcEydVi[yiYy_@cgYagEybVowCi_WnAi|Y_tAygXoxEkxUw~AiaXfD_~YkmCkeWolEq_Voh@}aYuSknY_}DyhVefDovVwBqxYwcAsqXkvEqyUsoBgwWpFk_Ze}BcoW{rEs{Ucw@eyXmIqtYcqD}oVmsDqnViKmsYet@{zXwmD_rVayDanWktD{pWueIuyT}|EoxVqfBq_YymFmnVkaIg|TqdDkzWmyBgtXkaHooUeaHqoUiyBitXwdDgzWkaIg|TumFonVofBq_Yc}EmxVueIuyTctD_qWcqBgyX}sGqwU_mHmhUucCcnXgvC}bXyzHe`Uy}FydV_iBc~XilEobWogIqxTodEegWakB{|XceGm`V}lF}nVm[yhY}aDaxVi@ayY~ZujZalCeeW}}BumWre@_qZiQ}nYahDktVkhAymXvs@qyZmjAqlXqgDutVkOapYpd@kpZq_CwlWsjCafWh\\mkZcB_xYwbDqwV{xA}cXtr@{xZuy@svX_mB{wWi~D{eW{OqnZwuAsdYweFgnVuzBmnXiFgtZkoCabXk`FmqVobAepYeZkhZmbEmcWm_EeeW{WwiZcfA_nYuaFupVmkCkdXaFmtZu~BalX_eFunV}qA{fYsQqmZcuDkkWm`C_kXfYqdZwfA{iXckCw`WhUebZzo@erZmwBslWkfByvWp|@wyZ|@_vYqrCi|Vop@ewXxiAua[iv@usXaqCe}VlFiyYpy@_xZakB_tWgsBcoWls@itZfPe_ZmmCk_WaaAemX|hAga[oe@u}XqtCc{VoGwoYdaAs|Zc}Ai|Wm~BkhWlh@wmZf^qgZafCycW_qAucXteAe_[wTygYquCozV_X{eYlfAw_[}mAmeXugC{bWt[_fZvj@coZo|BqiW}_BuzWx`@ciZ",
@@ -122,7 +138,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 1,
@@ -150,7 +173,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 2,
@@ -178,7 +208,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 3,
@@ -206,7 +243,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 4,
@@ -234,7 +278,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 5,
@@ -262,7 +313,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 6,
@@ -290,7 +348,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 7,
@@ -318,7 +383,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 8,
@@ -346,7 +418,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 9,
@@ -374,7 +453,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 10,
@@ -402,7 +488,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 11,
@@ -430,7 +523,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 12,
@@ -458,7 +558,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 13,
@@ -486,7 +593,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 14,
@@ -515,7 +629,43 @@
           "reasons": [
             "Wind 33 mph (25–34 mph) → Moderate.",
             "Rain 0.12 in/hr (0.10–0.25 in/hr) → Moderate."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 33,
+                "from": 25,
+                "to": 34,
+                "level": "moderate"
+              }
+            },
+            {
+              "code": "precip_band",
+              "params": {
+                "variable": "rain",
+                "value": 0.12,
+                "from": 0.1,
+                "to": 0.25,
+                "level": "moderate"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 33,
+            "unit": "mph",
+            "level": "moderate",
+            "threshold": 25,
+            "strict": false,
+            "band": {
+              "level": "moderate",
+              "min": 25,
+              "max": 35
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 15,
@@ -543,7 +693,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 16,
@@ -571,7 +728,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 17,
@@ -599,7 +763,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 18,
@@ -627,7 +798,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 19,
@@ -655,7 +833,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 20,
@@ -683,7 +868,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 21,
@@ -711,7 +903,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 22,
@@ -739,7 +938,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 23,
@@ -767,7 +973,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 24,
@@ -795,7 +1008,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 25,
@@ -823,7 +1043,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 26,
@@ -851,7 +1078,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 27,
@@ -879,7 +1113,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 28,
@@ -907,7 +1148,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 29,
@@ -935,7 +1183,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 30,
@@ -963,7 +1218,33 @@
           "score": 2,
           "reasons": [
             "Wind 41 mph (35–44 mph) → High."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 41,
+                "from": 35,
+                "to": 44,
+                "level": "high"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 41,
+            "unit": "mph",
+            "level": "high",
+            "threshold": 35,
+            "strict": false,
+            "band": {
+              "level": "high",
+              "min": 35,
+              "max": 45
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 31,
@@ -991,7 +1272,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 32,
@@ -1019,7 +1307,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 33,
@@ -1047,7 +1342,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 34,
@@ -1075,7 +1377,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 35,
@@ -1103,7 +1412,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 36,
@@ -1131,7 +1447,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 37,
@@ -1159,7 +1482,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 38,
@@ -1187,7 +1517,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 39,
@@ -1215,7 +1552,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 40,
@@ -1243,7 +1587,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 41,
@@ -1271,7 +1622,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 42,
@@ -1300,7 +1658,43 @@
           "reasons": [
             "Wind 27 mph (25–34 mph) → Moderate.",
             "Snow 0.55 in/hr (0.5–1.0 in/hr) → Moderate."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 27,
+                "from": 25,
+                "to": 34,
+                "level": "moderate"
+              }
+            },
+            {
+              "code": "precip_band",
+              "params": {
+                "variable": "snow",
+                "value": 0.55,
+                "from": 0.5,
+                "to": 1,
+                "level": "moderate"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 27,
+            "unit": "mph",
+            "level": "moderate",
+            "threshold": 25,
+            "strict": false,
+            "band": {
+              "level": "moderate",
+              "min": 25,
+              "max": 35
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 43,
@@ -1328,7 +1722,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 44,
@@ -1356,7 +1757,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 45,
@@ -1384,7 +1792,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 46,
@@ -1412,7 +1827,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 47,
@@ -1440,7 +1862,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 48,
@@ -1468,7 +1897,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 49,
@@ -1496,7 +1932,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 50,
@@ -1524,7 +1967,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 51,
@@ -1552,7 +2002,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 52,
@@ -1580,7 +2037,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 53,
@@ -1608,7 +2072,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 54,
@@ -1636,7 +2107,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 55,
@@ -1664,7 +2142,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 56,
@@ -1692,9 +2177,53 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         }
-      ]
+      ],
+      "score_breakdown": {
+        "levels": [
+          {
+            "level": "low",
+            "weight": 0,
+            "miles": 2640.6,
+            "points": 0.0
+          },
+          {
+            "level": "moderate",
+            "weight": 1,
+            "miles": 100.0,
+            "points": 100.0
+          },
+          {
+            "level": "high",
+            "weight": 2,
+            "miles": 50.0,
+            "points": 100.0
+          },
+          {
+            "level": "severe",
+            "weight": 3,
+            "miles": 0.0,
+            "points": 0.0
+          },
+          {
+            "level": "no_travel",
+            "weight": 4,
+            "miles": 0.0,
+            "points": 0.0
+          }
+        ],
+        "points_total": 200.0,
+        "distance_mi": 2790.6,
+        "avg_risk": 0.07
+      }
     }
   ],
   "recommendation": {
@@ -1704,12 +2233,29 @@
     "avoids_no_travel": true,
     "ranking": [
       "A"
-    ]
+    ],
+    "reason_data": {
+      "code": "only_route",
+      "params": {
+        "winner": "A",
+        "metric": null,
+        "unit": null,
+        "equal_on": [],
+        "winner_value": null,
+        "others": [],
+        "avoids_no_travel": true,
+        "slower_min": null,
+        "tie_routes": []
+      }
+    }
   },
   "warnings": [
     {
       "code": "fewer_than_three_routes",
-      "message": "Only 1 route was found for this trip."
+      "message": "Only 1 route was found for this trip.",
+      "params": {
+        "count": 1
+      }
     }
   ],
   "heatmap_query": "origin=Los%20Angeles%2C%20CA&destination=New%20York%2C%20NY&departure=2026-12-10T16%3A00&tz=America%2FLos_Angeles&weight_lb=35000",

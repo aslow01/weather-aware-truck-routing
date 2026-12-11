@@ -123,6 +123,13 @@ class WeatherProvider(Protocol):
     def series(self, cells: Iterable[Cell], deadline: Deadline) -> dict[Cell, WeatherSeries]: ...
 
 
+class StopsProvider(Protocol):
+    source: str  # "openstreetmap"
+
+    def around(self, lat: float, lon: float, radius_mi: int, deadline: Deadline) -> list[dict[str, Any]]:
+        """Truck-relevant places near the point (no distances yet). Raises an upstream error."""
+
+
 # --- HTTP helper ------------------------------------------------------------------------------------
 
 

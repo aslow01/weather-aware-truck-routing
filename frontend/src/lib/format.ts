@@ -1,10 +1,16 @@
 import type { RouteId, Stop } from "../api/types";
+import { t, tp } from "../i18n";
+import { cached } from "../i18n/locale";
+
+const nf = (options: Intl.NumberFormatOptions): Intl.NumberFormat =>
+  cached("number", options, (tag) => new Intl.NumberFormat(tag, options));
+
+const whole = (n: number): string => nf({ maximumFractionDigits: 0 }).format(n);
+const oneDecimalText = (n: number): string => nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
 
 /** No-break space: keeps a number and its unit on one line. */
 export const NBSP = "\u00A0";
 
-const group = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-const oneDecimal = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** Duration rounded half-up to whole minutes: `8 h 05 min`, `45 min`, `27 h 10 min`. */
 export function formatDuration(seconds: number): string {
@@ -17,7 +23,7 @@ export function formatDuration(seconds: number): string {
 
 /** 1 decimal with thousands separator, no unit. */
 export function formatMilesNumber(miles: number): string {
-  return oneDecimal.format(miles);
+  return oneDecimalText(miles);
 }
 
 /** `1,234.5 mi` */
@@ -27,35 +33,41 @@ export function formatMiles(miles: number): string {
 
 /** Whole miles for map labels: `498 mi`. */
 export function formatMilesWhole(miles: number): string {
-  return `${group.format(Math.round(miles))}${NBSP}mi`;
+  return `${whole(Math.round(miles))}${NBSP}mi`;
 }
 
 /** Checkpoint mile: up to 1 decimal, trailing `.0` dropped. */
 export function formatMileMarker(mile: number): string {
   const r = Math.round(mile * 10) / 10;
-  return Number.isInteger(r) ? group.format(r) : oneDecimal.format(r);
+  return Number.isInteger(r) ? whole(r) : oneDecimalText(r);
 }
 
 /** `35,000 lb` */
 export function formatWeight(lb: number): string {
-  return `${group.format(lb)}${NBSP}lb`;
+  return `${whole(lb)}${NBSP}lb`;
 }
 
 export function formatInteger(n: number): string {
-  return group.format(n);
+  return whole(n);
 }
 
 export function formatAvgRisk(x: number): string {
-  return x.toFixed(2);
+  return nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
 }
 
 /** Rain or snow rate: 2 decimals, up to 4 when the API sent more (strict No Travel bound). */
 export function formatRate(inHr: number): string {
-  const four = inHr.toFixed(4);
-  const [whole = "0", frac = ""] = four.split(".");
-  let f = frac;
-  while (f.length > 2 && f.endsWith("0")) f = f.slice(0, -1);
-  return `${whole}.${f}`;
+  return nf({ minimumFractionDigits: 2, maximumFractionDigits: 4, useGrouping: false }).format(inHr);
+}
+
+/** Whole US dollars, as the language writes them (`$681`, `681 $US`, `US$ 681`). */
+export function formatUsd(amount: number): string {
+  return nf({ style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
+}
+
+/** A decimal with a fixed number of digits (or a range of them), in the language's separators. */
+export function formatDecimal(n: number, digits = 2, maxDigits = digits): string {
+  return nf({ minimumFractionDigits: digits, maximumFractionDigits: maxDigits, useGrouping: false }).format(n);
 }
 
 export function isZero(n: number): boolean {
@@ -63,22 +75,21 @@ export function isZero(n: number): boolean {
 }
 
 export function formatWind(mph: number, gust: number | null): string {
-  return `${Math.trunc(mph)}${NBSP}mph (gusts ${gust === null ? "n/a" : Math.trunc(gust)})`;
-}
-
-export function plural(n: number, one: string, many: string): string {
-  return n === 1 ? one : many;
+  return t("format.windGusts", {
+    wind: `${Math.trunc(mph)}${NBSP}mph`,
+    gust: gust === null ? t("format.na") : Math.trunc(gust),
+  });
 }
 
 /** `Includes 1 break of 30 min` / `Includes 2 rests of 10 h and 3 breaks of 30 min`; null without stops. */
 export function formatStops(stops: readonly Stop[]): string | null {
   const breaks = stops.filter((s) => s.kind === "break_30min").length;
   const rests = stops.filter((s) => s.kind === "rest_10h").length;
-  const b = `${breaks} ${plural(breaks, "break", "breaks")} of 30${NBSP}min`;
-  const r = `${rests} ${plural(rests, "rest", "rests")} of 10${NBSP}h`;
-  if (breaks && rests) return `Includes ${r} and ${b}`;
-  if (rests) return `Includes ${r}`;
-  if (breaks) return `Includes ${b}`;
+  const b = tp("format.breaks", breaks);
+  const r = tp("format.rests", rests);
+  if (breaks && rests) return t("format.includes", { list: t("format.and", { a: r, b }) });
+  if (rests) return t("format.includes", { list: r });
+  if (breaks) return t("format.includes", { list: b });
   return null;
 }
 
@@ -96,5 +107,8 @@ export function formatRouteLabelParts(
   durationS: number,
   worstLabel: string,
 ): { main: string; worst: string } {
-  return { main: `${id}${recommended ? " ★" : ""} · ${formatMilesWhole(miles)} · ${formatDuration(durationS)}`, worst: `worst ${worstLabel}` };
+  return {
+    main: `${id}${recommended ? " ★" : ""} · ${formatMilesWhole(miles)} · ${formatDuration(durationS)}`,
+    worst: t("format.worst", { level: worstLabel }),
+  };
 }

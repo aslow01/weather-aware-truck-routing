@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { FORECAST_SLIDER_ID } from "./HeatmapDock";
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
 
 export function SkipLinks({ hasResults, heatReady, onResults }: Props) {
   return (
-    <nav className="skip-links" aria-label="Skip links">
+    <nav className="skip-links" aria-label={t("skip.label")}>
       {hasResults ? (
         <a
           href="#results-headline"
@@ -17,7 +18,7 @@ export function SkipLinks({ hasResults, heatReady, onResults }: Props) {
             onResults();
           }}
         >
-          Skip to results
+          {t("skip.results")}
         </a>
       ) : null}
       {heatReady ? (
@@ -28,7 +29,7 @@ export function SkipLinks({ hasResults, heatReady, onResults }: Props) {
             document.getElementById(FORECAST_SLIDER_ID)?.focus();
           }}
         >
-          Skip to forecast slider
+          {t("skip.slider")}
         </a>
       ) : null}
     </nav>

@@ -13,12 +13,14 @@ from .clients.base import Deadline
 from .errors import MethodNotAllowed, NotFound
 from .services import heatmap as heatmap_service
 from .services import plan as plan_service
+from .services import stops as stops_service
 from .validation import (
     DEFAULT_INTERVAL_MI,
     INTERVALS_MI,
     MAX_DAYS_AHEAD,
     PLAN_LOWER_HOURS,
     WEIGHT_MAX_LB,
+    parse_stops_request,
     parse_trip_request,
 )
 
@@ -51,6 +53,7 @@ EXAMPLES = (
 )
 HEATMAP_MAX_HOUR = 48
 PLAN_CACHE_CONTROL = "private, max-age=300"
+STOPS_CACHE_CONTROL = "private, max-age=900"
 
 
 def get_only(view):
@@ -132,6 +135,15 @@ def heatmap(request: HttpRequest) -> JsonResponse:
     trip, clients, deadline = _trip(request, "heatmap")
     body = heatmap_service.build_heatmap(trip, clients, deadline)
     return json_response(body, cache_control=PLAN_CACHE_CONTROL)
+
+
+@get_only
+def stops(request: HttpRequest) -> JsonResponse:
+    clients = factory.build_clients(settings.WTR_MODE)
+    stops_request = parse_stops_request(request.GET)
+    deadline = Deadline(clients.clock, settings.WTR_STOPS_DEADLINE_S)
+    body = stops_service.build_stops(stops_request, clients, deadline)
+    return json_response(body, cache_control=STOPS_CACHE_CONTROL)
 
 
 def api_not_found(request: HttpRequest, *args, **kwargs):

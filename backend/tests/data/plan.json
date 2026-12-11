@@ -35,7 +35,9 @@
      "kind": "break_30min",
      "mile": 466.6,
      "start_utc": "2026-12-11T00:00:00Z",
-     "duration_s": 1800
+     "duration_s": 1800,
+     "lat": 41.0205,
+     "lon": -111.36244
     }
    ],
    "geometry": "aqpqFh~w_SLARCRINIJKHIHSFMDQ@C?E?ML?R@?]?_B?s@?o@?]?Y?gB?s@@o@?WQ?O?_@?gB@}B@O?M?M?eA?eAAmCAE?K?G?G?K?_A?sB?cA?]?Q?U?mC?_@?iB?S?Q?iE?W?Q?S?mFCK??X?bBAjB?V?V?l@?t@?L?`B?J?VAN?PATA^ANAJAFCJCDEJOTQVMRIHSZW^EHEFGHCBY`@ABY`@m@x@W^q@?S?[?S?M?e@AcA?S?E?]@eA?O?E?_@?}A?S?_@?Q?qA?C?oA@u@?E?u@?I?_@?_@?y@AmA?O?G?Y?W^QVw@fAEFEFMPs@bAw@fAKNIJEDs@dAu@dAIJEFILu@bAQVc@n@KNIJCBw@fAg@r@CDc@n@A@IJKNcCjDs@dAkA`BGHMPKNi@n@MJGFUP]V[RYLYJUH_@H_@Fg@FU@YBY?}PLyDDmABQ?S?{@Ag@?sAAi@IKEGECCAECEAAAIAGCa@?wBAk@C[G]ISGOIMKMMKQGgEuAYKmAa@[KUMKGOIKKWQi@g@o@o@a@a@[U{AmAg@CeE{Bo@Wg@Oi@QEAqA]_@Ia@ImASg@Ik@Ga@Ce@Ea@Cc@A_@Am@AiBAeA@k@AkXCcECuL?qB?mSSg@Ay@AcCSiAMoC_@wXcEsFy@}B_@w@Ok@KYIUGWG[Ke@MUIOG]KQGe@QWKkAe@iBw@}BaAi@U{GkCmCiAgBu@uDcBo@WYKc@Oa@Ma@Kc@Mk@M]Iy@Q}ASo@E]EUCSASCUAa@CYAQ?]A]A]?E?_@?eCAsB?{BCgBAcCAyC?kFC_ECoG?kACy@AuAAcDCkAA{DGkBCcHGkAAy@Ak@Ak@AkDCs@Gm@Ek@Gg@Ea@Ea@Ei@Ic@G]Gc@KE?s@OCAs@Qi@MuD{@w@Qc@Kc@Gm@Ii@Gg@Eo@Ek@Ce@AY?a@?_@@g@@c@Bg@Ba@D_@D_@D_@FQDSBMBYFSFe@LSDWHODQFiA\\mA`@g@Nc@NyAf@g@R]JWFg@NcAVkATm@L}@Lg@D_@D_@Bi@D]@Y@c@BgDJqBFwCJyADgCHuADsADaCH}BF}@Bo@Bw@Fo@Ds@He@Dc@DaFp@w@Jy@JWD]DkBVyARqC\\QByJpA_D`@mGx@gAN}Dh@wAP{B\\mGv@u@JcD`@eCZyBZsB\\_D\\UBWB[De@Fe@Be@DYBW@Q@[@]Be@@c@@[@W?S?Q@U?_@?s@Ai@?aA?_A?cB?w@?k@?]?w@?iAAgD?eC?wD?iC?qB?yC?{AAqA@uRAg@?eA?gF?gC?cB?uA?cE?}P?qF?u@?W?kCAqEAeDAc@@_A@kC?oB?aD?_K?{C?gC?{B?uD@oD?sB?sD?cC?kB?wG@{D?yA?yB?}@?{ADiADgAH]B]Bm@FQ@UBWBKB]D_@DSDWDUDe@HYDi@Lk@Lg@J]HWHQDMDUHIBg@Li@Rs@Tg@Po@V_Bl@wBx@gA^a@JkCt@y@R_@Ha@He@Hs@Ju@LmANcBPaAHm@Dq@Ds@B_@@yCBu@A_AA_ACu@Ci@CcAGoAMgAKcBU_AQw@MkAWeAWoA]uAa@gL_EkA]cBc@{Bg@e@I{AUsC]s@GyAKeBGmACsAAgMBwHBiMBaD?sB@wMDqQDiF@cJB{@@sE@uXHwLDsF@aJ@qLDmH@oK@sC@_C@aC@aJBsR?mF@oI?i@@mH?_K@iA?iD?eA?yTBaMFoHDkB?wF@cLAuHE{D@qFBa@?[?q@AQ?gACcCKyCYcC]uAW_Cg@g@Ko@OcAYqAc@iBo@sGuC}JoEsAm@qK{EyBcAoCoAuEuBwDeBeAe@oAi@eAa@w@WqA]u@Q_Cc@mAMqAIoACmBAkB?{DBiD?}A@o@@_J@oA@sA?kCDsP@sPCiWE_YEqOAyVA{A?cSI_\\?aFA{EAut@E{KCcp@GiA?sY?aO?_E?}SFeYEwUEiUAqA?iECsf@AqJAuGIqMBeUAqYJeVCgM@mJ?gKIqNe@}H_@}CKsICaE?cC?eE?qH?aA?{Rz@sFVaFAiOC}ACcNH}]G}d@GsBEmBCaDQyBIkJ{@cE]sK_AkCWsCQg@CkCOkCGyBA_CCcACyC?kGA_EHwCDwCDyCN}ETmBHwQ~@eOh@aCDwBAgF@_IEcDEcEC{KDqEJsRp@yRZ_[@yA?yOGqUC}AAcGCyECgOA{F@mEAuA?q]DwKAiB?qA?{GEE@wFn@yJBeKBeAAsEB_d@HiE@aI@q@AuJFcDAmC@_E?_@?u@@yF@}FBcIAoY@cA?oIDyVDwD@}a@A_`@HcB@qC?{D@_B@aNA}JAuRE{j@MgL?iSAgOA{c@C{MBkA?w]FgEc@qBScAIqAGaB@uBBq@AsEBkH?uG@_B?{B?wBCkB?iABgIAuCEmBBuC@aB?yM@uJAoUB_A?}U?yE?wCAeHBcA@iGE}C@kMD_FAwH?{K@{LCqE?uHHgCHsAF_ObAqQrAqAF_CNiAHkBJwAJoAHwBP{CLuFd@uFt@{E|@u@L_Cl@iEvAoQbH}JvDeA`@gEhBoFvBiDvAyHpDyEpB{E`CoSrJuL|DgGxAuEv@cEl@mIh@sIJya@Ce@?gUIeJCsFAsICuC?_BDuB@oEDaKD{BAcAC}BGaDM_MYuBEa@AqCGoDEsFIyOYgFCyCEq@AkAEyCCoECqDAy@A{CCoICkFEoB?I?qCCcKImEC}DCcHCcBAoDGuCCkCAiZMeBCg]Osn@k@mhDu@eHOgKIe[\\gQCwXM_PEmXCgVE_MC{E?kB?sPCiC@{FL{LZkRb@qIP{HNsDF}OZoHNmQVaDFkBHmJp@qC`@eEx@cARySlEsGlAgLtBcDn@eJpBk`@~HuXjGeUvEaCf@yAVwF|@gCZqBPc@BeBNeHb@kELI@g[?iTk@cKMsIBuILuDDyCDwKAaN@aDAaTCcI?cKDgA?a[?O?yD@}J@wKBgJ@uKBiM?a@?{IGsh@MsG@sR@uj@EqB?eE?ad@q@yBEkRYeV[}j@Hgl@LuMDa@?o]Aem@Dkj@Sol@Uwk@UgYMqBCw@AoBKoBOw@Iu@Iu@KIAOE[Eu@Mu@Qs@Ou@SiEmAoCw@}HuBcHqBmGgB{GmByGmBoYgIo@Si@MwAWwAYcBU_@EOAgAKwAKsACs@CwSSiDCmw@mAC?uw@gAq`@e@iJOu_@e@e@AuJI]MS?SCOC_@IiAYoAYoL_DSIA`E?bD?PAjCBrC@fC?zA@zC@lQ?pD?vH?fCAlC?R?xB?hC?nM?fBA~B?N?F?R?R?xB?`DAzH?xGChJAv@@jI?|JOvDGHEL?NBNDDPdCJpA@lB@nBBbDLlN@HBlEH|J?^@r@@~@DtD@|CLbNJzK@v@At@?L@d@BvBBdB?J@dC?jGEnL?v@Ct@@v@?L@j@Ar@?lBIfZ?^?R?f@ClLG`TC|U?`CAd@?H@fF?jD?^?x@@nE?bQ?jLBtJFhe@?b@@nE?`@E`^AfK?f@?L?b@AvDEtd@AbIC`S?lACrHSfl@GfQCtHIpZGvAAr@@n@Dd@B^?FBPARERILGJCN@NK`@Yr@g@bAw@vAeA`Bo@j@k@^o@Zu@Tq@DaAJs@@}A?eC?gJ?wA?sAH}@JkB\\mBp@gBr@_DdA}CdA{DvAmBp@}DtAyDrAeBv@iAp@mA~@uAhAa@f@gBnBoAlBy@`Bc@dAm@~Aq@bCg@hBQ~@U|AU|AKhAMtAG~BEhDOvLGzFCvCCx@MdBw@nHu@bH]nDGh@MnAGf@If@Kf@Kd@Md@Qd@Qb@S`@U^U\\WXYXYTYRqAx@YRYRON_@^WZUZU\\i@bAqI|PwC|F}A~Ca@~@Q^ENGPM`@Md@Kd@Id@If@Ef@Ef@Af@A\\?F?d@@b@@b@Bb@Dj@DXF`@F`@H^J^X|@L\\N\\NZNTZf@b@h@fEfFBDPTTZR\\R^R`@N`@Nb@Lb@Ld@VjAvAfHjBpJVfAL`@N`@P^P\\R\\TXVVVVXRXRb@Tp@`@lGjDlAp@fDlBjC~A|HtEZPx@`@^Nz@XvEzAx@ZRJFB\\NZPZTZTXTXXVXVXT\\RZR\\R\\P^N^N^L`@J`@J`@H`@Fb@NhADd@B\\@RBX@f@@d@?f@?bECxC@|@H|@Fb@Lz@Pv@Nj@Rf@Xp@Zh@b@j@b@b@^ZfCxAd@Tf@Tn@XVJ`@LXLVHRFJDZJZJ\\J\\Nj@Rl@P`@Li@lCoCbNO~@qApFELUj@c@`AWj@_@t@_@r@k@z@[d@e@n@g@l@i@j@k@h@k@d@m@d@o@`@o@\\q@\\s@XYJYJu@Rm@T{@LYDa@Ds@Fu@B}@@gDC{BAcDC}NQw@@w@?oBDw@BmBJw@Du@Hu@Hu@Js@Ls@Ju@Ls@NwBj@uA`@w@Vs@TsAj@wFzBsKjEqJxDm`@|Oy@\\eAd@s@Zu@b@k@^i@^g@`@e@`@[\\]^a@b@e@n@c@n@_@n@c@x@Yn@_@z@Yt@Ur@Ux@St@U~@Ox@M|@Mx@K|@K~@Gt@Ej@Ah@Cl@?`A?pAAdOBjJ@xCA~AC~BEhEEbBGvDk@jUc@bTQ|DCt@Eh@Ed@Gl@EXEXKf@Q|@YjAg@lB{AjFq@xBw@~Bw@xBw@rBy@jB}@lB{AfD_AnBmBpDMTIPs@bBm@bAs@hAkAlB_B`CsB`D{BfDwFpIuBdDyBdD{AzBgA|AgAtA]`@m@r@s@v@c@d@{@z@k@j@{@x@{@r@qAbAiAx@cMfI}BzA_CzAwCnB{CrByA`Am@^_@R[PWLs@Z[Jg@Pc@NQDG@e@Hc@Fi@Dg@BeAByAB{A@gA?y@A[A}@As@CcAE}@G{@Iy@MwAW}Ds@oB[yAWm@I[E_@Ee@Ce@Ck@?uADc@Bm@Fs@Jo@P_AXg@PuAj@oAd@gAd@kBt@oBv@qBx@yB~@oI|DoCrAy@^}CxAgf@rU}DjBwPtHiRlI{JlEsJhE}Ap@_Bn@aEzAo]pMyAh@yCfA{HvCqFpB{CjA{M`FmDpA{IdDeBr@eBt@q@\\aBz@SJoAr@k@\\u@b@y@h@KHiAr@}AfAk@b@iAz@q@j@u@n@sAlAsApA{BxBqArAol@zl@kFnFoArAoAtAsBdCkAzAwCzDcGfI_GdI_JxLKLORaHpJgHtJy@fA_FzG_MtPaF|GwC`EyDlFqXf_@kGrIiFfHoFnHwEnGgGnIsWb^cEvFuMrQwHhKcEzFeNdRuAlBaB|B_EpFmSxXkAdBe@r@c@r@a@t@INWd@_@v@_@v@]x@y@rBkC~Gu@jB[r@]r@]p@_@p@a@n@a@l@c@j@c@h@c@h@e@d@g@d@i@b@aCbBk@Zm@Xm@VmBl@SHYHs@La@FaFt@qRpCWDs@HiBPiAH]B}If@G?yFZq]pBs@Fs@Fu@Hs@Js@Lq@Ns@Pq@Po@Ro@To@Vo@Vm@Xm@Zk@Zm@^m@^k@`@wAhAwAnAi@h@g@j@q@r@]b@e@l@c@n@gA`ByEdIiAlB_BnC_@n@_E|G_BrCS`@KP}@hBy@lBm@vAg@pA[z@s@vBs@xBuA|EwBvH{AfFaAfDg@fBa@pAiBnGo@`CkB~G{@vCo@xBi@fBiBlG]jAo@xBe@~Ao@rBq@jBs@nBuAjDwIbTiAjCk@hAo@pAs@pAa@l@eA|AiAxAg@j@UVQPqArA}@z@c@\\eAv@gAt@cC|A}BvAm@`@k@^{AbAm@`@m@`@o@`@yAfAyAfAk@d@c@`@_DlC{@v@qAlAi@h@yB|BuB|BsB`CkAvAeAvAi@r@c@l@a@p@eA`By@xAGJ}@hB{@jBg@nAiArCe@tA_@jAc@nA_@jAuAbEeA|C_ApCsD|KqBhGmBdGqAzDk@~Ac@hAYp@i@jAi@lAg@`Aq@pAs@nAeAdBeAzAoAdBsA~A_AdAo@r@kAlAy@v@iAbA{@p@uAbAoAz@_An@oAt@iAn@eAf@w@\\yAl@}Al@u@Vs@Ry@RcAVaAR}@PgANiANsDh@qANaBTuGbAg@AiAPmAZe@LmA^iCbAiB`AqA|@eBtAuAzAuAbBiAvAoAfB_BfBo@n@[VuB`ByA|@oB`AqBx@cCb@gCZ[@cADqC@uCIgEKoB?iBFkBRqBXiCb@yDn@eCb@]FcAL{Cd@kCl@gBl@_Bx@g@Z]R[Vy@l@aA`ASRwAxA{BvBwClCcCbCqBpBo@n@e@`@}AvA{ApBcA~AiAdBs@tAgAlCeArCi@lBaB`GIX{@lCeAdDw@bCkAvDw@|BkAxBoArB}@jAm@r@iApAiCnC{BxB_BzAmAvAoA~Ay@lAeAbBmBlDsA|B_AhB{@`B_AfBwAxBs@lAsAvBaBfCqAtBkApB{@`B}@xB{ApEkAvDwAfFcBpGkAnEo@|By@~Bs@vBk@rB_AjDu@jCm@~B_@nAs@|AaA~AmAnBk@r@oAzAeE~DiExDkDnDuApAeEdEmBhB_CzByA|AKLeBxAiB`B{AhAmC|ByBtAaF`DqBfAeCrA_FjC_Ah@mE|BoCfByBrAgDlBwChBwAx@u@h@]RaAv@aAx@}@`A}@bAw@dA{@jAs@jAy@|A}@tAwDxGaFxImExHyHxMqIxNaI~MoGxKs@jAiArBu@|Ak@pAg@rAa@lAc@dBc@fBc@zBcBbJoB`KwBdL_@~Aa@~Ae@|Ag@vAg@lAi@jAw@tAc@t@g@t@g@p@u@z@i@j@gDfDsErEqIpIiFjFoFjFgDdDiFjFqFnFaH`HaG|FqCnCoD~CwE|DqHnG{DhDkAjAaB~AsBvB}AbBwAxA{A~Ay@t@mBdBsEzDgKxImAfAsHnG_EhD}G|FcOfMuGxFgOhM_JvH{EbEkAbAiErD_FdEuFxEaDpC}HvG{CjCuBhBwAjAiAz@kAv@mAp@eAf@cAb@kA^gAVc@Hy@NiANcAFaAFsBD_BBsCB}@B{@H{@LiAViAZgAb@gAj@qAv@aAv@gA`A_AdA{@fAaAxAoB|CyC~EaDdFuCxEmDtFqC~DsBlCiCpCiC`CmHbGwI~GWPoUzQmTrP_GtE{LrJqIzGaGxEaFvDeTzP{C~ByBfB}AlAuAfAeBtAwD|CqGbFiDjCqC|BkCpB}BhB_BfAcBjAyA|@uBnA_CnAwDnBwBbAuBz@oCdAaJjD_ExAcDlAwB|@uFjCwIxE{FtCqB~@aDpAsAf@aCx@cBj@yBn@eDz@qCp@??qB^iBZ_HbAeD\\[B}ANeBJ}AH{L\\mHLaFNiZp@kQb@ieA`CcaAxBaXp@ov@dBsO^oQd@cGLsEH}BDeBBcB?yAA_CCsBGuCM{BMeCSiD_@{C_@{FcAsBa@sCu@aD{@iEuAqC_AqBw@wEqBgEsBiJ_FqCyA{F}CcCoAw@c@{@e@sK{F}BkAoAk@iAe@kAc@aBi@_Be@cAU_AS_AQaB[e@GeAK[E{AKkBKwAEe@C{A?u@@oAB{AD}@Fs@FoALeCVaFj@{Db@uDb@}Gt@gBToHx@oCZoBRwBVmBRcBRyH~@{Fj@gDf@q@JSBUBcCJwD`@Q@u@Se@_@S_@Ow@EaBAqK?_DB_AFu@\\}@d@o@ZQj@If@Dd@HZX\\b@Vr@HbA@|@BxAGvAY`C]~BoA|Ge@hCwBbMkAvGi@pCaMxs@e@nCiA`Gk@pBm@zAc@bAm@bAw@lAg@n@mApA{@r@iAv@k@Xs@XkBn@_APgAL{BNoHXoCF}BHoMj@yNf@cJ^mH^mABuNl@yLb@qDN_EPsGV}J\\eEPgJTiLb@uJ`@yBJ{DPqAJwANyATyAb@gA`@qAj@eBdAoAdA{A~AwAjB{@vAeAxBaA`C}AfE_a@fjAe@lAiGjQCDuAzDsA`Eu@nCm@`Ca@tBa@hC[~BW~BU~CM~CExC?|]AfeAFrc@@z^HvjCDlDJbDRrC\\tCpClQZrBTzBN|BFbA@bABhA?fAAzBGzBMhCa@nFAFg^pwESjCu@|Jk@rEyIxg@{Lvr@yRbiA_AnFm@~Ck@nCo@bC{@~CiAfDiB`FiBtEu|@nyB}O|`@wDlJaG~NwBjFiAbCeArBsBhDyAzB}ArBkAxAORwBzBcB`BgBxAeQhNuOfM}BdBkNrKyFtEyAjAcF|DgFfE}FvEiNzKqOzL_JlHkElDuAdAkA|@EFoBlBy@x@w@|@qAzAu@`AsDvFoBhDwBpEaAbC}@`CiBrFaGrR}Yl`A_^djAyLr`@{DfMcd@~xA{@|C_AdEi@nCg@rCg@nDg@dEcFbo@w@lJoNnhBuAvPi@~GsIhgAuDbe@M~AmD|c@uA|PiAhJsEb]c@|C_@rCu@xEu@zD}@fDgA|C{@xBaArBcApBiAdBwAvBaBjB}VpVkFlFq@n@ua@fa@{OnO}A`BmCnD_CtD{ApCgCzFsI~Rch@llAsGhOiD~HiLbXqZxr@m@rAoFdMeNn[u@dBqSpe@aWhl@uQ``@aBpC_BdCqBjCoB~BwB~BaDtCqCxB{A`AuCdB_D|AyR~IwD|A{Br@}Bl@kCh@aRpCeHjA_Gz@uARoS|CeK|AkCb@iCn@kC~@yB~@iCzAmCnBoBhBuBzBoBhC{AdCsAbCeB|DuAlEgDlL_AxCcAtC_CbF_B~CeChDuG`HsBtBgBhB}XrYCDyH~HwGvGeTvT{@x@yG~GqDtDuDxDyVrWyBbCuBrCmBvCuA`CqA`C{J|TwRfc@qL|XYz@oA|DmAjEiAzEcAjFi@zD_@`Dg@lFcHzaAy@lLqB~XoBzXa@zEm@fFk@zDcAjFiAvEgAvDsA|DeBnEmBdEaElIk[po@}A`Dc@~@oKxScG`M_d@z~@{_@dx@wD|IqDjJq@fByA~Da@nAyUxo@yEpMa@jA_AfC}@xCo@hCk@rCCLo@nEWbDIzCCfD?xEArZ?zC?bCDjXAtDE~DOhD[`Dc@dDg@fCs@nC_AhCk@~Ao@vA}ArCcBxBsCrCuFnEyCzBoHxF{SxOuPpMaAr@iZdUeIrGuBjBiBjBsClD}BdDuBdDoA~BiBtD_BnEsAhEgAjEu@|Co@~Ci@rDg@rDeAnIc@|DgEb`@kH~n@sGbk@s@jFaAjFi@hCo@bCu@jCy@fCaCnGqC|FU\\eExHgKfReAfByNvWqFlK}AjDcAtCy@bCq@dCiAdFi@pC_@nCiIrz@iEnc@cAfL_@vD{@rIe@tDg@jDe@lCi@dCkA`FyAfF{CzHmR~f@yl@t}Ag@lAs@hBuQte@{Ota@cOb`@iJpVuAzDmAnCkA|B}AnCcB~BqBjCaCjCiCxB}AfAgDtBaEfB}Bx@qCv@qCf@kPvCkD~@WHiBl@{B|@{BbAyAt@yAx@uGpEoH|EsIdFiHzDwFtCqBbAsDfBaM`GoB|@sHzDoD|B_DjCyCvCkChD_BxBuA~B{AtCoAtCs@lBcAtCu@~BqTd{@g@tBmAhFy@nEg@~Dc@hEU~DSdGWrQ_Adt@KhESfD[bDa@~D}A`JwArF_BzEgApCoAnC{HbN}Qd[gDlGuEzIeEpI}D`JyGhPELqExLyEjN_EbNcPdl@eLva@sBrHkJ|\\wFhS}Slv@qAfEmB`FeA|BwAhCyA`CaC~CgCtCsBpBiBzAkBlAeCtAaKbFyCxAsBtAiBvAwBlBsBxBgDnEwCvEsHnPcFlLgFpLeH|OSf@qDvIaB|DwAtD{@~CEPo@tCe@pEKhCClBBjCF~BNrBVtB`@rCn@pCl@tB~ClIjDpJlA|DbA`Er@zCl@fDf@hDh@~DhA|MXrDl@lIr@jIh@~G|@rKf@|Dd\\fuBdKdp@n@lEp@dGvYv|Cp@nH^rGNtFFnEChEI|ESrEa@bG]tDe@pDoAxIkIdm@a@|C[`Da@hGWhFGlECrEDdFJvDLxCj@dIb@rDb@vDN|@|f@dwC`A|Fr@lF`@fE`@tFPlEJhF\\lf@@v@r@zbAF|J|Ap|BBdHGxDSnF]~FgNpsBgAhPyChd@uBvZ}Dzk@{@pK}ApLiEvT{@vEwYt|AqA`H_AbHSnDMtEAzEHzJ?vAh@x`@xAbnAH~FtAdmAFzElArcAJ~HXvSL`IAzHa@vWCbCYdWk@`e@QtLCvAc@j]IfG_@b[m@pg@g@tb@g@f`@_@pZyH`mGMpISjI[`Gc@fGOhBY|Cm@vGsA`KcCdO}DjUwJhj@O~@cDvRaB`Ju@pEuJjk@eCrNuB~MQfAkB~PiAnLeWbjCwK~gAwiAjmLUzCKxAU|FKfKHlHR|EXvEXfDhEb]t@xGXjEHdFCdGItCOpC]lEgFvj@i@xIa@|IW|IIjEEzMOhk@A`DIvCStCYxBg@rC{@`DsAjDk@pAaJ|NwCxEiE~GiAlBS`@kB|CuAlC_A|By@dCeA`F_@xDW`E[rIMpFi@jRs@dSwB~r@sAz_@q@hSa@fOuC|_AYhHa@lHa@xFi@~Fq@fGoApKgA|H_AvHyHdn@cBlMoA|JqAnJYbDQpD?~CBpCF|AJzAXhCb@bCh@|Bf@bBj@|ArBdFd@hAbA~B~D`KRh@vFfNxWjo@rC`HrAzDhAvDv@zCn@pCn@nDh@dDl@zE^nDLnBR~CLtCDdCDrC@xCGtJOtOmAxgAEjCGhBKnBM~BSvB]~C]jCW~Ao@xDu@rDsFhTu@nCeB|G_@nBc@fCa@hCSnCMlBKdCCnBAvBDbCH|BTfDn@vGlFzh@bCxUb@dE`CbWJlB`@jHNxEn@jR`@nL`Bzf@dA~[d@pMfBvk@D|@bBvf@d@tNXbKF~DB`E@nD@~AEvF?|@K`HKzDUvFa@dHWjEm@hHm@zFu@fGeAnHiAxGmDfR}k@`~Ce@fCkCvMOz@kCvNo@vDw@zEi@xEa@vD]tDY`E_@|HQfFOzFCfH?pGHtDFfDL~ET|Ej@~In@bGr@vG|@vG~BvPvB`Px@hHb@tE`AzLPdCv@nLH|@l@nG`AdIv@vFtw@z{F~Hnk@l@pEtBxON`AbCjQ~]fiC`C`QvGve@pEb\\Db@lNpeAbKlv@L~@fEf[nQjsAhM|_AbAzHdChRRtAxEf^dBbMrH~j@hAvIz@hIx@pIv@dKr@rL`@vIrC~`AdIxnCDbAlAtb@PbGlF|fBhBtn@fFjeBRrFVbG^dGX~Dz@dJj@fFjArIvCzSnAnJtAdJfCtQre@`iDdMj}@zFra@PrAdFh^tKpv@pDlWhMr}@t\\naCj@|D`ErYNbA~DhYn]jdCxX~oBx@tHn@fHd@xG^lHX`JJ`FHtJ?tDArDOxIcAxd@At@gBvw@s@d]OxKIhKA~F@jHBbKT`Ov@r_@T|KhAlj@f@vTLdERbERtDVvDb@jFf@dFf@rEl@rEjBtLdCnMpHj_@rOvv@tt@lsDnBvJhA`FdAvDbAfDnBtFlKhZpLt\\d`@xgAh@|AzEbNdL|[Vn@r@pBnL~\\nCfLdA~Ft@nGpB~WbCr]Fr@`HzbA~HtiAvAbSbAvNnAfRPvBrCla@nP|aCfAhNtEzo@~Xt_EvDzi@jHdcAp@`Hv@|G|A|M`BlLlCjTL|@dCnSj@tEjEf]tTxdBl@pFd@`FDn@TlCp@lJ`@vI~a@|zInF`iAxCln@f@vH`BpSFn@rNvdBfCtZHx@dDr`@tFpp@dCpYn@hHbC~Yd@vFXlFJ|EB|EKfLeBhxAGlDI`HMnLUtRMrJWhTmApfAuBzhBAt@QvNe@x[MhHUbHiAr[gDhtA[rLC~@[nOkCvdA}Btv@q@nPOxFi@r[CfA[jR}A~q@u@lZwLbbFAb@{Ft`CEvACtAYpKEfAkJf|DA~@aA~`@mFlyB?VsChlA_Bdq@sApj@]~No@tWCdAq@dXO`EWzFm@dKgA`QgHphAuEts@a@dGQlDQ|EKhEInFIpGBzGDnGR~IlAbZ~@xTD`Az@lSxHjiBVpHJ|GDtD@tFkAdxAu@vw@Ax@[df@OlQE`DI`DQnFYdFWlE]hEa@nEc@fEo@pFy@`GkA|GqAzGyAzG_BrGwBrH_ChHyBdG_CzFmDtH{DtH]n@k[|i@oo@nhA_Tn^cClF_ApBgDvJ{A|FuAxG_A~Fo@xFc@rF[vGg@lPqHfbCSfE]bGg@rGq@fHy@fHs@pGiEf[Kx@sDf[cQ~vAg@zDi@lDe@hCg@~Bw@zCeCrHaHfRiLz[u@dCi@|B[vAUtAWbCSfDItC`CrhB@tEGlEEfDWrFe@rFiAnJMp@gZtuBc@`D[jDQtCMnCIpBCpBAbDBhDJzDPpDf@jFjMp~@^~DJxBFrB@rBAlBQbFaFnv@MvCEjCC|CB|CLlFNjD\\tDZrC`@zCn@tDv@dDNn@vT`w@nAvDnAdDdBvDrAhCzAdCjBjCnB~BvA|AbElDpFhDfBx@lBv@zBv@|I~BdEhA`EjAnAb@`A`@dAf@~@n@vAdAfAfAfArAbAvAj@`AnAlC~@`Cz@bCbA~C~@`D|@lDZhAtAvHnAbIt@zGRnBVbEPbERzGDbHRl`A@jIF~HP~GTpG^dHf@vHzAdTzBr[l@zFd@bDh@jDr@zDtAtFx@vCfBnFfv@~`CNd@rvBbwGlBxGpAnF|@bFr@bFbCxVl^d|Dt@zH|@lHz@jFfA~EhsAz`FfLpb@ZnA~Id\\pWr`A|BnIjAjDnA`D~BjFbCxE~BpDbCfDjSlVlCpD`B|B|ApCvA|CvAtDvAdFdA|Ep@zEZlDVlDLdDr@f~@HrEHbCTzCh@bE`@`Ch@|Bt@jCrKj[t@dCp@~Cf@zCZlCP~BHzAJhD?nCGlCQdF[jDq@bEo@|Co@fCwA~DaAxB}@bBw@pA{@nAsBbCiBbBcBtA}A`A_ClAo@XqA`@uAb@c@L]LcA\\iEtA{Bz@aCfA}CtB}D`EuBhCeBrCmB`EmPz`@i@nAkGxN_AxC{AnG_ArGa@bFKvEDzFJ`DTxCNrBf@tCb@dCpAdFhF`Rd@hBt@fC~BvIvAbF`EfNrAxDpAhCpBnCzAvAjA`AdAr@dAl@l^lSfJfFzx@nd@jHtD~FvD~BjBbDnCdDxDnCnD|CbFrAjCnAhCdCtFhC`IvIx[hIxZbG`UvSfw@lJb^xBbIbExMrGzRbVjs@`DrJdJzXjXpx@dGdRfT|n@|BlHtBdHzA|FrAxF|CdObJpb@jBdI`FfQTt@j_Ap`DjAfEv@tE`@lDPrCN~DAhEMnDc@hHkBrYWdEIfCAfCF~CHdCRjC`@bD^tBt@`DjAvDjBjExExLx@fCbAvD`A~Ex@xGtGbs@^bGPbGFnFEhFaCvx@UtHGfF@lDBrBLrCFnAZxD^`Dp@pEh@~Cj@zB`@|AhHvUdCxIxAvEBJz@|D~@fGH|AJbBJlBDpAAdBCnBM|DGt@MlAYlC{@tEWjAs@fCm@hBs@~Ag@hAgApBmEpHoIdOyKvRgBdDyAdD_@~@}ElNyDvKeApC}JjSoA`CaBlDaBvDmBpFqFtP]~@gBjGs@vBy@xBo@hAe@v@w@|@mAnAyAnAmAv@mFjCsDhBaC~AmBzAm@z@_@l@cA~AeB`DsDhHoLhUcFtJkB|DaBfE_BzEsAdFy@nDq@rDm@|Dg@`E_@lDWnDWhGaDtr@EdAcAzTWxDc@rDm@pDw@~DaAlDiAhDmHnSaAbDq@fC}@lEm@hDa@fD}@zL]~FYzDuApUu@fMY~De@bEo@nDu@|EgAbFU~@oFdR_AjEw@nEaAhJOdCKxCEhCAdEHrEPxDXvDh@dFv@~Ez@dEbAtDbQvm@|BdI~@bEr@jDn@vEbA~IjGlx@lAjObAhMVjDZfDTxBZxBn@rDb@`Cx@tD`BvFzAxEr@jBbA~BvCrGdAtBpNjZxAzCfBtD|AjD`A~B|@`CbAxCx@xC|@jDr@hD\\jBLv@t@bFb@zD^|DRjDP`G`KxnFBnAlEf`CNfHFbH@pVI~gA?tE?nJ?~@ItrA?Ro@~|JAzf@Cdn@AbGGjk@@pAEte@I~yBGhoABrW|@ncANtPf@zk@@xAf@~i@~@xdAd@|g@DdK?`HI`ISfHUpFWvEYxEk@vG_CbTuCxWm@dHYrEMhDO|FGxE?tED~EHvDLjDP~DTdDh@tG^`Ed@dDh@dDl@fDn@`DpAvF~@jDnBrGxBfGzc@fiAz@tBnAbDzj@fwAby@|sBjU~k@fOx_@lLfZ\\x@lNb^pOz_@xU|l@lBnEnAlCpAhC~BjEdCjEbC|DrDjF~EtGtYl_@tI~KfB|BpDhErD|DtSdU\\`@rJjKlCxChDtD`p@js@rBdCzEpGtCbEfGhKpClFtKjUjErJvEzJbAtB`AvBzHzPd@|@nGdNfHjOd\\zr@|Tte@z\\`t@pMhYnNdZpMxXtCrG~AvDfB~EfBdFlBlG`BrG`ApDlHjZRx@nDlOrCdLVfA|Jla@pB`I@Fp@rCv@`DXjA|BzIfBbGrBjGfC`HnA~CpAzChDdHfBbDhEpH~BpDfCpDfCdDxFdHf_@hd@lIvLxEfI~DvHvDhItIvS`ExJd@pADHjUnj@zK`XzH`RzLhZ`D|HdExJtDpJfBpFtAvEfAvD`AlD\\lAtBjJ`B~IdAzGlAnJjDdZlDfZV|BrRh`BRnAtApI|@vE`ArE|CfM`CbIjAnD~@vCpKnWnJtTlC~G~B|GtCdJlBtHhB~HrBxK|A`KXvBnAvLjA|L~Frn@lApNdAbOzPv}Cd@jI`AdPj@|GzAzNpBzNVjBpFdb@tOzkAdAzGdApGdDlOzMtm@~Khh@\\bBfCrL~@hGl@lEf@tE\\vE\\`GR~FLfKDfZHlx@?d@FvN^fKd@pGdB~MfBlIxAvFbk@p_BRn@lk@l_BpGdS~FdTdBdHnDlPR~@rBhKj@xC@D`@bCxBvMtAnJbBfNpAfLXvC`AhLx@hLbDxe@zJd{AlCfa@tBxVlAfJpB|LdC~L|FbWhY~nAbQ`v@~Qvx@`EfQVfAvDjQtIn^dG`XtQnw@vHh]vG`YxFzV~D|PR|@dGvWpBxIx@tDr@pEv@xFTpBTpCRrD@VNzDFlCBjC?pHm@dqAk@doA]ht@_@lq@?t@IfNq@nxBMzRAz@E|TGhJAzBOh`@]ht@KvUUne@[bs@I~UKxSG|K@xBHvBHjBJzAN|APbBVfB^tB`@bBXfA\\jAh@zAx@tB~@rBhCxFhEbK\\bAXjA\\rAXtARpAPvAL`BHbBBpB?pBCvAGxAK~AKfAS|A]hB[xAa@vAq@nBy@lB{BlFoFzLe@nAi@|Ag@hBu@dDs@fDgHv\\_Iz^i]n`BqElS]`BiAxFWdBUpBUlCMnCAhA@bCHtCZdEp@vEv^joBNz@nFbXfA`ElBrFr_@~`AhIhSXn@~CjGdSzYjNbSb|@boAtIvLl@z@jGpJrA|C|@bC`A|Dp@bDJt@b@zCb@pEJfG?rEqAx^?bED~DTdFj@hF|@nGbAdEZlAnRpj@xAbF|@fEx@pFd@|E\\`GFnHCrBGtBMtC_@nEYtB[`Ce@bCg@zBw@tCqQfo@uAfHo@lHUhFAjFPvDHrAt@`Hd@bCd@rB\\pAvBfG|Xrp@xCtJzDzM`CdKbCxMtBpOhB~Rp@hKTvEJdDFjDHlE?p@@lB@vCArEEjEGfDAl@MhEKhDQ|DWzDYvDYpDS~BUrBsJf}@gCtUc@nEi@nFk@pHk@rHY|Eg@bJk@jL}@|QoAhW[zHKvHCvM@`CDbEHpDFxCHhCPhEVvF`@jHb@pHHhAJz@NdARhATbAVdAX~@\\bA^z@\\t@Zd@Xd@\\f@X\\t@~@VTj@h@f@b@l@b@j@^bAp@dAp@xClBd@Xd@`@`@ZpBnBTTZ\\^b@^d@h@t@d@t@l@fAz@bBXl@Tl@Vp@Tn@Tp@Tp@Tv@Rx@R|@Nn@RlA^vCHh@Fn@Fn@Dp@Fv@JjBd@pJd@tJDtABlB?hAAzBIbCg@rGs@jE[jBqA`FkB~E_AhBaFtIy@lBu@rBo@|Be@hCWzBQjCG|B@nBJ`CPfBP`BTpAXlAj@jBv@fCZt@N^dAxCvHtSlStj@xKjZfXxt@dD~KhBjH|AjIpAzHbAbI~@bLf@pIZhKB`IXttA@nDCnDM`DQrCKlAQ`Be@nD_@zBi@`Ck@zBy@`D{CxLy@zDq@|Dc@fD_@fDEb@e@hJIzHH~J\\dG`@pF|@vGhA`GhApFtAjEvAbEfDjHbEbH~EzFbEtDrJ~Il_Ah|@hW~UbMjLjDvC`EjCvDtBlDzArx@d[tDdBpC~A|CzB|BvBhCxCv]dc@rCnDrClDlHhJnHjJxQpUbE~EbD`ErCxDlChEjEzI~IrV~DnJ`A|BfGdJtKhLrAbAvDvCdHvDbNxEnNpEhLlDhQlFdOhCtUxB~Dd@hI|BjGhD|UxQbFhDtFdCz@^f@Pf@PdOxDt@X~GhCzB|@nFnCnCpAzBfAvMxGt[tPnj@rY`D`BvK`HtFjFzDvFbLxVhH`SnFnNtBtHfAdJ^lVdAvTlAhLhB`LNfAzA`H`BdGj@tBp@fBnBlFhDfIvBjE~B~D|AbC~A|BlBfCnB~BhLzM\\ZtEzFnH`J`NnTnHzJ`JbK|HdHnC|B~LdLdRjYxJxLjNdOjHzIdJpM~HjOlK`StBbG~AjIZhBj@nD~AxJbBpGrClGtW`c@hMj\\tFtM|N|ZrKpVfA~Bv@|AfI|OrA|BlFjKjBhFlAtFZhC~Dna@nBrKzBxIhFpL~[nk@`EfG`EvEzF~Fd]x\\rH~J~GjLhGrNbCdKpBnOv@bIx@dIdCjOdId^~EdQzG~PpLjSjGrHtMxI~@p@nEbDlBvBjClDdCxEz@lB~C|JvFrShLbb@bJj\\~Nbh@xFrQtDlK`C~EnEbGzD`DdEvBzNfEvEtDvBpCtAvCvAbFn@~DbBzM`@nCd@fCl@rBz@fBrXp`@bRnXrCxEfG`Lt@pAnJhP|GpK`@n@hXxZvAjBhBvBp@`AT^`@p@\\d@`@l@t@jAv@lAf@|@`@r@`@r@f@z@x@xAZl@p@pAbApBdAxBfAzBr@`B\\t@jAvCp@fBzBbGxI`YjG|OjOx[pC|Fr@xApNlZrH~Od@bA`JhRrFzLxApB^h@n@p@`@^p@d@hAn@z@Z`AVhAN`AHx@At@En@GfAQxAe@~@_@jAk@pA{@jAeA`AqAlQg\\fEqHnL{RzCyFlDkFtFcEdAg@~@[|PoG`KcDbCcAvBqAtAcApBkBbAmAxTsWnHiI|FkF`GgElCyBjAu@tCuBjAy@jAs@x@_@z@]|@Y~@UrAWtAM`ACpAA`A@tAJzRhCdEj@jUhDnFp@`CD`CIpDe@nC{@|DsAdCmA|CcBhHuExEgElAmAtHwHjOuMdBmAtHcFjFcDrLeGnIeE|IgD~DyAxUsGrV_Dtc@gFjg@uGlv@{JtC_@v@KtYyDxN{BfJmApAOjb@uFvKQlHp@pGvAdEdBdEtBzCbA~Cd@~AHpCApAK`C_@|A_@`CaAzEuBtB}@tBq@~EcAdIOpE`@xKzB~w@~PtIlBnJlCbK~DtMtGz`@xWfCbBd@XhBjAbMnIr@d@vE`DxDnD~ErGjBdEnA|E^`CXzBZtIUpHc@jGGrGNrGhFvt@bCx\\jElYzIv`@zAlFnYj_@fLbMbIdGvFdDvFpDtCzB\\^VZ\\b@Xd@Xn@f@hA^|@`@t@Zj@`@j@`@d@ZX\\Xb@Xb@R`@L\\Hb@Hl@HfBVl@Hd@Jl@Ll@Rv@^n@^f@\\b@^tAnAzExEb@h@\\f@T`@Vf@^v@r@|AZr@^l@h@x@t@x@jAt@`C`AxBl@pBx@dB~@bAhAzC~Dr@pAr@rApAbDr@vCh@jC~@~GVtARv@d@pAx@vAl@r@n@h@t@f@f@Th@Nh@Jj@FpAJfBRpBNhAP~@T|@XjB|@pCxA^R~@\\`ARhCPpBc@fBk@lDeCvCu@hDBpD~AxA~AfA~At@r@rD|ArKZ`GTjHfApHrAbBFvBQpCyA~B_CdCwB`DeArAAdBJxElAzDdA`F|A`D`@lGFhDhAfCvB~BbD|CrCjIlGzBvBrBlCvAbB~D|GdBlDlDpJ`Zvy@bC`HjMb^~@jCdLz[hOjb@pDzJ|BjGhIpTbAtC\\z@tAxDn@jBn@pCj@pDZ`CVbDHjDBnBGzBIrBO|BQzBQxAe@tCSfAqAvIyI|k@q@rEADYtBuAzI_AzDcA`E_@xA{EpMq@tBcHlR_BfDqBjDqBbCmBnBcCrBoRnQ}~AhzAsG|FyCxC_ChDuBhDiAtBcC`GkB`GqAjG{@fG]`Dy@xKCzCApCN|HRfDVbDn@jFt@`Ep@bDr@`Cn@rB~Tlt@zA~Fx@pEr@bGJbBNjCHxIGdH]nFo@|Fs@bEcAhEeApD{G~Pk@xBc@|A]~AWxAc@jC_@xC[lEGfD?lEFhDP|D`@xEh@vDrApH|@lExCpK~BxHlDpInGbNvAvDbAfD`AxEh@dD~Cv_@v@`Kl@vEn@xDnAlEpArDdBdFx@bEf@`DLzBx@~RPlC`@bD\\fC`@~BbAtEfAlDxAzDVv@bNn_@dA`Dh@rCTnCLfDG`F]|CUzAa@dBs@|BsAhCoJlMcAhBmArCk@hB_@pBa@tCWhDGzE@dUA~Dc@bGq@pEoApDwc@zgAs@zCi@zDSnFPpMTlGBhCIfCIrAOrAy@fEmC|K[lBOjBGpC?`BJdBV~B\\bB`@vAl@hBv@zAlBdCX\\pEvEhBvBvAvChOhb@pArDl@~Ab@hAx@pBf@hAbFnIh@tAl@~Bb@jDrA`\\VhDNlAZ`Bf@zAd@jAj@fAj@t@x@`A|@t@|@j@fA`@lGdBdAh@fAx@jAfAtApBjCnFr@dAdAbAd@b@vAjAzApAz@hAh@v@d@~@b@pAd@tBZfBHrALtDLfCXrCrAjH`@nCRpEVxDXtBzA~ERh@n@hAbClD`@h@zAtCRj@x@zBl@jBp@nC`@zBl@jDb@zBj@rBn@rAj@`AxBbCpB|BvAhBf@`Af@pA`A`EfArFb@xAn@tAn@nAv@nAbFbHhCrD~AxB`A|Av@hAtArChAlCr@bCx@nD`AjFZzA\\hAp@xA`CnDl@l@fBbAhI~BvAl@zA~@~@bAn@x@Z^|BxD~ElJl@`Bd@dBRdAL~@LbBFdB@dEBzBBx@Fv@F|@LbAvBdMLxADpACnAIdAGp@Ij@sAdGuE~RmAlDiBhF{@bDa@rBc@|CWfCQdDI|DMvIQ~KCnBHbCNfA\\|Ar@pCdA~DlAbEp@xDLxARfD?hAAnAGjBI|AWrBgBnL}@zE}Gx_@{@bDaAvCoA|C{@zBgApDw@bD]~BuAlKiAhIi@vDg@jDk@|D_A`Ie@jFWpDGpAKbGCxE?|G?tNB`U?h@@tCFhNDvG\\lT@~B@f@IxGFbCJ|BTvCFbBBhB?j@Eb@GVADMJMJKDU?m@?yI@qB?aBAK@I?gB?a@?s@AW?i@?Q?]?[?a@?aCBEAK?Q?K?}@?eF?iAAq@?k@?eI?q@?]?s@A]?]?}G?uHAC?S?Q?sA?}A?{E?kC?K?I?A?I?oC?{A?_@?]?aD?_D?aB?I?sA?_B?eBAE?S?U?mH?kE?{G?eE?iG?kE?a@Aa@Cm@EC?EAYC]CWAWAcE?k@?oA?E?]?]?sDA_B?[?S?o@?_@?wC?y@AaA?{B@C?]?]?gA?eB@y@?YAw@?w@?E?]??h@@V?FA~E?xD?`A?H?R?Z?Z?H?pA?zA?~A?L?l@?tC?d@?j@?jA?r@?|@?v@?|A?tC?h@?f@?|A?`@?P?B?v@?V?nB?p@?tA?J@b@?R?X?`A?\\?~@@lC?dA@vB?f@e@?}@?_A?a@?G?O?O??h@@ZIl@?N@RBXJ`@C?",
@@ -52,6 +54,43 @@
     "avg_risk": 1.51,
     "max_level": "no_travel",
     "checkpoint_count": 22
+   },
+   "score_breakdown": {
+    "levels": [
+     {
+      "level": "low",
+      "weight": 0,
+      "miles": 209.3,
+      "points": 0.0
+     },
+     {
+      "level": "moderate",
+      "weight": 1,
+      "miles": 46.8,
+      "points": 46.8
+     },
+     {
+      "level": "high",
+      "weight": 2,
+      "miles": 150.0,
+      "points": 300.0
+     },
+     {
+      "level": "severe",
+      "weight": 3,
+      "miles": 12.5,
+      "points": 37.5
+     },
+     {
+      "level": "no_travel",
+      "weight": 4,
+      "miles": 100.0,
+      "points": 400.0
+     }
+    ],
+    "points_total": 784.3,
+    "distance_mi": 518.7,
+    "avg_risk": 1.51
    },
    "checkpoints": [
     {
@@ -80,7 +119,34 @@
      "score": 3,
      "reasons": [
       "Snow 2.02 in/hr (2.0–3.0 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 2.02,
+        "from": 2,
+        "to": 3,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 2.02,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 2,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 2,
+       "max": 3
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 1,
@@ -108,7 +174,34 @@
      "score": 2,
      "reasons": [
       "Snow 1.88 in/hr (1.0–2.0 in/hr) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 1.88,
+        "from": 1,
+        "to": 2,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 1.88,
+      "unit": "in/hr",
+      "level": "high",
+      "threshold": 1,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 1,
+       "max": 2
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 2,
@@ -136,7 +229,34 @@
      "score": 2,
      "reasons": [
       "Snow 1.60 in/hr (1.0–2.0 in/hr) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 1.6,
+        "from": 1,
+        "to": 2,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 1.6,
+      "unit": "in/hr",
+      "level": "high",
+      "threshold": 1,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 1,
+       "max": 2
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 3,
@@ -164,7 +284,34 @@
      "score": 2,
      "reasons": [
       "Snow 1.41 in/hr (1.0–2.0 in/hr) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 1.41,
+        "from": 1,
+        "to": 2,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 1.41,
+      "unit": "in/hr",
+      "level": "high",
+      "threshold": 1,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 1,
+       "max": 2
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 4,
@@ -192,7 +339,34 @@
      "score": 2,
      "reasons": [
       "Snow 1.31 in/hr (1.0–2.0 in/hr) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 1.31,
+        "from": 1,
+        "to": 2,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 1.31,
+      "unit": "in/hr",
+      "level": "high",
+      "threshold": 1,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 1,
+       "max": 2
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 5,
@@ -220,7 +394,33 @@
      "score": 2,
      "reasons": [
       "Wind 41 mph (35–44 mph) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "wind_band",
+       "params": {
+        "value": 41,
+        "from": 35,
+        "to": 44,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "wind",
+      "value": 41,
+      "unit": "mph",
+      "level": "high",
+      "threshold": 35,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 35,
+       "max": 45
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 6,
@@ -248,7 +448,38 @@
      "score": 4,
      "reasons": [
       "Wind 45 mph (45–54 mph) with 35,000 lb load (over 30,000 lb) → No Travel."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "wind_load_rule",
+       "params": {
+        "value": 45,
+        "from": 45,
+        "to": 54,
+        "weight_lb": 35000,
+        "over_lb": 30000,
+        "level": "no_travel"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "wind",
+      "value": 45,
+      "unit": "mph",
+      "level": "no_travel",
+      "threshold": 45,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 45,
+       "max": 55
+      },
+      "load_rule": "no_travel_wind_45_54_over_30000_lb",
+      "load": {
+       "weight_lb": 35000,
+       "over_lb": 30000
+      }
+     }
     },
     {
      "index": 7,
@@ -276,7 +507,38 @@
      "score": 4,
      "reasons": [
       "Wind 54 mph (45–54 mph) with 35,000 lb load (over 30,000 lb) → No Travel."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "wind_load_rule",
+       "params": {
+        "value": 54,
+        "from": 45,
+        "to": 54,
+        "weight_lb": 35000,
+        "over_lb": 30000,
+        "level": "no_travel"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "wind",
+      "value": 54,
+      "unit": "mph",
+      "level": "no_travel",
+      "threshold": 45,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 45,
+       "max": 55
+      },
+      "load_rule": "no_travel_wind_45_54_over_30000_lb",
+      "load": {
+       "weight_lb": 35000,
+       "over_lb": 30000
+      }
+     }
     },
     {
      "index": 8,
@@ -304,7 +566,38 @@
      "score": 4,
      "reasons": [
       "Wind 51 mph (45–54 mph) with 35,000 lb load (over 30,000 lb) → No Travel."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "wind_load_rule",
+       "params": {
+        "value": 51,
+        "from": 45,
+        "to": 54,
+        "weight_lb": 35000,
+        "over_lb": 30000,
+        "level": "no_travel"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "wind",
+      "value": 51,
+      "unit": "mph",
+      "level": "no_travel",
+      "threshold": 45,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 45,
+       "max": 55
+      },
+      "load_rule": "no_travel_wind_45_54_over_30000_lb",
+      "load": {
+       "weight_lb": 35000,
+       "over_lb": 30000
+      }
+     }
     },
     {
      "index": 9,
@@ -332,7 +625,38 @@
      "score": 4,
      "reasons": [
       "Wind 46 mph (45–54 mph) with 35,000 lb load (over 30,000 lb) → No Travel."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "wind_load_rule",
+       "params": {
+        "value": 46,
+        "from": 45,
+        "to": 54,
+        "weight_lb": 35000,
+        "over_lb": 30000,
+        "level": "no_travel"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "wind",
+      "value": 46,
+      "unit": "mph",
+      "level": "no_travel",
+      "threshold": 45,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 45,
+       "max": 55
+      },
+      "load_rule": "no_travel_wind_45_54_over_30000_lb",
+      "load": {
+       "weight_lb": 35000,
+       "over_lb": 30000
+      }
+     }
     },
     {
      "index": 10,
@@ -360,7 +684,33 @@
      "score": 2,
      "reasons": [
       "Wind 36 mph (35–44 mph) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "wind_band",
+       "params": {
+        "value": 36,
+        "from": 35,
+        "to": 44,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "wind",
+      "value": 36,
+      "unit": "mph",
+      "level": "high",
+      "threshold": 35,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 35,
+       "max": 45
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 11,
@@ -388,7 +738,33 @@
      "score": 1,
      "reasons": [
       "Wind 26 mph (25–34 mph) → Moderate."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "wind_band",
+       "params": {
+        "value": 26,
+        "from": 25,
+        "to": 34,
+        "level": "moderate"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "wind",
+      "value": 26,
+      "unit": "mph",
+      "level": "moderate",
+      "threshold": 25,
+      "strict": false,
+      "band": {
+       "level": "moderate",
+       "min": 25,
+       "max": 35
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 12,
@@ -416,7 +792,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 13,
@@ -444,7 +827,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 14,
@@ -472,7 +862,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 15,
@@ -500,7 +897,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 16,
@@ -528,7 +932,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 17,
@@ -556,7 +967,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 18,
@@ -584,7 +1002,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 19,
@@ -612,7 +1037,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 20,
@@ -640,7 +1072,34 @@
      "score": 1,
      "reasons": [
       "Rain 0.10 in/hr (0.10–0.25 in/hr) → Moderate."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.1,
+        "from": 0.1,
+        "to": 0.25,
+        "level": "moderate"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.1,
+      "unit": "in/hr",
+      "level": "moderate",
+      "threshold": 0.1,
+      "strict": false,
+      "band": {
+       "level": "moderate",
+       "min": 0.1,
+       "max": 0.25
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 21,
@@ -668,7 +1127,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     }
    ]
   },
@@ -687,7 +1153,9 @@
      "kind": "break_30min",
      "mile": 434.8,
      "start_utc": "2026-12-11T00:00:00Z",
-     "duration_s": 1800
+     "duration_s": 1800,
+     "lat": 39.90327,
+     "lon": -111.05808
     }
    ],
    "geometry": "aqpqFh~w_SLARCRINIJKHIHSFMDQ@C?E?ML?R@?]?_B?s@?o@?]R?zA?F?X?pA?fA?N?N?F?z@?P?X?l@?F?F@T?N?H?~@?P?L?j@?j@?zA?f@?^?P?R?T?B?lDAb@?B?`@?n@AP?R?J?v@?v@@N?lC?P?P?X?R?~@?^?H?tA@R??\\?pA?L?bA?^?Z?\\?|A?b@A~@?Z?Z?bB???b@?|@?\\?^?vB?rB?R?T?lA?\\?T@N?F@HBTBX?BLvA@RBXBb@?Z?\\?fAC|@C~@@tB?R?R?p@?n@@`B?R?R?`B?`B?R?R@`B?hA?V?P?T?`B?`B?R?R?P?l@?R?pA?P?R?bA?r@?X@J?L@LBTDN@DFJHNFFDDNHLFNDj@?\\?J@Z?V?`A?T?p@AN?h@?bA?h@JR@JBJDFFJHDHBJDLBNBL@P@zXC`CAzAAxAGxEAvAChB@nABfCFdEDdDH|BJlDHbDPrHFdDFxD@pGAtAEtGEhDGpCE|CC~BAhC@fGBlQ@bE@fE?pA@`BCxACdBExBEfBAz@AlAAdA?tBGr_@AlQApQ?xDAjAE`BEhBAvA?tB?pT?vD@rJ?pD@lC@nBDhBBpA@t@?|@@jHBh]@jRBb]BvU?zD@vMBbC?`@?fC?lH@~G?nC@~M?~J?vHFbt@?`B@`L?|D@hH@`H?lM?zB@tB@fU?lDBh]@dMFzoA@bJ?hy@@joA?t`@@bG?tB?b_@?zI@~_@KfIAb@Cp@Eb@Ef@E`@Gp@IdAEh@Cn@Aj@@b@Bl@Ff@Fd@Jb@J^N`@R`@V\\LNVXPP`@Vb@T^NrAj@zEhBbA`@bA`@TJNFb@XPLLL\\^FJ^d@pChEnAlB|@lAf@p@V\\r@|@VX\\^NPf@h@TTd@d@\\\\j@f@t@r@~ApAvF|DxCtBtAbAzCvB~@p@vB|AfD`CfD~BrEbDvBzArA~@xLtIvEfDzIjGxBvAhGfEpA~@z@p@ZVhAz@hAbAfB`B~B`CpBnBjAjAxBtBtDpDn@p@t@t@b@f@\\b@T\\R\\T`@P`@N`@Rl@Lf@Nn@Lp@Hp@Fj@Bf@Bf@@l@?d@Ab@Ah@Ep@Gh@Iv@Il@Mv@SfASpAKn@Kp@It@El@Gn@Ct@Cp@A|@Av@@`B?zB@jB@z@?`AAdAAv@CbAEz@Gx@Iz@Kr@M`AQjAYxA_@jBa@tBa@nBYrAQ~@UlAm@zC[`B]~AQ~@Ml@Ih@Gh@Gn@Eh@En@Cr@A~@Ax@AdAAbBA~DAvDAdCAdDCzDAvCCfDAxBAjAAn@Ej@Cf@Gd@In@Kp@Qr@Qh@M\\Q`@Sb@Ud@W^Y^c@h@}@~@yAvAi@f@WZ[`@W^Yb@U`@Uf@O^O`@M^Od@I^Qv@_@jBi@jCyAbH[zASpAOrA_C~Qa@fDo@lFw@jGMpAK|@IbAGt@EdAEhAAv@@z@BbA@t@F~@Dn@Dx@BXt@jJPpBJhAFv@B|@DfAAjA@|@AhAAd@E|AGhAEbAOhBQhBQxBSbD]jEaArLu@~Jk@~Gy@hKQnBMxAOzAOjAShASdAU`AU`A[dAqAdEmBhGeBnF{@pCUr@Ut@Qp@Ol@S`AKr@Mr@Iz@Gx@Cp@GnAExCKhEQxIClCEdBEnAEbAE`AGfAKxAKjAMnAMtAMfAg@tD[fBgAxGOz@ERKn@mBfLaAtFy@hFqAxHO|@Ov@y@xESrAa@`C_AvFs@dEcAbG[hBUrAM|@Ix@Gv@Et@Cx@?z@Bx@Dz@Ft@Jt@NdANj@Nj@Pj@Nd@Tf@Vp@Vf@`@p@d@p@f@j@bAlArBzB\\\\d@j@p@v@tCjDzFrH~CvE|@rA|@tAvBtDjBdDl@dAfDrFtDtGjGzKxAhCT^n@jAj@hAZp@Zv@^jAXrAVvANhAJnAFhABjA?tAAfAGbAKbAMhAQdAYzAmA|FkAxFaDlO_@bB_@|AeAdD]`Aa@z@EJa@z@e@x@e@v@e@t@i@v@i@l@gBtB{@t@kCjC{CxCq@n@o@p@w@|@s@z@i@p@g@v@m@~@e@t@k@fAa@v@q@vAm@xAaAhCa@pA[jAk@~Bc@xB]`BUrASxAOtAMxAG`AGnACpAGvECxJCzKAjFC`D?TAT?d@EnAGnAKhAO~@YhAk@rB]~@Yl@]r@e@x@qBdDgAfB_@r@[p@Yr@]x@Wv@Qp@Qr@QdAOfAK`AG|@E`ACz@ClABnABz@F~@F~@Fr@Jv@Lx@h@xCv@pEN~@LbALhAD~@DpA?|@C|@C|@Cv@MlASvAYfBYxAeAbGSzAMvAMbCEhACjAChB@rADlB@j@@f@HdBPlDf@fLFvA@fA@tA@dAAlACl@Ab@ItAIdAK`AObAOfASfAWdASz@Qn@[~@Ul@]|@i@jAq@pA{@tAeAfB{BzDi@|@a@t@_@r@a@~@[z@Wt@[hAS`AUhASpA}@zF]tBU|Ak@jDa@jCu@bFc@xCQfAM|@{@|E]dBOx@I\\Mp@m@xCYpAe@`Bs@fCqAdEq@xBkA`DaAxBgAdCmExJkAhC[n@]j@[f@c@n@e@h@i@l@q@n@y@p@gA|@u@n@e@d@_@`@_@f@Yb@m@dAs@nAg@p@Yd@e@p@c@b@a@^g@d@i@b@c@Zm@\\o@XaA^uAd@u@X}@^aA`@kAh@q@Zs@b@i@\\]VeDjCyElD}C|BmCrBk@`@g@`@c@VSJIF_@Ns@T_Bl@aHtCs@Ve@Na@Jc@Fc@BkA@cA?i@Bk@Fk@JYH[LYNMJQLONOPSVMPQZMTMVQf@]~@o@dBiAbD}@bCSn@IRK\\EJOl@EPKj@EVERALCVANATCX?X?V?V?V@N@R@H@H@PBRF^J`@DTRj@JZRd@NZfA|B`ArBn@nAZn@^x@N^HTJb@F\\F`@BXBZBX@V?ZAZAZCXE\\Gd@Kd@Qr@IZ_AnDI^I^I`@E^E\\E\\A^AX?Z@b@@`@Db@Db@Hd@Jf@Pl@l@zBl@vBt@pCFZH\\F`@F^Fd@Df@D^B`@@`@?^@^A`@Af@Cf@E^Eb@Gb@Ih@Kd@Mf@Sl@Wt@Yr@m@tAi@jAw@fBsAvCm@rA]v@[t@e@bAa@`ASl@Mj@Of@Ol@Ox@ObAMnAMfASdBUfC_@~C?ZAd@@b@?b@@Z@\\@^D\\B\\DVDVD\\FXH^BH@FJXL^LVNZRf@P\\R\\Vd@T`@Th@Pd@Rd@Np@Jd@Lp@Dl@D`@@f@BhAIbCCp@Gj@Cn@Cr@Ap@Bn@DlANxARjB`@zDlApOR`CRpCp@nIZ|DZ~DJpABp@Bt@?p@Av@Av@Gz@Gx@Kt@Kp@Mn@ShAk@vC_@vBIj@Gd@Cb@Ed@An@Ah@Ap@@n@Bl@Dh@Fn@Hl@Hd@Jd@Nf@Ld@Nd@Nd@Tl@b@lAz@zBt@nB^dAjFnNn@~A`@fA\\|@Tn@Zz@\\jAVfAl@hCNdAPtAFb@BZBVHr@H`AFrADrABjA@pAAvAA~@M|JIxHAx@Cx@Cn@En@Iv@Kx@S`AUlAy@nDUjAMl@Ij@In@Gp@Ep@Cl@Aj@?j@?t@?bB@nB?F?jA@`C@n@@f@@f@B\\Bb@TvBHn@XrBHr@Fl@Bd@Dp@Bv@HhDBr@@v@@p@?t@?|@AhACz@C~@GfAI|@I~@Gj@Kt@OhAOv@QbA_@bBw@rDYvAq@bD{@`EUdAMr@Mx@Kp@Gj@Gb@Gr@Gr@KrASvCUhDKnAOrBI|@Kz@Kx@Mt@Ib@Kh@Mj@]bBc@zBO~@UxASxA_@vCOjAE^EXW|A_@nBK`@Mj@W`AaAbDa@nA[bA?@GP]rAk@lCc@~Bo@dEQ|@Mr@WjA]xAUt@Uz@]dAWv@Qb@[v@Sf@_@x@[p@[r@a@t@k@|@e@t@QXe@n@mBdCy@bAeArA[`@MPOVWb@Wf@INQ^ELM`@KZMd@Uz@m@~COn@Ol@Qj@O^O\\OX_@p@UZQVIJQPYZ{AzAkBfBmBhBc@h@a@f@UZ_@p@Ud@ADUj@Ob@Ux@Ib@Kf@EZGl@Ed@C^Cd@A`@?`@?\\?X@\\@^Bf@Bv@DdA@b@Bh@?d@?R?`@AXAVA^CREf@Ed@Kn@Ml@Mf@Of@Wt@kC~HaIhVcB`F_@bA]dAa@fAg@nAm@rAm@vAsAtCkAjCcB|DqA~CcA|BUj@Sj@Un@Ur@Sr@Ql@St@WlAWpAQ~@QrAS|AObBM~A_AfS[lGu@tOMrCKrBKxBC~@Cp@Al@An@?d@?Z?h@?\\@X@`@BbBNhH^bRFvC@hB?|@Av@An@Ah@Cj@En@Ep@Gv@I|@Gt@K`AO`Bi@xFg@nFIx@Gv@GbAG~@G~@EbAEfACbACjAKlFElCMrHEpBAdAEzBGtBEvAI|AGjAGjAIbAKnAY|CWtCs@rHM`BEn@I~@Ez@Et@C\\E`AGtBCp@CtAAfB?jC@fBBtBF|ABt@@XPvCPtDJtBFhABf@Dd@Dj@B`@B\\Hh@Fl@Hh@DZJp@Lp@Jh@F\\DRLf@J^Rt@Z`A\\hAVz@Vx@X~@Rz@Rt@Nz@Lp@Hd@Hh@Jz@Jv@LjA^lDz@pIf@jFNvA~AlOj@pFRdBNxAn@~FJz@LdAvAnJ~@tFTpAX|A|@tFPdARfALt@Pz@Ll@Rx@Rt@Tx@Xv@Tr@Vl@Vn@Zp@\\p@Vf@V`@Vb@NVPTJNX`@X^JL\\`@TVXZNNRRRRLJTTHFlAbA~GnF`E~CfAz@lA~@t@n@x@t@d@h@`AjA`AzAZh@^r@Zn@Vp@\\~@l@lBz@xCvE`PhAvDvA~EtCtJlHtV^nAhFlQ\\dA\\fA`@hAb@nAb@dAd@hAh@lA|ApDpAvC^~@b@x@l@bA^n@^f@`@d@f@l@j@f@f@`@b@Z\\T`@Th@Zr@\\rAj@vErBvFfCn@Zx@b@r@d@\\T`@X|@v@bB~A~B|BfBfBfBfBlEhE`A`AfAbAlAbAp@d@d@Zh@Zf@Vb@T^Pb@PVJf@PRFxCz@hA\\hJhClBf@tCv@hCr@`AXtDbAjFtAjAXj@Lj@Hl@J\\DpANnALbBN`Hh@~ANbCRdPlAbBNlFb@rBNbKn@b@Dz@Jr@Hp@Ln@Nb@Lb@Nh@Tb@T`@V^V`@Xh@d@XXXZ^b@b@f@x@dA~@pAdHlJpBjCtAhBpAjBt@fAX`@l@`Af@t@\\j@b@v@fArBt@lAf@z@d@l@lAdB~@lAzArBh@t@Xb@Xf@Xf@N\\JTP\\\\|@J\\Nb@J^XhA\\~At@xDv@hE`@rB\\nBRjANfAZbCRjBJfAH`ARhCVtDHbAHp@Hn@Lz@Lr@Lj@Nn@Nn@Rl@Xz@`@bAb@bATh@f@hAfBxDf@lAj@lAv@bBrBvEj@|AXbAT`APdANbAB\\Df@Bb@DjABrA?x@AfAI`BMxAIdAANEd@InAKbAo@rHQtCc@pEoB`Vg@zGUjCMrAu@rIq@fIi@hHC`@EbBC~A?rA?r@D`DJhKTfUPvKPdDLlBh@nGh@`HD`ABj@BvA?h@ApAEnAIjAM~A[rCKfAOvAE|@ATCbAAh@?lAFrBNnBVxBHl@Jr@fC|OTlBH|@H|@FvAD~Aj@zb@FbFFzCDpBDzAp@hQFzADtA?hBEjBMfBUfB]jB]pAaAlDYdA[rA]vBQzAKvAGjACbB?hABpAFrAJlANnAT|AXtAdF|TdBvH\\`Bl@nCd@xC`BvLdBdMX|BZdDJjBFjBCjBIhBKrA]vC_@pDmBxTo@tI{ArT[jDc@hCEXu@xC}@lC}D`K_FbM_K|VcArCo@rBm@tBu@zCg@rBy@tDgEdRqAxFiA|Fa@xCMhAIrAClA?bCBjGDbCLdKJlILrOJ|HDhFBlBB|CDfHD`LD|BPfDRrB`@pCR~@^pATr@b@lA`JfS|BhF`JdSVh@rA~ClBpD~AdCxAtB`ArAl@v@l@n@hAtAr@|@jHfIlArAhE|EpBvBrArAhCfCbPfOtHfH`B`Bv@x@h@p@j@z@h@z@\\n@\\z@f@rARr@Tz@P~@Nt@LdAJz@LzADdABnA@`DEpN?lB@lAB|@Bn@Dl@Fn@VbBLt@t@dC\\x@pB`Fj@pAZx@vAzDh@zBXxANbALvADt@Bt@BhA@fA@rA?jAi@|u@IfXBbLr@xpABvBFtBVnC@FJ`AF`@XlAh@tBvEtOLd@b@xBXfBPrAJ|AH~ADhB?dCExAMnBUtDOpCIxBI`EAlC?`H?jFBpHDdBHrAVhBZhBp@zBfAvCxFvNl@bBd@~Ad@vBTnBHxAHnDDjCF`FLlHLrGFdEDvAJ~ANvA\\vBh@jBf@tA~@bB`AtA`AlApDxEdDhE`BhBlAhAv@j@dAp@bAh@nBx@tBz@xAr@lAv@~@z@`A~@~BlCrA`BhFzG`CnDl@`An@rAr@jB\\jAxC~Lz@nDr@fCtAzDx@jBdA|BfD`GbClEj@jAj@~Av@fCr@pDt@bEZzAh@pBr@nBbAjCx@~AlAnC|@|Bn@lB|@xCp@vCf@nCbAjH^dDRrCJ~CJrR@jBHnBVvCpA|Kx@|GZ`Cb@dBp@pBbAtB`BrC`BvCz@tBf@fB^nBx@jF`@hCZvA^nADHl@vAt@vArEbIbFxIv@tAv@bBd@pA^vARfAPtALzAr@nRRtENhBVrBLbA^bBf@dBjAhDpBnF`JjVRh@fEjLjCfHnAxCzBtEz@zArAxBxAtBtBpCrE|F~ArBpAbBv@rAd@`An@|AbDrKvK|^pBtGRt@jGnSlBzGxAtEpBnFv@~Ar@rAv@vArAdBl@p@vArAhBtAzChBtBx@xBp@dB\\zARtBNdA@rAArCM`D]lH{@zBSlAClAA~AFlAHlARlAZdA\\jAf@fAl@pAx@`Av@fAbA`AnAx@hAz@|Al@fAv@hB~@pBhAbCt@zA~@bBp@bAv@`Av@t@|@x@|@p@bAp@jAt@zBvAlCfBfBjAhCnBlAfAtA|AnA~AbAzAbB~ChApBtAbCpBtDnBhDt@lAn@x@bAhAlArArAjA|BjBhBxAnC~BpEpDpDzCrB~AxBlBxAzAvArAxAvAp@p@p@|@n@|@`AtAhAdBfAlB~@bB`AtBbBrDbA|B|GfOrFxL|AhDz@bB~@zAdAtAxAdBrAfA|AbAzAx@jBt@jCx@d@NRF|Af@|HhCdElArCt@TFfGvAxBb@fEz@nAVvFjAfBj@lAd@jAj@fAl@vA~@xAhA~B`CtBpChBfDlCfG|AtDl@lB\\jAVlAdBxHp@bDbBhFtAlDvA`DlA`C`BdChA`Bv@dAtAbB`BdBpAdAjAr@t@ZfA`@lAb@pANz@BhB?~DG~AArAFxAHdARdBf@jB~@nGdEfBvArAtAbAtAfDzFpAnBr@v@dB`BdBhAzCbBnE|BzOxHr@ZlBl@tAR`AJlADpEAz@D~@PpAVr@RjBv@zBtA~BvBjAlAtC`CnA~@v@d@fAf@bA^tA\\jAPz@D~@B`@?v@C|@KjB[pAc@zAo@rAy@dFuDf@_@pB}AfDcCxBkBlBuA~AgAzAy@x@[`Ba@dBQTA`@?fBJ|@H~@NfAVrAr@tAn@~@l@pAfA`AjAl@z@~@~A|AjCd@|@dAhBdCpEbAfBP\\pAhB\\^dAjAjAbAfBhA|Ap@z@XrAZ|ARtAHtAAnAGlAKxGkA~FsA~Ba@lEaAzFmAnCm@nE{@lBYr@IlBIfA@z@Dn@Hv@JvA`@fAb@rAr@|@r@p@n@jAvAt@lAh@hA\\dAh@dBPr@RfAPlANzALhBFvADzBFxIBz^FjBFzAVhDVtBZ|BXzAb@jBfCtJVrAPzALxABrA@tBGdCUlGQjCUtBY~A_@|Ak@hBgAbD{AdEaAzCYfASz@UpAIv@Ep@GfBSxHQ|EGlAMpAQpAg@xBe@|AwAvDu@zBYpAQbAQ`BcBvUu@fJSrBMtBIpD?rCFrCXdFp@|J^pFFfBAxAGzAKjAU|Aa@lBw@vC_@pA_@`A}@`Bq@z@i@h@_@^k@^q@^}Az@cBz@_ChAoGhD}C~AwGvDoC`B}@n@s@f@{@t@m@r@y@dAo@~@]n@_@x@a@~@Wp@w@tBuAlDk@pAm@bAgArAe@d@mA|@}H~EmIbF{FhDaIlEuBdAi@Vw@\\{@Zq@Pg@Hq@Ly@Hm@Hk@Dm@?i@@e@C{@G{@IaFi@wCa@mD]cEk@mB[_BSyBUwAQmDa@iAK}@I{@Es@Aq@?k@@i@Bq@Fi@Fs@J{@N{@Pw@Vo@Rw@X}BjAkClAwE|BuDjB_CdAmG~CoExBsCrAMFu@^k@Xg@Ze@\\_@Xa@^c@`@sApA_B~AuEpEmChCKJyBxBeChC{B|BkAjAu@n@u@p@i@b@q@f@g@`@w@f@mBrAg@Zw@h@g@^c@\\e@b@_@Z_@b@e@j@c@n@_@l@a@p@[l@[v@e@hAu@rBo@xAa@|@Ud@S`@SZU\\SVY\\_@\\[V_@V_@T[La@Pa@Nc@Ng@JcB\\s@Nm@Lc@Jm@Pa@Ni@Ve@Ve@Vk@^e@\\e@^g@d@_@`@_@`@i@p@k@v@iCxCq@`Aa@j@EFsAfBu@v@cAdAqAz@iDtB}CnBq@f@c@`@gBfBaBnBcApAmB`CyBnCeC~CoCjD{BtCiCbDuAdBm@t@c@f@s@r@q@l@o@d@i@b@k@^q@`@k@Zw@\\m@Vu@Vq@R_ARm@Lq@Fm@@k@Ak@Eg@Eg@Ia@Ka@Me@Sg@Ua@Ye@_@{@q@w@q@u@s@s@m@aAm@m@[m@YME[Ki@M{@S_B[oAWy@QcAWcAY}Aa@}Ae@}DqA{Ag@oBi@w@Qw@Mm@Eo@Cm@Ao@Bm@Di@Hk@Ji@NwAZ_@Tk@^]Xm@f@u@j@u@p@[Va@d@_@f@i@z@_AxBWv@U|@c@hBi@rBeAbEa@|AU|@U`AMr@M|@Kv@E^Gp@Gr@Cv@CnAA~@@`AHbJHdFDdCJxK@~@B|B?xAAz@C|@E|@GbAK|@OhAQdAU~@YfAW`Ai@`BoB|FiA`DeAxC]~@[x@_@v@k@jASd@i@dAS\\U\\]f@uAzAmBhBiBvA}FfEiIjFqBjAyCxAmOzFoCbA}CfAwBn@aBb@cF|@eGrAoGxBaIlCqA\\}BZoAFw@As@Ak@C}@EiBSgBUgU}CiAQ[GYEg@KYGm@Kq@Ky@Qg@Im@Ki@Im@Kc@Ia@Gw@Gi@E[C]A[AWAU?WBYD]D[Fe@LYJ_@L_@N]N]RWNWPYR_@X[X]\\a@b@[`@W^W^W`@S`@Ub@Sb@Q`@Of@Ob@Oh@On@Ol@YzAs@vDiAdGa@pB_@tB]fBU~@Or@Sr@Uv@Un@Sf@Un@[l@]p@e@x@g@v@{@vAwBdDyBhDqD`GoCjEe@v@]j@[d@_@h@_@f@]d@]`@c@d@{@~@mApAi@l@WXWZY^]b@[d@Yd@U\\Yl@_@r@Wj@Uj@Wr@Wp@e@rA[`ASl@Ul@Uh@Yl@[n@]l@Yb@w@lAy@jAs@dA}@tAg@t@g@v@]j@_@l@QZWd@MXUl@_@`A}@jCeAdDcDpJc@pAm@jBgAfD{@hCs@xBc@nA_@hAK^Up@Ux@Qr@Qr@Mh@Kj@M|@KbAGv@Et@E|@Az@CfAClAErEIlHC`CEjCMhGEnCCjB@nBEdCCtCCvBAx@?fA?dA@tADvABtAD~AF~AFtAHpAHfAJbAHfALlANrAPtAHhAN`A^pCf@pC`@rCj@~Dd@jDd@bD^vCf@tDb@~Cd@fD`@pCZ|BR`BNxANzANzANlBZbD^|Db@pEb@fF^fE\\zDZvDVtCTzBTlCHdAXxCRvBR`CVlCXvCTdCTpCL|AJ|AH`BH|ADxADbBBxA@`BAzA?|AChACpAGhAGzAE`AGnAG|@KxAO`BKfASfBSzAWnB_@lC]dCe@hDm@lE]jC[pBQpAYvBGj@Kr@m@fE]dC{@fG]bCMdAc@~CM`AM~@OhAYpB[|BSrAM`AQjAQvAMjACTCVGp@Gr@G~@Ev@GfAC~@C~@AfAAjA@dA@lA@dADpAFjADz@Hx@F|@LlALdAL`ALx@PdANz@R~@Pz@\\tA\\lAb@tA\\hAj@~Aj@`Bf@tAj@~Af@vAx@~BnApDb@lA\\bAb@fA^`AVl@Vl@`@z@d@~@d@~@BFVf@Xj@j@jAXj@Xl@d@~@`BhD`BfDjBtD`BhDbBdDrBbEtArC|@lB~A`D`BdD`BdDzA|CpAlC`BbDxApChAlBl@~@j@~@dAvArAjBvAhBt@fAf@p@h@z@^r@j@~@\\n@b@t@h@`Ap@vAz@~Ar@lA^r@b@n@b@r@p@bAn@v@h@p@n@z@p@v@dAfAtBhCpBbCx@~@`@b@h@l@x@z@jAfA~@z@|@p@vAnAZX\\\\XT^\\Z^\\\\\\d@X^Zf@Zf@Zj@Xn@Vl@Rj@Tt@Tr@T|@ZvA\\tA\\|AZjAj@xBb@vA\\dAZdAb@fAh@nA\\z@Vj@Xp@f@hAx@~AjArBXf@`@n@vAvBnBvCZh@Xf@T^R`@N`@NZNd@J\\Lb@J^Jj@Hn@Fl@Jr@Jr@J|@Hn@FZH`@Jb@H^JZJZJVP^NZVb@V`@V\\\\^TVv@n@x@j@jAr@fBfAvAz@~BvAvA`AbAn@`At@hAt@^\\TR^X\\\\XXX`@TZT`@Td@Vr@Nj@H`@H^H`@F^Fh@Fp@@PDz@?h@Ad@Ah@Ef@Ef@Eb@Mp@UjAu@|Em@|Cy@|Eu@dESzAQbASz@Op@Of@Oj@Sh@Ud@S^SZW\\Y^qAjA_@Rc@Tk@Vo@Rq@L[Dc@Da@@c@?q@AoAE}@AcAAk@Be@Da@Di@He@NYHa@Ne@Te@Ze@`@a@d@WZY`@Yj@OVOZMXMZO\\[bAc@~AkAjEyAbGuA~Fq@vCo@nCc@bBc@nBe@rB_@fB_@dB]hBWdBUxAU~AU`BUpBShBQpBOhBS~BOjCMjCKhES|HWvFMzBMbBM`AQ~@Or@Sr@St@[|@gAhC{@tB{@pBsA~Ce@jA[x@Qb@s@hBIVMZGVSf@YhAYtAUxAKxAKrAW|DGbAK`AMdAOhAWfAWz@Y|@_@v@c@x@m@|@a@p@i@l@u@t@e@`@sAbAsCbCoBdCsArC}@rCmAtGkAzFeM|r@kFrYY~Aa@nB}BjIwCtIuBnEkEpJuAtCaG|MiAdDu@nCw@bDm@fDc@nCg@pEW`FIvAIvCKzCCzCRjH\\hFh@nFx@nF`B|Hv@dDjBnIlAfGT|BLrCA|CO`CY|B_@dBm@rBmAtC_A~ByAfDoBhEiD~Ho@zAg@nAc@jAe@pAW~@Ux@UbASz@SdAO`AO|@MdAK|@I|@IfAGfAGtACjAC~@AbB@hDDhGJvJHfMB`FJ|MAxGKvCQrBqA`IKj@qDdVgAxFaA|CwBvDkAvAyD~DiCzC{BxDcAvCq@xBOr@k@nCUrAUtA]hBcBhJ}@jEoAjHOt@[bBc@nBq@hCCLY`AQj@mFnQoFpQkBpGQp@Ot@AJSlAQrAKvAIvACxA?|ABnA@VDv@HlARlBLfAd@lDPxAJpAFtADtA?|AA|AG|AInAAJOzAYpBaAvGyEb\\s@dFUnBO`BIrAEpACrA?rA@|@@~@Dx@Dt@j@hGLnAZdDH`AFr@@RDdAD`A?~@?v@EfAANC^I~@StAMr@Ot@_@nAe@xAqClHiDxISh@gCdGY~@i@vA{@xBi@lAg@dAm@lAi@`Ak@~@cAzAm@z@cApAe@j@iAnAwAtAiA`AoAbA_An@WRwA|@yAv@{Ar@eAb@cA^o@T[JmA\\o@NcATuH`Bq@NaE|@C@sAZoA^iA^}Bx@k@VeDzA_DzAgEnByAl@g@P[Fa@Jk@JeALcADyDF{A@w@B}@H{@J{@Ry@Vy@Zw@`@u@d@o@d@m@j@m@n@i@r@e@t@g@|@a@|@_@`A_@lASt@Qz@O|@Kz@g@bGiA~OSvBQdA[bBS`AY~@Sl@Wl@Yn@[j@]f@]f@a@f@a@b@_@\\_Ar@c@X_Af@kChAib@`QiAf@cAh@s@`@m@`@m@d@m@h@m@l@i@l@g@l@o@|@}@zAc@z@{ClHoCjHkB~Eq@~A{ErLy@pBEJyFnOs@fDW|AQtAMpAIrAErAEjCMbSCrBI~BUtBOv@g@fB]z@a@t@c@n@e@j@i@f@o@d@o@^y\\jPkAn@gAr@eAx@_Ax@_A|@y@`A{@fAu@hAw@rAo@nAy@lBy@`Ci@dB_@~Aa@tB[tBUpBQ~BK|BC~AA`BJxDHvAnA|On@vJJjBPbFJ~Cl@`SBfAFlAL`BLdAP~@`@rBb@xAh@tA`BrDzI~Q~@zBt@xBn@bCj@xClC|Qb@nCf@hCXfA~@nC^~@lAfCj@|@hDnFjKrP`DdFp@z@xAbCzBnE|AnDvPtc@hB`EzAlCp@fAvCxDfAhA|E|Ehf@pe@lDnDh@n@zAxBh@~@pAtCb@rAb@xArEhQvJx^n@hC`@tBL|@V|BHhAJbCBpBG~CKzBk@tHIjBCfA?~AJ|CN`BN`AVtAh@tBXv@x@jBv@rAv@bAzA~AfD`DfAnAz@nA\\l@z@dBn@fBp@jCNt@^nC|D|`@nExe@zAfPr@lG|@~Fb@|Bf@|Br@pCfArDnAxDjb@zoAnAfE\\tAtCpMr@vCh@bBdAzC^|@rArChCvExDtGlWtc@tC~Ev@pA`FrIv@zAh@lAZz@b@vAb@jBZjBPfBNlC@nBExCOxBKjAcBzNWfDElAA~BBfAHzALtAN~@d@bCt@fCxFhQr@nCd@|CJhANhC@p@?nBA~@K|BuGnr@Y~DMnECpEBdBDbBJlCPfCxBlWXvCP~Aj@|ENnARbBdBfNNzALnAHxAFnABhB@dBCbBGdBGnAMbBgAlKw@`IO|AK|AGhAC~@ApA@lA@rAFrAHrAJpAH|@|A`MNlAH`ADz@Dz@@~@?~@Ar@Cr@OxBMfAkA`K[bDSpCi@bJW|CUxB[fC_ErYWzBKbAGdAE`AA`A?`AB`ADz@F`ARnBdA~HH~@HfAHlB@v@?jBAt@EfB_@bH_@fHOvDGrDC|A?fCBxD|Azv@JnH@~C?~DQrR?fBB|BF|BLxCpBl_@j@nKF`BNrApAvTHvBn@~KH|C@nBC`CKlCKxAQfBM~@QhAUlAMl@{AnG{BtI{HdZc@fBs@tDU|A[dCWjCOdCKbCEfCAfCB`CHhCJ|BPxBd@jEt@nEt@nDnApEz^boAz@bDTnAVvAd@xDRjDF|BBvBFxPRfh@DlENtEb@lGPbBf@xD^~BZ~AxPtv@l@pD^hDPdCNjDBtDAzBEjBKvBKrA]dD{Htn@uEp_@}AzMc@pFKbBKvBSlG[lPQbECnAm@h\\EvBIdBCxAA~A@bBDtAFrAHxAJvANpAJ|@Lr@Pv@d@lBpAzFVjAv@`Dn@vCf@dCXtADVr@vDV~AVhBLpAN`BLtBzA|WLdBN|ANjATxA^`BT`ARr@b@pAz@rB~A`Dp@lAfBnCzE|Gl@bA|D~HtAxCv@hBn@~AbBxE~@zCjEnO|@zCzFvPlJrXVt@`@bA|@rBh@bA\\f@|@pAV\\z@`Ap@p@l@f@x@l@p@b@`Ah@~@b@pAb@jAZv@PhANbBL|@BnB@pAD^@h@Df@Ld@Nb@Rd@Vp@j@XXVZp@`AV`@d@bAV~@H`@Jl@LbABh@Bf@@h@?nAI~D?l@?v@DlAFnAlA~QLzATlBJz@\\xAb@fBZrA^pAR~@NbAH~@B~@Cx@G`AGf@Qz@oAlEQr@Mt@Gl@Cj@AdAFxAFv@Lj@T~@Tj@Xl@T^Zb@ZZb@\\l@\\nDbBn@`@r@j@|@v@p@r@x@r@`@^rA~@f@VfDjAr@Xp@f@j@j@b@n@Vh@Tj@Rj@Np@L~@PzARxA\\vBRdARl@X~@t@fBVd@v@rA|@|AVd@x@hBTp@`@pAZzARjARdBLdBFnABfA@pG@x@JtAHv@N`ALj@Ph@Tj@f@jAt@~AfBhDTb@`AbB\\p@pAvBrBzChBbCVZpBrCl@fAJN^x@^bATr@Tt@R~@j@rCJz@TrBPnB`@zD\\|DTtB\\lC`@tBnB`INh@j@tAR^RZ^`@j@j@r@`@z@Zt@Nz@JzAJdCZl@Rh@P\\R`@ZZXr@z@V`@^p@h@vAj@dBhAzDlApF`CrLRbAZ~Bh@`GVhCb@xDl@pEh@lD~AlJPv@j@|Ad@~@Xd@`@f@nAvAnFrGtAzAT\\~@dAhB~AnEhDd@h@jApA|@fAx@z@~AvAnEtD|@x@tAhAdAlAj@r@^f@l@dAb@bAp@jB`@pAp@dC^xAp@jCn@xBn@vB\\bA\\|@xAjDvDvHbAvBb@hAd@zA\\|AX~ARhBJpAFxA@vAArAIxDMtDChBA\\?X@Z@Z@\\@ZBXD\\DZFXDVH\\HXDLHXFNNTLTj@fAb@j@`@b@j@`@n@`@`Ab@jA^pBj@p@Vr@ZTNTNZRTTXZ`@l@R\\Tf@Tl@h@bBdAvDb@pA^z@b@x@n@bAj@x@n@n@`Az@v@j@f@XbAf@r@ZdAl@~@z@h@p@l@jAn@tAp@xA`@|@n@tAr@zAX`ATr@Lj@Lz@Jv@FdA@dACxAI|BSxGOlFO`FGfBG`AMrAMfAO`AMx@W`BIp@Ed@GxA@lAF`ALdBLnAR`CNtAX`BVdAZz@Zl@\\n@b@h@Z\\`@\\b@Z`@Xf@TXH`@Hn@J~@JzADrABlA@t@@r@FhARn@Lx@ZdAb@j@^l@h@j@v@f@|@Zz@pExN`@~@Zn@d@v@|A`C`DrEd@z@Zx@Tr@XhAhBlIf@`Bj@tAjAvBn@bAp@fA`@l@p@dAp@z@b@f@f@f@n@j@p@p@t@f@x@l@lCxAnE`C\\Rt@f@r@`@\\Zh@l@r@dAfBrCPVXb@v@x@bC|Bz@bAl@jAb@vAXpAHn@Dn@@|@Aj@E|@Gr@Q|@S|@Yt@Sb@Yj@_@j@o@r@g@d@wC|BuAjAk@l@e@j@W^_@r@Ub@g@rA[jASjAM~@IfAIzASjEWfGCl@IdAO`Bc@|Ce@zCs@rDQp@SbAo@hC]zBEt@Et@CbAGlBArA?`A?hABvC@jAArAElBKrBStDG~@M`AKh@Oj@Qd@MZS^[d@MPo@n@o@`@w@f@k@\\sCnBe@^UT]d@]f@]l@Wl@[v@Qt@Ov@Kp@Gt@GhAA`A@`AJnALfAThA\\lA`@vAb@lAb@jAZz@Xj@Zd@Zb@^`@TRh@^XN\\Rv@`@n@\\dAf@v@\\t@^r@\\bAn@jA`AvAnAt@r@t@t@h@p@`@n@b@x@`@bARr@Pz@Jr@Hn@Bj@Br@@d@Av@C~@Gx@Kx@UhAU|@[rAa@|A_AzDk@bCYvAK|@G`ACr@?l@@v@Fv@Ht@Jv@Rz@Fd@d@xBPbAHn@Fx@HdA?dA@`@An@E`AG~@SjBO|AM~@Q`BIz@Kr@MvAo@zFKbAO|AM~AMrAG~@GdAGlAGnBC`B?~A?rABrADpAVhFhA`NrBrUP`BN`AVjAh@zAh@lAn@fAn@z@jBxBbB~AzAlAfBhAx@b@`F|BdKrE|C~A|AdAzAhAxAvAdCtC`AvAp@fAvAlChBhE~CbHx@pB^xAPtABp@Bn@EbBQ~BCZOrB[nCc@dC_@~AYv@Yt@o@tAYd@[h@_BvBo@x@iBpBsC`DcMrPqB|BcAfAeB`BgCrB_CfBk@f@s@p@u@x@u@dAe@r@e@~@k@nAYr@e@tAYfA_@dB]xBMjA]rFoEvu@SpDO~DGxCCdBCnF@pC@zA@pANfEXzHF|A@hBA~AI|AKrAyAfPUlCq@nHI`AIlAGtACz@@zADrANrBThBlDnUPvAH`ADpA@~@?|@EhAQpCy@xKQxCI`CGpCCbC@fEHpDJnCNtCX|CT~BVpBf@~Cd@hCj@jCdAdEhApDrBdGr@`Cp@lC|AlI\\xBNfADz@DvACrACx@KdAObAQv@YfAa@dAoAjDeCfGmCjHyArDi@fAo@hAq@`Ag@n@{CdD_C`CwBvC{@tA}@lBc@fAi@hBa@~AWjAYjBS`BOfA_AvHoAhKa@fFOvBKpCE~BSnLC`AKlBGv@Kv@Kt@UrAOn@Qp@_@jAs@hBq@pA}@xA}@fAy@z@_At@cFbDw@j@o@l@s@z@[d@W`@c@|@o@dBsBzFmNv`@c@rAu@nCWnA[fBYpBStBOzBGvAE`D?xAFjF\\rUP`LJxCDx@H`AR~APnATlA^dBH^V|@DJn@nB`AzBr@rAbBjCf@n@dApAdApAf@p@d@r@`@x@^|@X|@T`AN`AHr@F~@BjAAfAIbBM`ASjAWdAiCpIyAdFu@nCs@zCa@nBa@hC_@tCYfCQhCOrCKpCCxAA|DBbCFvCNvCLjBXbDb@|DtCjVh@vDb@|Bh@zBn@rBl@bBv@hBv@|A|DzGzLlSp@nAZp@b@fAr@pBn@~BVnA\\pBPvAPjBLhBDdBBnA?pAeAfzA?~ABhADdBVpELzBf@jJH~B@zBAvAAt@E`AMjBWzBW|AWpA]vA_@rAe@nAe@lAoEpJ{BzEcBxDo@|Ak@~Aa@pAe@jBa@lBWzASrAQrASxBGbAGfAIzBCtB@lCHzCLtChAnRjBrZBh@`@bFXrCTbB`@tCb@dCx@~Dd@lBr@lCz@pCr@pBt@nBz@pBfA|BfAnBt@jApAfBvAfBjBlBjSpRtBpBt@x@rAdBr@`AnApBz@|An@tAd@dAp@dBp@pBbAnDf@tBd@jCZhBNnAnGxn@`h@nfFdTtuBv@jIJrAnBx[hBxZZxFR~EP|IDlG?vFEhFI|EIhDKdDw@zOgDpr@}@nRg@dLEvDFbFh@jGp@rEbAjEz@lCjFfMlDdIpFtMtGxOrC~GjFlLfCfGzDbJ`DlIrEhK`FnOdBtGjCtSh@`JHfJBdWExP?lCG|U?rPDfJp@nM^hCFjAhCvTx@nHnAlOVfH?pEEfDC`FArOEjKHtHRfFr@xGhBfHxIz[d@hBtD`NxBhIr@vEf@|DXfFVbGKrFuApV}@`NsA|RIxJPfFtAtLt@jEh@pCj@lE|DpRl@tCdAdFbCfNdB`JdFpW~@~El@zD`@|DPdBJhALlBNpCJvCFlC@hB?dHOhtAAbJEvTErf@G`h@G~\\?vHA`D?pLAbD?pDC`\\?|BAvG@bBBnAB~@D`AF|@H~@NnAPpATjAZ|A`@bBhDtM`BrGb}@rlDbBtGl@hCp@rClAzFt@bEl@zDf@`Df@xDd@`E~Fpj@j@vEp@~Ep@nEp@xD|Kll@`@rBj@|ClCtN|AhIhAdGd@~CNtARhBJtAJbBFrBDrC@|AA~ACxAGjBMhCQvBW`Ca@|CsEhYe@`DYhCObBKjBI~AGpBAbCBjBDnBHtBHpAJlA\\tC^jCZ~Af@vBn@zBn@jBr@lBp@xAt@zAjArBfDxFx@rAnKnQrR|[lCtE`CpExBtE~Rpc@pSrd@lO~\\hDlH~ApD|AtD~@pC\\pAb@fBXpAh@tCZbCLhAJdARnCHzBhFxtArKxrCLvCRlCTxB\\`Cb@zBd@jB^pAjAhDx@vB`AdCnHhRhe@`mAfAvCxBrFj@rAh@fAnAbCtAbC|A~B~@nA~@lAzBhC~@bA~@|@vApAxDxC~B|AdBbArAr@vLvFnAn@jBhAhAv@dAx@`Az@fAhAx@z@`CjCz@|@fKhLp@t@jBtB|OnQz@~@lA|Az@`Ap@n@nBpBde@nh@vL|MlGbHvDxDbB~ApCdCdFfEnC~BnCjCfDjDjFbGnClDrAjBpExG|BvDnBjDxGjLtDtGvAdClHjMfBrCbDnEhE~EvCxCdCxBpAfAbCfBhMhI~B|AzCtBjChCjA~AdA`BbHvNbDlHrV`i@vXdm@dBzDb@fAfCdHvBnGpHvUnA`Dp@|A|@fB|@|AbA~AnAdBjBxBvKnLlA|A|@tAx@xA~@nB^fA|@vCl_@v~ApA|EvArEnA`D`BhDtBtDhDbFrA`B`DlE~AjBnBxBfB|B|AzB~BvDzPrZj@dAtD|GfKdQb@n@zDxE|@z@fAz@~@j@nB`A~@Z|Cp@lBVbBLhBD~D@hA@rn@d@bCNzARfB`@`AZtAl@jAl@t@f@`BvAx@x@vAfBr@jAp@nAhAjCfAnDhAtEdGnWt@fCz@dC|@zBxCxGfQb`@xAjCv@hApA~ApAjArAdAtAx@pAj@`Cz@dDv@nBd@bMtCfFlApNfD|EfA~Ah@bBr@z@d@x@f@dBvAhAjAdApAzBhD`BjCpQnY|JxO~BhDvAjB|AfBjBnBnBhB~BjB`CbBhC|AjCrA|BbAvGhCbC|@|TlIdk@|S`mA~c@jDtA|EtBjFfCtE`CxAv@p@`@fDpBpItF`BjArHzFbCxB|@bAx@fAdBzCl@pAd@lA\\jA\\jA\\hB\\hBdApHfAlHfDxUjAlInAlIn@~Cp@bCj@~Ap@~Av@zAdA~AtAbBhBdBrBxAnAl@nAj@jPlFbLpDvFhBlDfAjGrBbBh@pC~@fAf@ZPbAp@nC|Bx@v@tAzA`EtEdJtKjArA`A`AjAz@|@b@jA\\|ATdNt@hBHxCLhA@jAEbAKdAQjAYhAa@`Ac@|@i@xCwBjDaCnCsA|Ak@jA[vBc@fAQfAK|AGnGItBKxBS`BUnPcDz@Mv@GtA?|@Hl@Ll@N~@^z@h@l@f@l@l@h@t@^n@Zn@^bA^zAX~AJ`AFfAD|@@~@?pAEnAG`BKvASrBUnB{@fGWvBQvBGfAAhA@`ADlAJ`BR`Bd@zB^pAd@lAd@`Aj@bAx@dAbAfAzDpDbCvBnA`AdAf@hA`@t@NbAJv@@v@CnAMjAYn@Wt@a@~@s@t@u@j@u@f@{@n@yAZcAVcAX_B`@aD~@_Kd@wC`@}At@sBrAcDtAkD`@_B\\_BzBaMVqAh@sBfAyBl@{@lAoAhAy@~@c@bA_@dCq@fD{@`Du@tAK|@AnBHvTbAvCHj_@GzB@zAJ~@Px@TrAj@rA~@fAdAx@hAl@dAd@hAb@lAt@xCbAfEp@tBZv@^r@fA`B`AhAbEdEdDbDlB`BnBzAdFrDtD`CjBv@t@Tt@R`AN`AL`CRnALpAR|@Tt@Xh@Xj@^\\Xf@d@r@~@JLr@zAj@bBb@fB\\|BDpA?dCIfFIfECp@UlNArA@fAFdAPdBTjAV`AVr@Zn@`@t@b@j@`@d@d@`@fAt@|@b@v@VdAT~@JtADpAIdBYxBw@b@MzDyA`@MXI~A_@nAKfDCtRRnEFP?j@BVFj@Nz@Xx@b@jAx@dIlHfBbB`BjB|AjB|AlBfA|AdA`BnB|DbBxDxAlDvApDbDzIx@hB~@~AjAzAhBhBv@n@bHnFpElDvDbDlDdDrFzFrAlArAbArAt@|Ap@zAf@hATdAPrAPdH^hTlAnMp@rBJxCX~AZ~A`@lBp@jBz@lAt@lAz@|AtAtAvA`AlA|@rAhAhB|@lBf@jAb@nA^nA\\nAXlAl@`DxBfN|@jFd@rBj@bBr@zAx@tAt@|@t@r@h@b@|A~@zBt@|AVfBLpHZ|@FhCJfCPdBXnCx@pAl@x@b@bBlA~BxBz@fAx@jAbF~Iz@xAv@fAv@z@x@t@l@b@hAn@jAh@tA`@fFnAh@PHBr@VhAl@v@l@fA`AfDnDn@h@r@`@t@Zl@Lt@Ft@?r@Cp@Mp@Up@]dAq@tDwCvB_BvAw@zAe@\\Gj@Ir@Ed@?|@Bl@Ff@JzBf@dG~AvAb@n@Vt@`@x@n@fAhAj@z@v@|AtF~LbAbCZz@`@zAXdBJ|ADvAAbAEbAKhAc@vCaBnJq@xDkAnHQvAK|AGjAEtA@rA@pAH|AJxAZzBNz@ThA|DtPr@`Dr@|D\\zBZhCXhCVxCRnDNvDH`G?fCClDG~BKjCe@xGa@dEo@rEm@jDYrAeBpHmAzE}B`Jy@dDSdAw@zEWlCQhCU~DKdBSbGIdDKtFCpF?xCF|CNhDTrCVvBt@vFv@dG`BrMXpBv@lG~BvQx@pGhAnI|@lGdAzGnA~HjCxPxA`JhIxh@`AhGfBbLtB~MtDxUfAfHzFx^XfBnDhTlB~Nh@bGl@hHFpCLnH\\vZDdBDfANxBFr@Hp@J~@L~@Hj@Nt@Nt@Pt@VbAZhA^dA`@lAn@dBp@pBfAtCp@`Bp@rB~ApEvCdI`ApCt@`C\\lAZ~AX|AV~ATlBHhAJlAD|A@t@@xB?xAEtAIpBM`B_@fEk@hGkB~QyAjP_CfVkB`RWvGKbGCrKEnK@jVCvHE|CMzCa@pGk@xFYvB[xB}@lF}ClSy@lF_@jCQbBYtCWlDa@nFMpB_@vESrCMbBg@rGQ`CI~BInECzFFxEJ~D`@pGlA~MhBpRfElc@jAxLTbCbApKtB|TZjDFhAD|@@bA?`AA~@G`AIx@Gp@Ih@UnAOp@Qj@Uv@Yv@_@v@[l@[h@a@l@g@l@i@h@q@l@_At@oAx@{CxBoDbCe@\\o@b@w@j@q@d@mBlA{CtBwA`AiFxDg@`@_@ZYV]ZUVYZWZQVU^]h@O\\MRO\\MXKXM\\K\\M`@K`@I\\GXI^G`@If@CXG^C`@Eb@El@Cn@Ah@Ab@Af@A`@Ar@E~KCtEGzIEpFOzWC~DEfH@tABvARfCZ|B~AlIh@fDZfDL~AD|ADzDSv_@E`G@|BBvBNbDb@dEj@`Fh@bFBt@H`BBvAB|ALxq@?hGG`jAAtJGd{@MzrBAnSBhEFrCNnEPtCN~AVtC\\lCNnAh@`D`@vBd@xBt@xCf@lBl@lB`BxFxBtH|@|Cj@|B`@vA\\nAZvAd@`CTbBNjAJfAFjAFrAFjC?dACfBAl@I|BGbAIbAMbAWpB]jBS`AU`Ae@`B_@hA[v@q@`B_AjBa@t@{AvB_AhAmPnQ}@fAmA`BaA|AaA`Bs@vAu@`Bm@|Ak@|Ay@dCOn@gBtFwC~I_C~GwAxDwAjD{AfDmBrDcBpCcBlCoBnCcCbDwA~AcCdCkBfBuBhBuBbB}CxB_BhAeBzAoBlB{@hAw@fAeAdBuAnCkArCcF|LaFvLwIbTwFbN]r@yBpFaDnHoBxE{HtRwQpc@sHzQsQfc@mEjKsE~KeMvZ_BzDcA~BcDbIkAtCkAhDmAzDuAhFqApF}AjIyBrOkC|QU|AqAzIQpAeAtG_A`HwAfKcBdLQpAwCvSU|AeBjLgBbOeArNg@fG]nFoAhNiDnc@_@vDc@~CuBxOyD|RuCbLeApD}@dCcBlFIVwDnJoDvHgCrFgIrMkI`LuNjQuA|Ba@v@wDfJ_AfDk@bCe@~Bm@hEc@lEWdFOvFAj@s@pRMpFKbDa@lNErAWtHEnAAZCp@M~CWzC[xCShA}AxG}BhFuC`GiOpSgB~BaEfFgDlEgi@ds@oEdHcRvVkHnJuc@zl@}NdS{Yn`@eBdCyO`T{@lAe@`AsBhDs@hAmDnKg@nCoChNw@xEaBfIq@zCqLnb@kJnZkBnHsAtEgDnKyAxF_ArB_ElH}G|JsNhQsFnHeD`GoBlHsAfIWtGVnHn@jF~@vDrIxXJd@zG|YhD~QnDbTtDfS^bCjCtQ@B|Gha@zB`PPtA`CxUb@~MZdGb@nH^fEZ|Gx@tHnAzHfCtHpDdGfEbF`JlIlBfBrEhE`DvCdC~B|AzAxA|AfAtAhA|At@pAbArBb@`At@pBZhAb@dB`AzEbCdOt@rEpA`I~@|FfA~Fr@vCh@jBtA|Dx@nBfC|Ez@rArD`F`EhFvEvG|AhCdApBzCvGlCnGfD`IjAhCRf@`A|BbB|DbGrNbGlNlAtCx@jB|@vBfBbE~@|Bl@vAvBhGh@dBnArEd@vBd@~Br@dETjBr@lGh@`It@zM\\`H`@pHv@rN\\bGvAxNv@jFhAzGjAhGx@~DjCpQTtGKpEc@nEiAnFcAdEuEpOuBhHyCtLmCjJsE`Pw@pCq@rCYpA]hBk@~Ce@dDa@fD_@zDi@pHQzDMnEGjF?~GD|DNrENjDLdCV~CVxCXdCh@fEp@pE\\jB`A`FdBjIrDrQjAvFh@hCjCtNp@bG\\zEXhFLtHAdXBjNJhJP|DrA~Xj@fMBlBNxH@bQItNHlGV~ERfBHb@^tBfArEx@hCl@xAf@hAfAjBlCxDtHhItX~VdL|Jv@r@xFdFzCvCpDbDpHnHpApAnAfApErEnBpBtB|BvCdDrAzA|DxEhEnFlBhC|DhFdGjHhAnAjApAhFfFnBdBbDrC~BfBfBpAdDxBrCdBbJjFhEfCxAz@~EpCbN~HhMjHjO`J~\\rR|S|LnY~P~XvS`UjS~NhODD`L~NrAdBpQrW~C|EjJnP`G~JzAlCzFpJhBvCx@vA`RrZxEpGb@j@zF|HhX`_@xHlK?@JL|GdJzLxPJLnUt[t]tf@nPbUx`@|j@\\b@j@x@`KdNbBdCzE~G|LfQl\\ne@vKzPz[bi@pFdHpVt]bXl_@rb@`m@bKzN|Xt`@|DvFdAtAn@`A`CbDhEfG`CtC~@lAnAlBdE~EpA|AxBrCfAhAdAjAdDdDbFlFlE`ExBpBpFtEnn@~h@~]|ZrQtOdUjRnMxLbKtKrSjWhJbNfPzWzDrH|DxHJP|E|IlLhS`FnHdGtIpKjNl_@fc@pIbLfDxE~ElHnJjPxLbUhBxD~@zBhH`PjJtVdCvGbC|GtDbJvD~IlCrFzHjObExHjBbDxFtJ`HvKpFdIbStYxD`FbChDbC|ChIrKlAxAtKtMtJzKpOrPfFlFd@f@b@b@jQvR`GtHpEdH`A~AlArB|@lBdElIdFbLzB`GvDxK^dA`A`Df@lBbBnGxCpNnC|R`CpXj@jKR`GLzFXvSc@jR_N`nCmIdgB{D|z@a@zHmHjzAkEd}@aF~`ASlFWvHIjCk@lPMtQ]j{@?d`A?veAAzQHhk@[~iCA|n@?hK?vYAjTC|FAvHDbHAhH?vL?pQA~@GlQ@n@DnXSjUy@dNqGnp@kElg@mWtmCwA|PeAxOYrG_@pPIzPO|GW|G}@pNEd@UlC_BpOmExU}BnJsDbNmD|JsHfQ{Rx]cChFeBdF_AxD_@xA_@~Aq@zGWtDS|FAlFBfCH|AnAzMlCxTfCtRXdC|CrThCfSdA`IdBrMd@tCrClQZnDtFbb@nKjw@dCzSrCpUl_@jpCrKdw@|AhMlAfOhC~\\@RLdBhCl\\P`CbA|Mv@hKXbEl@bHt@rHPhAx@tEbBzHtD~ObGxVbDfNfArEj@dCnA~Ft@pD|@vE~@lGl@tEp@tF`TfhCzDte@r@nIjHx{@lHf}@dKvmAnJpkAr@zHf@`GnApO@LdBbRzAhQd@fG`ArL~@`Nj@pPApTExEG~DKlEKtDUzGSdEUlHk@|Me@jNQxEk@hOGpBMjDWnGYrFYpFYnEo@~ImBlSu@jHaAvH_ClRy@fGgAvIaBrMk@vFe@xFUtD_@bHOdDQnFCnBGfI@dI?lMD|KGtEOnEShDKjAUrCQbBS|AQ|Ai@|CSrAS~@o@tCg@tBa@pAs@bCo@hBw@|BoAzCuB`F{BfFsFdNqCxHuCrJcCdKu@lDc@lBcBhJa@vB{@fEmBrHuBdGgBfEgBjDwBvDmBjCmA`BuE~F}OjSiChDwAjBwB|C{@tA{AtBgCzD_GvJsDpGkLjU}I|RmHfOcFpJkGhKeHzK{EdH}CdFmCxFiBzE_AhCsBfHgBnImF|YiDxNaIjW_@|AcCbKwDpSuC~SkFt^cDtT}Kfk@s@jDy@tDc@~Bu@vDcBjIg@jCo@lDk@`DMt@YlBWlBe@pDIn@Il@UnBSpBSpB]dEO~BIbACVOpCEx@IzAIlBI|BI|BCdAMhKCvA?vB@fCBnDD`EDdC\\nMHvALpBN`CL`BFx@H~@PtBf@fFd@hEd@hD\\rC\\tCLjAJ~@NjBHjAHvAF`ADrAFhBDlCBvA?fCChCArACjBErBCvAKxHGzCIfECxDGvCKpGGhEGxBEv@IhAGn@I~@OlAS|AWnAWdA[rASt@]jAWp@g@jAq@tAk@hA_AbB{BxCoD`DoHlEkM`Iq@`@_KnGoBxAqC`CgCjCqA|AyBtCqD`G_DrGcCtFaBjF{A`GgAdFu@fFY|BSjBC^]~DSdEIrCAbACjAAhA@rDBzCFtBHtBJrBNrBNlBTxBv@jHR~AhBhPlDp[`B~NrCfWvDr\\pD~[hBlP|@hIbBjObB`OxAlLj@nEl@bEf@~CLfCXxC`@rEDt@@t@@z@AbBGrAMhBM|Ac@bGa@jFU|CUzCMdBIv@O`AOz@K`@Qp@Qn@g@tAy@fBqBvE_HjNoCvF_DvGcHjP{F|MqP~`@yUhk@wSfg@qExKcBpD{BjEaCfEcC`EaBfC{@pAwAtB}BxC}CvDkDdEaD|De}@pgAkUbYiMlOuEzEc@b@sCjCiCzBcE`DkClBmCfByBrAkBdAiDfBwDfBwB|@aDpAkDlAwDhAmItByHtAkQvCqHlAoPnC{d@tHwF~@qOhCub@dHk\\pFsb@dH{`@tGgJzA{Cf@kZ`FaNxBmMvBeFdAyJvBsDt@{HbBuNvCaFjAiEbAoQtDuMrCmBb@iKxBgDt@wVlFyZrGoBd@gBb@mBh@_Bd@qBn@qBr@wBx@qBv@iBx@aBv@wAp@_Bz@kAp@_B~@gBdAyDdC_ElCoAx@kN~IaBfAmAr@mAl@qAf@wAd@qA\\sAV{ATiAJaAFmABmA?iAAuAGgAKu@KeCYiFk@yD]wCUsBKwBG]A{CAqE@qCByBHcBFgCJiGXsOt@aPt@wOt@qDN{AHeCJaCFeB@qBBcE@oN@mb@HkLBkZF}XDuR?gSDmE@cVDmi@HmRDyyAXeD?a@?yNBcdAPit@LkE@oB@uKBqI@eB?i_@DcD?kK@}IDaFRaEb@y@LmANyBd@uAZiBf@_@JaBb@sA^_D~@iGbBwI`C{SdGmAZuErAmCt@sErA}ErAcAZ_EhAg@LsPtEaIzBqJlCwBl@wI~BwHhBgFjAuEdAmH`BaIhBoRlEiFlA}GfBiAZyIlCcA`@aHbC_FbBaHdCmKtDeLzDaAZgEnAqDdA_Y`IaT`GwGjBqPtEgMlDmGhBwVdHuFzAkLdDiRlFmOjEoDbAcG`BcHnBgD`AaCp@kCx@_FdB}@ZoCfAaBp@_H`DqFtCaDhBgDvBsGpEmH|FuBfB_DfCiCxBaGzE{BjBaa@f\\_a@v\\UPqJ`IsIdHmLrJ_At@kDvCgH|FsAnAaL`JeCrBoGlFkA`AkElDgGbFmRxOmg@`b@wJdIe|@bt@oAdAkLpJyVpSsErDi@`@_G|EgBxAgA|@oErDeFfEe@`@}NjMiLfKiEzDaRrQkElEyJhKUT_JxJ_JbK_FxF{GfIsF|GGFoM|OqG|H{SdWiBzBgI~JwS~VcKbMqA~Ac@h@wR~UuVjZ}GhIwHnJWXeArAyEzFmXj\\e_@rd@]b@gLdNqEvFkKjMcHhIsLpNoIvKaAhA}BrC}EfFyDxDsEzD}E~Dqj@le@_m@pg@q^xZqGnFmM~KqCtCgFfG}AtBaAvA}A`CoAvBmBlD}CvG_BtDqBxF_@fA_DnJiGjRcNbb@iLx]iAlDoPhg@m@jBwDpLcHbTs@|BcApCs@vBqA~Dq@tBo@jBCD_AtCk@jBiArDo@jB{B|GqSzn@cKd[mWzw@aSpm@iAnDyDjLwFbQyDtLiEdNqAjFsApGgAjGo@~Di@xEARa@|D[fEQlCQbEMxEGbF@`J?|F@lFPbp@CpMEpCKpCOrC[nC_@vBg@vBi@pBu@vB{A`Eg@nAg@vAa@zAoFrXq@nDUtAQfBIxAEhB?`BDnBJ`CDXxBxRlA|KhBfPx@fEZfAZ`ABLnLn_@tHhV|CxJzCpJ`@jATz@h@`CP|@NnADnA@vE?j@?tD?bD@pB?\\?r@?`C@pI?v@?tA?bE?rA?r@@vC@pLDh}@?lB@x@?lF?vA?zD@tA?n@?pH@tH@nX?hA@v@?bA?bD?jF@fA?l@?zH?r@?jA@pA?l@?xA?rB?H?p@?b@?h@@vK?vF@`G?x@?pC@t@?`B?v@?j@?rB?jA?R?V?bA@tB?dB?dB?hA@`CA~AAp@Cf@IvACTQlAW|A}@~E_@hB[bBk@~Ck@hCo@vB{@tB}@dBQTaFvHgDlFcElGW`@]f@SZ_D~EoE~GoGvJ{KxPaAzAaCpDOXmOtU{@pAuAtBkPdWi^hj@wKpPyEnHaB`Cs@hA[d@{A|ByAnBeClCaCrB}E~DmBzAoBtAsBfAQJqClAu@VIBaRpG{DtAoAd@cDfAsC`Ay@Tc@Ha@Fa@Do@HkALk@DuLhAk@Fo@Ng@Pc@Vi@\\a@^[^U\\U\\Sb@Sl@Sr@Qv@Kx@Gz@Ax@?l@Bd@F`AJz@b@nDVzATnAVnAXlAlBhId@nB\\bBBJZdBVlBVtBPlBNzBHzBBbA@XB`B?pBCxACbBE|Ai@dGs@tFk@tCu@`DsAnE{CxKkAnDg@jByExOENqB|Gy@nC_AlCy@nBeAlB{@pAq@z@q@t@w@t@[Z]XmGvEaI|FuAbAoFzD}EnDeAv@mIjGqBxAuAdAiE|CmJ~G{HzFiBpA_BnA}DnCaChBeBlAkEhDgHhFqCnBw@j@mA~@m@b@eAv@iAfAeBdBsAdBw@pAcArBy@vBu@vCa@fBQz@OhAS`CMlBAj@Aj@?fBCnAEjHEpHG`EMhCQxB_@hC_@jBYhA[dAc@pA{@nBc@z@GJw@rAs@~@aAhAwArAkBtAmD~BoBpAk@^gAr@_BfA}AdAy@f@w@h@qBpAg@^cBdAaBhA{A~@yAbAi@\\cCzAaBz@_FlBmA`@w@RqAZkAXsC^wANmBJwAD_B@_BCmAEeBKsAMyASkBUkAWiA[sAa@}Ai@wAg@qBu@sBw@sBw@eBo@iAc@e@Kk@Ki@Gc@CWCy@Cc@?a@AY@e@@u@Fk@HmBPkANoDl@s@LqANy@F}@JgBLkADoCFgB@o@?gA?cB?o@BoFFgDHeCFiDJyFNyBHiSf@aRf@w\\|@yGRuITgDJqGPoGPQ@wEJw@@wA@wB?sBIoCMkCYcBWeBYcB_@a@M{@UaCu@sAi@iAa@o@WYMuAo@EKEIGIGGIGIE_B_AwGmDsEcCiB{@w@]{@]}@[_Bc@yA]aBUu@Km@GoBMi@Cy@?a@AaAHkBHyAPw@N_ATwAl@o@^k@^m@l@UVUVa@f@GJGFORSZQ\\Q\\Sb@Qb@M`@M`@M`@I\\IZ}@pEoAhFQv@UbAy@bDUt@Sr@Yr@Yp@e@dAq@lAaAxAkA~AkAfAcAz@iAt@oAp@yAn@eAZyA\\gBXkMhByDf@kAPkBTsGdAgL|AyANwA@qAEkAQqA]y@]s@[wDsB}BeAwCuAw@Ue@K]Ei@C[AW?_@B]B_@H_@Hc@Nc@NkF~Bo@Pm@P]D[DW@[BW?c@?o@Ec@EOCMCe@QQIQI_@USMq@g@m@e@oAeAoAcAk@g@kEoDoAeAUSSO[UMIUKUKUIUGWGUGUCUCQCU?YAQ@S@QBM@WFSDYHUHSHQJUJQLSNYTSPUTMNONw@~@}@bAQTQRQP[XQLSLULSLQHm@PQFMBOBS@O@S@U?U@WAQAMAWEa@Ga@Ig@KYCQCQCMAYAY?[?SBSBYDUFc@HUHSHOHOHYPUPOLQPQPQRy@bAw@fAm@r@s@t@c@`@]ZwAfAiBxAm@f@i@`@{AnAiGdFyB~Aw@h@{@d@]Ri@Ve@RmBr@aAXcATaAPA?aAL_BNe@@c@BgABw@Da@Be@H_@HYJWJ[P]VUL]\\c@f@MRSZkD~GwBjEmBxD]p@a@p@c@n@e@j@q@n@q@j@aBbA{A|@c@Vo@f@YVYXc@d@]d@g@t@]r@OTqA|BYf@Yd@]d@[^g@b@_@Z[P]Pe@Pi@N]Ha@Fa@B[@}@@q@@s@@c@B_@D]BYFWF[HYL[P[P]TUPQPURe@n@m@fAk@r@c@j@WVWV[TYR{@h@iExAkExAeC|@aAb@wAp@sAr@i@Za@ToAz@gAv@cAx@iAbAe@b@_@^o@p@g@l@uAfBsEvGsEvGgA~Ai@z@]r@Wl@Wx@Sn@Qx@Ml@Gd@O~@Iv@Ez@EdAKpDA^CnAGtACjAGbAGp@Il@ETETI^K^Ob@Wj@Wf@[h@UZ]`@o@p@cAbA_DzCoAlAmAlAsDlD{AzAe@d@_@\\UPa@Za@T_@P]NYJc@Li@No@Na@Ja@J_@Lq@Z[PUPSNYXQRW\\SXQZMZYr@c@hAWn@Q^a@p@_@f@]`@]\\[V_@RYLWLYHYH_@HiB\\c@H]JUHa@PYPURWRYZORQTYd@S^[r@Up@Sv@Qr@]|AQn@K`@KXQb@Q^QZU\\OTOPg@l@{@`Au@|@{@dAkB|BgAnAq@v@uA~Aw@`AGFy@bAu@x@[^QR]X_@^]Tg@^YRMJ[XWV_@b@WZU\\U`@OXQ^Uj@Wl@o@|As@dBcB~Ds@`Bm@zAqA|Ca@~@Yf@QZQXY^YZ]^a@Z_@X]PYNaCjAuB~@iAf@m@Xk@\\]TWR[Tc@`@s@t@_A`Ae@f@WTYXg@f@a@ZUPSLUL[LIBMFYH[F[F[F[B]@WByADuADmCFeADc@B]Bu@H{@Ny@Li@Hc@De@Dm@@i@?c@Ck@G}@QkAWo@Oc@K_@GU?i@?O@UBKBWF]Ja@N[L]RULYRUR[\\UVOTYb@O\\Sd@Sf@U~@Mf@Kl@a@bD_@jDOdAKj@If@Mj@Op@Qh@Oh@Un@Yp@Sb@S^i@z@k@dAs@nA_BvCqBvDs@pAYh@Y`@U`@UXSXUT]\\i@f@c@\\[TYN_@R]L]L[H[F_@Fa@D[B_@?e@?m@Cg@K_@Gk@Mg@Oe@Qa@Qc@UaAq@}B{Aw@i@s@g@oBsAc@[k@_@o@g@aAo@cAs@o@c@s@e@CCm@a@g@[q@e@k@e@c@W_@Ui@Ya@Qa@Oc@My@OSAUAS?_@?_@?a@B_@B_@F_@Fa@JWJYLUJWN[PWRYVWVUTSXW\\_@l@Wd@S^Yf@_@n@g@v@q@x@e@f@{@r@kAbAcBrAgCrByBfBmAdAi@d@g@j@o@v@_@f@_@d@_@l@Yd@g@|@Wh@Q\\[p@m@zA}AjEi@|AiA`Dk@bBOd@[`A_@dAgA|CcOzb@kCbI}CxJg@`BuDtM_ClJ]zA_HxWuBnHuIjX_Nfb@mAvDgCzHGPqA~Dw@bCA@{Mda@sDdLmAbFs@vD]r@]tBaB`K[nBAbAYfBsAfIqArFcAbDeCbGoNbV{@tA_GhJqDzFkD`GgAhBc@r@aC`E{AjC_A~AwCbF{B~D_BzCkEfJkCjGiBdE{@bBeBrCcB|BeBpBoAnAmA`A}EnDo@b@yB`BiDdCe@ZoHfFgHfEaEvBeEpBsCpAsFnCiM|GmAp@cBfAwAfAiAbA_AdAoCbEq@`AYd@yBhDoJdO_EnGwTh]sAbBs@z@[Zy@z@gAbAaAt@{@l@g@Zc@X}@b@aAb@wAf@}@ViGdB}OdEaGdBuBr@wJnEe^tPcElB_Bt@yLxFkNnGeEvAaa@lLaEjAoErAqEpAkGhB{Bn@mErAaBl@iCpAqD`CeDbC{GbFyExDeCpC{@nAaAhBsAfCg@^kMnW]z@M`@Qv@Or@Kp@Iv@C~@AxAFp@?vC?lD@lH?fJ?z@Aj@Ct@GjAIf@E^WjAe@|ASb@MVk@~@mC|CoBhC}@nAe@z@o@rAyAzD]`A_@bA{@`Cq@rBk@tBc@nBc@`CM|@K|@MdAG~@KtAEhAKtD[xLUfI[~LQbHC`B@x@@n@F~@V~AVhAp@|Bh@pBLt@?BF^Hv@Bj@@n@AfAEbBSrCy@fLuAjSi@vHi@bIEp@Cl@Ep@Aj@@t@@n@DfAHx@Lz@p@pEZ~BLbBDrA@nA?`I?jC?x@?|@CfA?JEdAMfBYrBg@`Dg@hDWpASn@Qh@[x@y@hBcBbEKVKV[jAIb@Id@Kh@It@e@fFa@fFIvAC`AAz@@`AFvAZzDb@nFt@hJl@jHp@`I^fEPzBJlA\\lEJfALfAD\\P~@Pz@\\pA^pAd@nAj@pAfAhCTn@Pv@Ll@Hp@Fv@@v@?x@Ax@Et@Gr@ShBQlBMzAEj@Al@?d@@d@@h@Bf@Ft@Jt@TfBb@rCJt@PdAZbBXrAPl@bAfDjAlEn@|CV~AP~AJz@F`ADx@Dp@@l@RnFPpEPnDJtA@TJbAp@hH`B~PJ|@v@fIFn@xAjOb@rEb@jF\\lFLdED|E?dGMdEQ|EG`BoC`m@SdBW~Ag@bBm@`BgAlBu@~@eA`AkBjAID_@Lu@Tm@Nm@Hk@DkABwAIw@Mc@Kc@MsAa@qAc@aAWiAYeAQmAM]Cw@Eq@CgA?gBDeBTaC^qCx@}Ap@_Aj@gCjBq@n@}@~@cCfDsDhFmAdBqDdFg@v@g@v@a@z@o@xAe@|Aa@|AKb@Or@Mt@UdB{@rGmApJWfBi@tD_@pBYjAq@xBqA|DeBhFc@tAo@rBWx@o@|BQl@IZITW|@gBjGe@jBiDtLmF|PmA|DiArE[rA]jBa@fC]rCYrCG|@IjAMpCIrCCdCE^Ap@At@?j@CnGC|BAb@A^Cr@Gx@Gt@Ir@Kt@Mr@Qt@Qn@Qj@Od@Qb@Sd@INoAtC[v@Yt@Y|@Qn@Sx@ALKf@Kr@Kx@Gt@Ev@Ex@Ax@Ar@Ax@AtA?nCE`H@x@?v@Bv@Bv@Fx@Fv@Jx@FZDVPRBHxAnHrBtJVhA|@jEZtAfFtVr@pDZlCFvABdAAvAElAOjB]zBc@dCw@rEWpBIlACfA@vANvBL~@Pt@XdAn@|AnAvBfAjBr@fAx@dB`@hAj@~BXtB@LJhBBnA@pA?dAVba@C|DC|BQnHc@jVIpGIrAOjBMjAQjA_@pBI\\GViBxHuI`_@o@`Cq@nBmAfCcAfBeFrIk@t@mA`Bm@t@gDrCc@\\a@Ze@\\y@d@oAv@iBdAuAx@sBpA_Aj@aAn@WTOJeA`ASRq@r@oAtAu@~@u@z@c@f@c@f@_AjAu@lAg@~@Yn@Wp@Wx@Ol@Ml@WzAIl@Gl@Ev@Ez@AtA@fBH|AJpAFn@f@lEZdCXdCZ|CDz@B|@AxBK|B]bCUrAOf@]jAu@fBeApBiBlDmBpEYt@Wv@sFnPuChJiAlDi@hByDfMsEzNsC~ISn@_@lAy@pCQh@o@pBaC|HQj@qAnEqC`K{GlTgAdDuB`HyAnEcBrEUn@MZs@hBqA|CIPIVwAhDu@jBcDzHaAtBkAdCm@|@eAzAmDzEs@~@m@bA]t@iAxCY|@_A|CgArD_C|HEJW|@Mf@]z@[n@a@l@uAbB{AlBW\\e@|@]~@q@zBEPe@dBe@dBY~@m@`CUlAKt@G`AAz@BbAJ`AHv@PnALnADbA?v@Gr@Il@S`AUn@Wl@[l@{BxD[p@e@hA[bAYjAW~AO~ACpAG~DCxCGlFGjGIpFElBMxBGn@Eh@k@tEQrAMnACv@Ax@?bA@~@PnDP|CFdBCbFEnDGhDCz@Gl@Ej@O~@SdAWfAa@tAs@tByAxE}@vCoAxDc@vA]fAa@~@]p@k@z@{@bAeCbC[^ORSVYf@e@~@Wr@Qj@Md@Qt@M|@ItAIzAEbBQbGCjAKbDQ`Gu@vWQlHIpCCxB?xABzAHnC^jIFnAJpDFdB^pHP`CTlDl@dIh@`Gr@`KD`@@p@HhCEfG?lAAdEDpCFzDHtDFxBN~FBjB?r@At@Az@Cx@Cd@Cb@KrAEj@[~Dg@|FOvBEv@E|@C~AAl@?r@?l@@p@@x@Dz@Bv@Fz@Ft@Fr@Hp@Hv@PfAPfALl@VjA`@|Ax@nDPt@Lx@Jj@J~@LnAJnABl@Dp@@f@@l@@nA?dAAh@Ah@Cj@Cn@En@IfAQfBShBK|@K`AKdAEj@Cd@Cl@Cx@?JAv@?lA?b@DfBDp@HrAXzEJlBDr@D|@@l@@j@@d@?d@?|@CpACdAe@pJMlCQ~DMnBK~BKhBKxBIbAKfASlASlAEVa@lB_@tAWr@Sh@w@zBSj@g@vAa@`Ak@xAm@dBWh@Of@c@rAa@`AGNIRiArCuAzDaAjCs@hBw@lC[nAQr@[vAGZQ`AQnAOtBEn@Ev@K`BQhDKjBObCEh@UpAa@lBk@bCm@zAWn@]l@g@|@}@jA}@|@cA|@kAp@gAj@C@{Ad@iARQBeALK@wADgDA{@?cDE{@AyBEwBEiSS}@?oALeAVgAd@}@`@g@ZWPeHnHsDvDqAtAw@j@sAv@{DdByCrAkCtAcAt@q@h@sEzDuA`A}@f@{GpBeBb@kA\\kBp@mAl@}@j@w@n@_AbA[\\aAjAa@f@EHQ\\Ud@k@rAm@~Ag@hBOn@Ox@Kj@ETCVMvAABOlBQ`Co@xH[hCYbBYnAIZi@fBm@bBo@`Bw@zA{@pAcAvA}BrCmB`CKLe@l@k@x@eBrDKZY`AGRY~AQhAALKdCo@`L[tHEv@OfBMpAKx@e@rCo@|Ca@nBkFjWkAtFgAlFsAvGiBxI_@nBk@xBe@xBg@fBe@|Ai@nBgCdIUp@uAhEq@tBOd@ITcAfDq@|B{@lCOZ[z@Yt@GNEHWj@]n@e@x@c@n@{AhBiCfCeCtBm@b@m@b@eAd@iA`@qAXiANqA@w@A_ACgAQaAQ_D}@_Ba@kAQcAI{@Aw@DcAJ[D]H{@Rg@Rm@Te@TaAt@_@ZWT]\\a@f@c@n@[f@Yf@Wj@Wr@Q`@Sn@Ol@Ov@Mp@Mz@E`@Ef@KdAYvCw@nIo@`Hi@zFYrCa@jEe@`Dg@lBq@`Bo@pAi@x@o@z@iAtAcAjAq@|@m@fAm@zASf@Qf@Mh@iAbEgAfEk@`Bi@lAgAfBk@n@]^}@t@eAt@uAr@eBv@QJOH]ROHQL_@XWT[XOPKLQR[d@[d@Wb@]l@}@~Aw@vAu@pAa@p@W^W^QVUVUR]\\a@ZYR[R[NYL]Na@NgA^gBj@mA^}@ZiA`@qAj@aAf@{@d@CBq@^y@l@aAr@_Av@s@n@qAhAaA~@_BvA}FhFoAhA_DrCqNjMwMvLgC~Bu@r@oAdAi@j@GF]h@U`@KPg@lAe@vAKd@ERUjBi@dEE^Ih@Ml@Ol@M^Mb@[p@MXYd@MTYb@UVIHe@d@[VWP]To@Z_@N]LgGzAMBaGxAmA\\cAXa@P_@Pe@Xm@b@s@f@g@d@e@d@e@j@SXW\\s@jAqArCa@|@[t@sA|CcA~BQ`@kAlC}@pBeQ~`@}JfUqF`M_@z@KVQ^kAlCCDIPKTGNCF]v@a@~@KTs@~AqBtEiAjCiK|U_JrSeDrH_Thf@Wl@_@z@_@v@m@pASZQ\\GHQVU\\[\\QVOPOPOPQPQNQPSPQLQNQNSNQLSLQLSJQJSJULSJSJg@T{@^g@VeBv@IDq@\\_Ab@cBv@cBv@iAh@qAl@kAj@}@b@cAd@mAn@oAt@y@j@gAx@oAdAc@b@a@b@{@~@c@h@m@r@q@|@sAhBEDEFEDQTMPCDwAnBe@r@cAtAQVkA`B[d@}@lA_ApAy@hACDILQXINCDgAtAYd@_@d@o@z@qFrHi@ZsAbBYXc@d@q@h@]Ha@TMFKF]La@NQDQD_@F]BUB[?YA[Ca@Gc@KqAc@gDkAuAe@u@Si@Gw@Sc@Ka@I[Ec@G]Gk@Eg@EWC]AUAo@Am@?mF?eD?sDAeJAqA?yDAyD?uSCyXEuGAwAEqUAyCAoJAcKA{C@gLA_b@E{B?s^E}d@GwOCgPCkYEaC?m@?k@@k@Bk@@i@Bk@B_AHk@Di@Fk@F_ALi@H_AN}@P_ARi@L}@V}@Vg@Ni@Pg@RUFg@Re@Rg@Tg@T{@`@e@V{@b@e@Vw@f@e@Xe@Ze@\\c@Ze@\\y@l@gMpJmBxAeDdCkK`IgF`EiEnDaBrAgBvAqCtBaCbBsCvBoBtA{HvF}AjA}AlAiA|@cBnAqOlL_JzGc@^c@\\c@^a@`@c@`@a@`@_@d@a@b@_@d@]`@iA|AkNjRs@hAsJfMqEtFk@p@mBtBgBlBeBdBcAbAoF|EqKtK_F~E_FxEaF|EuDnDaA~@mCjCu@x@uAtAeAbAeAbAa@^s@r@a@`@c@`@a@`@_A`A{AxA{GrGiAhAeAbAeAfA{LxM_@`@WX[Xc@^WRg@^_@Vc@Va@TYN[L_@Nc@Pq@Rm@Nm@N]F_ALi@Di@Dk@@]@y@?cBAaEAaCAkC?U?U?Y@]@[BW@WBk@Hc@Hi@Lg@L_@La@Lc@Re@RWNULWN[RQLa@ZURQLSRYZUVQToZb^iQtSoAzAwMrOs@t@w@x@w@t@_A|@s@n@i@d@u@j@wExDqAbA{BfBoCzB{AlAyC`CGDoCzBiDlCoXtTcF`EiKjIyBfBqDvCgFdE{@l@e@Zg@Zg@Xw@d@oAl@}@^}@\\}@V}@X}@Rm@Ji@Ji@Hk@Hq@Hy@F}@Dk@Bo@@_A@mE@oMFsA@eJB{EAoMLuE?uA?qC@aCDoUDU@aB@aBDwGDqA@yIBsC@K?}VFoA?sC@yHHoKFuC?oFDoA@_@@e@Bk@Bk@Di@Fe@Dm@Hi@Hi@JYFWFg@LUFYHc@Lc@Ni@Pc@Pg@R[Ng@Tc@Ta@Ti@Zk@^c@Xg@^e@\\_@Z_@ZYV_@^]\\UTYZi@l@_@d@_@f@Y^_@h@a@n@[d@aAbBe@v@_@r@wAfCsBtD{CxFoE`IcB~C_CbEyB|DgGzKcCjEu@rAcAjBi@|@{@|Ae@|@}GzLiCtEgDbGsAdC}BbEsA`Ci@~@i@`Ag@`A[j@[j@k@bAcAhBsAbC_BtCwNpWqFvJsFjJg@|@iArBaBrCqAzBiAvBmAvBeApBeAhB_AjBqAhCk@bAqA`CeIxNsFzJaD~FmFrJmCxEu@rAe@z@eAlBeAlBw@vAeAlBm@bAs@pAa@t@kMjUuAfC}M|UiAxByApC}PxZ{@|AsAdCuAfCaAfBk@bAk@bAmFrJu@rA[j@]l@w@xA]r@w@bBk@tAUp@Sh@Yx@]fAQp@W|@W~@WjASx@UlAOt@Oz@SfA[fB_@rBwCjPgBtIqAlIiAfGOt@Qt@On@St@Ql@Qj@Ob@M^Qf@Sf@Ob@Sd@]v@iA~BqB|DmAbCoAfCw@|Ag@bAcAnBaAnBqAjCaAjB]t@{AxCoAfC}@dBgAxBi@fAg@bAqAdCaApBs@vA[j@[j@[j@_@j@]f@k@v@SVa@d@_@b@e@d@_@^c@`@c@`@c@Ze@^k@^a@Vi@\\e@Vg@Vg@T[Le@Pe@P_@L_AZg@PaCx@}DrAiCz@_AZg@RcBr@_@RyAx@m@^k@`@i@`@g@b@cA|@a@b@QPc@f@_@b@_@d@W^[b@Yb@[b@U`@Wf@[h@Yl@a@z@O\\oDjIuAzCwAjDwC|G_ArB{ArDkDnGoBfDcZbh@yBrDsMjUkCjE}MpTaCxDi@~@ILsC`FyChG}DlJsAbDuCbGw@zA}@~AkBxCiCnDyBhCgGhH{FjHsAlBkCnDm@x@wGvIaFdGcExEyFpHiCfD{AtBsDfFgCpDyAhBa@h@mBfCy@z@uAvAiBfBgCzBoAfAeGfFcGxFeIdIgHhGqCxCcAfAq@v@oCpDaCrD{HbMob@vq@q@dAeBlBe@d@_BrAmAz@q@^uAp@{@\\s@VoBb@wATiJ`AoI|@aLhAuGLaIGeGg@sFaAoFiBwFiCmVkOgg@_[wOyJmFiDsCcByMsKuEuEsBoB_U}UkHcHeAiA{A{AwAmAo@a@gBcAw@]iAa@u@SICq@OmAOqAMmAEmAC}XNgE?_^IqABwXA_B?ekAE_G?kM?iHBqD@eDJcIb@qVtCyDf@yQ`DoDl@kEh@uOzB_K|AqC\\uPfCkBX_HbAkc@~GyAXyIpAsF|@aBRgIfAaAJcAL_ALaAJk@Dk@HwAL{E^uNfAuG\\wGXa@BcADyJXwHB}@?iGD}I?yFCwFCaC?iH?_FB_NA{EBoABiAFcAH_BLmC`@oARkB`@iBd@gBh@_A\\eBn@wBz@mAb@aCr@kAZWF}@T_BVaLrA{e@jFiObBiC\\aBRoFn@_S|BcCV_BHeBDqC@qBAmBIiBKmBQqB[{AUsCm@mIuBmIuBqD{@gEeAmCo@aGcAkCUgCMgBImC@yBPgCZyATcD|@oCz@yAd@}Bt@aDbA_Cb@{@NqE`@uBBqBMmCSyCi@uCs@{PuEwEg@yGW}AIg_@oB{BK_Mg@_SeA}COgLg@kHQwFGgBA_WAG?}ODsA?kI@}SLkHJuCHaZtAeI^i]vById@iQ~@}CBaCIiBSwBc@sBe@WIe@McD{@wE_AqCa@aCKeC@eCHcCTqB`@sBd@aRzEqB\\iCTwHFsGJyCFeGHoMj@iHZmDNkFNkEFwABkBBqA?oEDcB@oFCsAAuEQa@?gB?cB?aCA_CAkCGcBAmPf@oQNaKFiA@eGFiGEwJ]uHUmH]iBGwGSmBHeC^sBn@}@`@u@^y@h@kA|@q@n@{@z@w@bAaC~C{BxCmBdCgAtAm@x@YXa@`@g@b@uAhAaCjAkBj@uATm@HcBEiERo@Bg@Cg@Ic@I_@O]OYQ_@[_@]WWUW[g@Ug@[_AMc@QmAIq@GeAGeA@{C@mF@{G?eB?S?aAAeB?G@Y?a@?U?iC?oB@{BAgB?G?K@Q?]?]?GA{@?w@?u@?uB?SAsA?_A?W?I?]?g@?Y?kA?EAQ?}@?W?o@?iA?u@?MAw@?_@?i@?g@?]@{E?aA?cD?I?S?O?Q?G?S?aA?Y?wD?}A?]?c@?q@?E?U?c@?WAyD@aD?aA?i@?_@?i@_@?u@?C?G?aA?a@?S?m@?[?M?U?Q?a@?Y?Y?e@?}@?_A?a@?G?O?O??h@@ZIl@?N@RBXJ`@C?",
@@ -704,6 +1172,43 @@
     "avg_risk": 1.88,
     "max_level": "severe",
     "checkpoint_count": 23
+   },
+   "score_breakdown": {
+    "levels": [
+     {
+      "level": "low",
+      "weight": 0,
+      "miles": 88.2,
+      "points": 0.0
+     },
+     {
+      "level": "moderate",
+      "weight": 1,
+      "miles": 100.0,
+      "points": 100.0
+     },
+     {
+      "level": "high",
+      "weight": 2,
+      "miles": 125.0,
+      "points": 250.0
+     },
+     {
+      "level": "severe",
+      "weight": 3,
+      "miles": 212.5,
+      "points": 637.5
+     },
+     {
+      "level": "no_travel",
+      "weight": 4,
+      "miles": 0.0,
+      "points": 0.0
+     }
+    ],
+    "points_total": 987.5,
+    "distance_mi": 525.7,
+    "avg_risk": 1.88
    },
    "checkpoints": [
     {
@@ -732,7 +1237,34 @@
      "score": 3,
      "reasons": [
       "Snow 2.02 in/hr (2.0–3.0 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 2.02,
+        "from": 2,
+        "to": 3,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 2.02,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 2,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 2,
+       "max": 3
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 1,
@@ -760,7 +1292,34 @@
      "score": 3,
      "reasons": [
       "Snow 2.35 in/hr (2.0–3.0 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 2.35,
+        "from": 2,
+        "to": 3,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 2.35,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 2,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 2,
+       "max": 3
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 2,
@@ -788,7 +1347,34 @@
      "score": 3,
      "reasons": [
       "Snow 2.71 in/hr (2.0–3.0 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 2.71,
+        "from": 2,
+        "to": 3,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 2.71,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 2,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 2,
+       "max": 3
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 3,
@@ -816,7 +1402,34 @@
      "score": 3,
      "reasons": [
       "Snow 2.74 in/hr (2.0–3.0 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 2.74,
+        "from": 2,
+        "to": 3,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 2.74,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 2,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 2,
+       "max": 3
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 4,
@@ -844,7 +1457,34 @@
      "score": 3,
      "reasons": [
       "Snow 2.49 in/hr (2.0–3.0 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 2.49,
+        "from": 2,
+        "to": 3,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 2.49,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 2,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 2,
+       "max": 3
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 5,
@@ -872,7 +1512,34 @@
      "score": 3,
      "reasons": [
       "Snow 2.28 in/hr (2.0–3.0 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 2.28,
+        "from": 2,
+        "to": 3,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 2.28,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 2,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 2,
+       "max": 3
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 6,
@@ -900,7 +1567,34 @@
      "score": 2,
      "reasons": [
       "Snow 1.92 in/hr (1.0–2.0 in/hr) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 1.92,
+        "from": 1,
+        "to": 2,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 1.92,
+      "unit": "in/hr",
+      "level": "high",
+      "threshold": 1,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 1,
+       "max": 2
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 7,
@@ -928,7 +1622,34 @@
      "score": 2,
      "reasons": [
       "Snow 1.21 in/hr (1.0–2.0 in/hr) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 1.21,
+        "from": 1,
+        "to": 2,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 1.21,
+      "unit": "in/hr",
+      "level": "high",
+      "threshold": 1,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 1,
+       "max": 2
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 8,
@@ -956,7 +1677,34 @@
      "score": 1,
      "reasons": [
       "Snow 0.87 in/hr (0.5–1.0 in/hr) → Moderate."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "snow",
+        "value": 0.87,
+        "from": 0.5,
+        "to": 1,
+        "level": "moderate"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "snow",
+      "value": 0.87,
+      "unit": "in/hr",
+      "level": "moderate",
+      "threshold": 0.5,
+      "strict": false,
+      "band": {
+       "level": "moderate",
+       "min": 0.5,
+       "max": 1
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 9,
@@ -984,7 +1732,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 10,
@@ -1012,7 +1767,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 11,
@@ -1040,7 +1802,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 12,
@@ -1068,7 +1837,34 @@
      "score": 1,
      "reasons": [
       "Rain 0.12 in/hr (0.10–0.25 in/hr) → Moderate."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.12,
+        "from": 0.1,
+        "to": 0.25,
+        "level": "moderate"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.12,
+      "unit": "in/hr",
+      "level": "moderate",
+      "threshold": 0.1,
+      "strict": false,
+      "band": {
+       "level": "moderate",
+       "min": 0.1,
+       "max": 0.25
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 13,
@@ -1096,7 +1892,34 @@
      "score": 1,
      "reasons": [
       "Rain 0.23 in/hr (0.10–0.25 in/hr) → Moderate."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.23,
+        "from": 0.1,
+        "to": 0.25,
+        "level": "moderate"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.23,
+      "unit": "in/hr",
+      "level": "moderate",
+      "threshold": 0.1,
+      "strict": false,
+      "band": {
+       "level": "moderate",
+       "min": 0.1,
+       "max": 0.25
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 14,
@@ -1124,7 +1947,34 @@
      "score": 2,
      "reasons": [
       "Rain 0.35 in/hr (0.25–0.50 in/hr) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.35,
+        "from": 0.25,
+        "to": 0.5,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.35,
+      "unit": "in/hr",
+      "level": "high",
+      "threshold": 0.25,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 0.25,
+       "max": 0.5
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 15,
@@ -1152,7 +2002,34 @@
      "score": 3,
      "reasons": [
       "Rain 0.51 in/hr (0.50–1.00 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.51,
+        "from": 0.5,
+        "to": 1,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.51,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 0.5,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 0.5,
+       "max": 1
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 16,
@@ -1180,7 +2057,34 @@
      "score": 3,
      "reasons": [
       "Rain 0.58 in/hr (0.50–1.00 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.58,
+        "from": 0.5,
+        "to": 1,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.58,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 0.5,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 0.5,
+       "max": 1
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 17,
@@ -1208,7 +2112,34 @@
      "score": 3,
      "reasons": [
       "Rain 0.55 in/hr (0.50–1.00 in/hr) → Severe."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.55,
+        "from": 0.5,
+        "to": 1,
+        "level": "severe"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.55,
+      "unit": "in/hr",
+      "level": "severe",
+      "threshold": 0.5,
+      "strict": false,
+      "band": {
+       "level": "severe",
+       "min": 0.5,
+       "max": 1
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 18,
@@ -1236,7 +2167,34 @@
      "score": 2,
      "reasons": [
       "Rain 0.43 in/hr (0.25–0.50 in/hr) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.43,
+        "from": 0.25,
+        "to": 0.5,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.43,
+      "unit": "in/hr",
+      "level": "high",
+      "threshold": 0.25,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 0.25,
+       "max": 0.5
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 19,
@@ -1264,7 +2222,34 @@
      "score": 2,
      "reasons": [
       "Rain 0.25 in/hr (0.25–0.50 in/hr) → High."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.25,
+        "from": 0.25,
+        "to": 0.5,
+        "level": "high"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.25,
+      "unit": "in/hr",
+      "level": "high",
+      "threshold": 0.25,
+      "strict": false,
+      "band": {
+       "level": "high",
+       "min": 0.25,
+       "max": 0.5
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 20,
@@ -1292,7 +2277,34 @@
      "score": 1,
      "reasons": [
       "Rain 0.14 in/hr (0.10–0.25 in/hr) → Moderate."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "precip_band",
+       "params": {
+        "variable": "rain",
+        "value": 0.14,
+        "from": 0.1,
+        "to": 0.25,
+        "level": "moderate"
+       }
+      }
+     ],
+     "decider": {
+      "variable": "rain",
+      "value": 0.14,
+      "unit": "in/hr",
+      "level": "moderate",
+      "threshold": 0.1,
+      "strict": false,
+      "band": {
+       "level": "moderate",
+       "min": 0.1,
+       "max": 0.25
+      },
+      "load_rule": "none",
+      "load": null
+     }
     },
     {
      "index": 21,
@@ -1320,7 +2332,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     },
     {
      "index": 22,
@@ -1348,7 +2367,14 @@
      "score": 0,
      "reasons": [
       "All conditions below risk thresholds."
-     ]
+     ],
+     "reasons_data": [
+      {
+       "code": "all_clear",
+       "params": {}
+      }
+     ],
+     "decider": null
     }
    ]
   }
@@ -1357,6 +2383,25 @@
   "route_id": "B",
   "reason_code": "fewest_no_travel_miles",
   "reason": "Route B avoids No Travel conditions (Route A: 100.0 mi). It is 46 min slower than Route A, the fastest route.",
+  "reason_data": {
+   "code": "fewest_no_travel_miles",
+   "params": {
+    "winner": "B",
+    "metric": "no_travel_mi",
+    "unit": "mi",
+    "equal_on": [],
+    "winner_value": 0.0,
+    "others": [
+     {
+      "route_id": "A",
+      "value": 100.0
+     }
+    ],
+    "avoids_no_travel": true,
+    "slower_min": 46,
+    "tie_routes": []
+   }
+  },
   "avoids_no_travel": true,
   "ranking": [
    "B",
@@ -1366,11 +2411,17 @@
  "warnings": [
   {
    "code": "fewer_than_three_routes",
-   "message": "Only 2 distinct routes were found for this trip; both are shown."
+   "message": "Only 2 distinct routes were found for this trip; both are shown.",
+   "params": {
+    "count": 2
+   }
   },
   {
    "code": "severe_on_recommended",
-   "message": "The recommended route still has 212.5 Severe miles. Check its checkpoints before you leave."
+   "message": "The recommended route still has 212.5 Severe miles. Check its checkpoints before you leave.",
+   "params": {
+    "severe_mi": 212.5
+   }
   }
  ],
  "heatmap_query": "origin=Denver%2C%20CO&destination=Salt%20Lake%20City%2C%20UT&departure=2026-12-10T09%3A00&tz=America%2FDenver&weight_lb=35000",

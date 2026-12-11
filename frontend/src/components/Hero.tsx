@@ -1,4 +1,5 @@
 import type { ConfigResponse, ExampleTrip } from "../api/types";
+import { t } from "../i18n";
 import type { FormMode } from "./TripForm";
 import { ArrowRightIcon, SpinnerIcon, TripGlyph } from "./icons";
 
@@ -15,15 +16,13 @@ interface Props {
 /** Empty state: what the product does, and two trips to try with one click. */
 export function Hero({ config, mode, running, onExample, onPreview }: Props) {
   return (
-    <section className="hero" aria-label="About this tool">
-      <p className="hero__title">Compare truck routes by the weather each one will meet.</p>
-      <p className="hero__lead">
-        Forecast at every checkpoint for the hour the truck gets there, wind limits by load, and a 48-hour weather corridor.
-      </p>
+    <section className="hero" aria-label={t("hero.label")}>
+      <p className="hero__title">{t("hero.title")}</p>
+      <p className="hero__lead">{t("hero.lead")}</p>
 
       <div className="examples">
         <p className="examples__label" id="examples-label">
-          Try an example:
+          {t("hero.tryExample")}
         </p>
         <div className="examples__chips" role="group" aria-labelledby="examples-label">
           {(config?.examples ?? []).map((ex) => {
@@ -52,14 +51,12 @@ export function Hero({ config, mode, running, onExample, onPreview }: Props) {
                   )}
                 </span>
                 {isRunning ? <SpinnerIcon size={14} className="chip__arrow" /> : <ArrowRightIcon size={14} className="chip__arrow" />}
-                <span className="sr-only">
-                  . Plan the example trip {ex.origin} to {ex.destination}
-                </span>
+                <span className="sr-only">{t("hero.planExample", { origin: ex.origin, destination: ex.destination })}</span>
               </button>
             );
           })}
         </div>
-        {config?.mode === "fixture" ? <p className="field__hint">Demo mode: only these trips are recorded.</p> : null}
+        {config?.mode === "fixture" ? <p className="field__hint">{t("hero.demoOnly")}</p> : null}
       </div>
     </section>
   );

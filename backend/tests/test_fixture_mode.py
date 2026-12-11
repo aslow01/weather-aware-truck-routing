@@ -16,7 +16,7 @@ import pytest
 
 from planner.management.commands.record_fixtures import record
 
-from .contract import check_heatmap, check_plan
+from .contract import check_heatmap, check_plan, check_stops
 from .fakes import FakeClock, FakeResponse, FakeSession
 
 DATA = Path(__file__).parent / "data"
@@ -308,12 +308,28 @@ def test_record_then_serve_from_the_files(tmp_path, settings, client):
 
     del places
     out = tmp_path / "fx"
+    overpass = FakeSession(
+        FakeResponse(
+            200,
+            {
+                "elements": [
+                    {"type": "node", "id": 7, "lat": 39.8, "lon": -105.0, "tags": {"amenity": "truck_stop"}}
+                ]
+            },
+        )
+    )
+    clock = FakeClock(now)
     lines = record(
-        out, now, "test-agent", FakeSession(handler=nominatim), FakeSession(handler=osrm), FakeClock(now)
+        out, now, "test-agent", FakeSession(handler=nominatim), FakeSession(handler=osrm), clock, overpass
     )
     assert len(lines) == 2
     assert len(list((out / "geocode").glob("*.json"))) == 4
     assert list((out / "osrm").glob("*.json.gz"))
+    # One search around each distinct Hours-of-Service stop, recorded and 2 s apart.
+    assert overpass.calls and all(c["url"].endswith("/api/interpreter") for c in overpass.calls)
+    assert len(list((out / "overpass").glob("*.json.gz"))) == len(overpass.calls)
+    assert all(c["headers"]["User-Agent"] == "test-agent" for c in overpass.calls)
+    assert sum(1 for wait in clock.sleeps if wait == 2.0) == len(overpass.calls)
 
     # The fixture clients return byte-identical data for the same keys.
     deadline = Deadline(FrozenClock(now), 50)
@@ -329,3 +345,65 @@ def test_record_then_serve_from_the_files(tmp_path, settings, client):
 
     with pytest.raises(FixtureMissing):
         FixtureOsrmTransport(out).fetch("/route/v1/driving/0.00000,0.00000;1.00000,1.00000", params, deadline)
+
+
+def test_record_only_stops_replays_the_trips_and_records_the_searches(tmp_path, settings):
+    """The real fixtures stay untouched: only Overpass is called (a fake here), once per distinct stop."""
+    import shutil
+
+    root = settings.WTR_FIXTURES_DIR
+    out = tmp_path / "fx"
+    for folder in ("geocode", "osrm"):
+        shutil.copytree(root / folder, out / folder)
+    before = {p.name: p.read_bytes() for p in (out / "osrm").iterdir()}
+    now = datetime(2026, 12, 10, 15, 0, tzinfo=UTC)
+    overpass = FakeSession(FakeResponse(200, {"elements": []}))
+    lines = record(out, now, "test-agent", overpass_session=overpass, clock=FakeClock(now), only_stops=True)
+    assert len(lines) == 2 and overpass.calls
+    assert len(list((out / "overpass").glob("*.json.gz"))) == len(overpass.calls)
+    assert {p.name: p.read_bytes() for p in (out / "osrm").iterdir()} == before
+
+
+# --- stops around the Hours-of-Service stops ---------------------------------------------------------
+
+
+def hos_stops(client):
+    return [
+        (trip["origin"], route["id"], stop)
+        for trip in (T1, T2)
+        for route in plan(client, trip)["routes"]
+        for stop in route["stops"]
+    ]
+
+
+def test_every_hos_stop_of_the_example_trips_has_recorded_places(client):
+    stops = hos_stops(client)
+    assert len(stops) >= 4
+    for origin, route_id, stop in stops:
+        response = client.get("/api/stops", {"lat": stop["lat"], "lon": stop["lon"]})
+        assert response.status_code == 200, (origin, route_id, response.content[:200])
+        body = response.json()
+        check_stops(body)
+        assert body["meta"]["mode"] == "fixture" and body["stops"], (origin, route_id, stop)
+
+
+def test_stops_are_deterministic_and_filterable_in_fixture_mode(client):
+    _, _, stop = hos_stops(client)[0]
+    query = {"lat": stop["lat"], "lon": stop["lon"]}
+    first = client.get("/api/stops", query).json()
+    again = client.get("/api/stops", query).json()
+    assert first["stops"] == again["stops"]
+    rest = client.get("/api/stops", {**query, "need": "rest"}).json()
+    assert all(s["kind"] != "fuel" for s in rest["stops"])
+    assert rest["total"] <= first["total"]
+
+
+def test_a_place_that_was_not_recorded_is_fixture_missing(client):
+    response = client.get("/api/stops", {"lat": "35.0", "lon": "-100.0"})
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "fixture_missing"
+
+
+def test_hos_stops_carry_their_position_on_the_route(client):
+    for _, _, stop in hos_stops(client):
+        assert 36 < stop["lat"] < 46 and -113 < stop["lon"] < -86

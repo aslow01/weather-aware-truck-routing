@@ -14,7 +14,8 @@
  * Array units are the API ones: `risk` -1..4, `wind` mph, `rain` and `snow` in/hr x 1000, `-1` = no data.
  */
 import type { HeatmapResponse, RiskScore } from "../api/types";
-import { LEVELS, LEVEL_INFO } from "../lib/risk";
+import { t } from "../i18n";
+import { LEVELS, levelLabel } from "../lib/risk";
 import { type HeatLayer, LEVEL_RGB, alphaByte, layerScore } from "../lib/heatColor";
 import { formatSliderLabel } from "../lib/time";
 
@@ -414,17 +415,15 @@ export interface WorstCaption {
   text: string;
 }
 
-export const NO_DATA_TEXT = "No forecast data for this hour.";
-export const SOME_NO_DATA_TEXT = "(some areas have no data)";
 
 /** Caption of an hour from the server `risk` array. */
 export function worstCaption(p: PreparedHeatmap, hour: number): WorstCaption {
   const h = clampHour(hour, p.hours - 1);
   const worst = p.worstByHour[h] ?? -1;
   const someMissing = (p.missingByHour[h] ?? 0) > 0;
-  if (worst < 0) return { score: null, someMissing: true, text: NO_DATA_TEXT };
-  const label = LEVEL_INFO[LEVELS[worst] ?? "low"].label;
-  const text = `Worst in corridor: ${label}${someMissing ? ` ${SOME_NO_DATA_TEXT}` : ""}`;
+  if (worst < 0) return { score: null, someMissing: true, text: t("heat.noData") };
+  const label = levelLabel(LEVELS[worst] ?? "low");
+  const text = `${t("heat.worstLabel")} ${label}${someMissing ? ` ${t("heat.someMissing")}` : ""}`;
   return { score: worst as RiskScore, someMissing, text };
 }
 

@@ -12,9 +12,11 @@ from ..errors import FixtureMissing
 from . import cache as wtr_cache
 from .base import Deadline
 from .nominatim import GeocodeTransport
+from .overpass import OverpassTransport, StopsKey
 
 GEOCODE_DIR = "geocode"
 OSRM_DIR = "osrm"
+OVERPASS_DIR = "overpass"
 
 
 def geocode_file(root: Path, key: str) -> Path:
@@ -23,6 +25,10 @@ def geocode_file(root: Path, key: str) -> Path:
 
 def osrm_file(root: Path, path: str, params: dict[str, str]) -> Path:
     return root / OSRM_DIR / f"{wtr_cache.request_digest(path, params)[:16]}.json.gz"
+
+
+def overpass_file(root: Path, key: StopsKey) -> Path:
+    return root / OVERPASS_DIR / f"{hashlib.sha256(key.text.encode('utf-8')).hexdigest()[:16]}.json.gz"
 
 
 def write_json(file: Path, payload: Any) -> None:
@@ -59,6 +65,34 @@ class FixtureOsrmTransport:
             raise FixtureMissing()
         with gzip.open(file, "rb") as handle:
             return json.loads(handle.read())
+
+
+class FixtureOverpassTransport:
+    """Serves recorded Overpass answers; a search that was not recorded is `fixture_missing`."""
+
+    def __init__(self, root: Path) -> None:
+        self._root = root
+
+    def fetch(self, key: StopsKey, deadline: Deadline) -> dict[str, Any]:
+        file = overpass_file(self._root, key)
+        if not file.is_file():
+            raise FixtureMissing()
+        with gzip.open(file, "rb") as handle:
+            return json.loads(handle.read())
+
+
+class RecordingOverpassTransport:
+    def __init__(self, inner: OverpassTransport, root: Path) -> None:
+        self._inner = inner
+        self._root = root
+
+    def fetch(self, key: StopsKey, deadline: Deadline) -> dict[str, Any]:
+        body = self._inner.fetch(key, deadline)
+        file = overpass_file(self._root, key)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.GzipFile(file, "wb", mtime=0) as handle:  # mtime 0: byte-identical re-recordings
+            handle.write(json.dumps(body, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+        return body
 
 
 class RecordingGeocodeTransport:

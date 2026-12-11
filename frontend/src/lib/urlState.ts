@@ -50,8 +50,18 @@ export function parseUrlState(search: string): TripValues | null {
   };
 }
 
-/** Put the submitted trip in the address bar without adding a history entry. */
+const TRIP_KEYS = new Set(["origin", "destination", "departure", "tz", "weight_lb", "interval_mi", "scenario"]);
+
+/** The trip query followed by every other parameter of the current address (cost assumptions, language, view). */
+export function mergeSearch(tripQuery: string, currentSearch: string): string {
+  const kept = new URLSearchParams();
+  for (const [k, val] of new URLSearchParams(currentSearch)) if (!TRIP_KEYS.has(k)) kept.append(k, val);
+  const rest = kept.toString();
+  return rest ? `${tripQuery}&${rest}` : tripQuery;
+}
+
+/** Put the submitted trip in the address bar without adding a history entry; other parameters stay. */
 export function writeUrl(v: TripValues): void {
-  const url = `${window.location.pathname}?${planQuery(v)}`;
+  const url = `${window.location.pathname}?${mergeSearch(planQuery(v), window.location.search)}`;
   window.history.replaceState(null, "", url);
 }

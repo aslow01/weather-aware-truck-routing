@@ -35,7 +35,9 @@
           "kind": "break_30min",
           "mile": 496,
           "start_utc": "2026-12-11T07:00:00Z",
-          "duration_s": 1800
+          "duration_s": 1800,
+          "lat": 40.96263,
+          "lon": -111.54506
         }
       ],
       "geometry": "gqpqFjzw_Sg|Qbk@{bTpuAa~VdlCeiR~r@mtPfSyvUttByaVf{BqjQp`@_bQoqGsrRgtF}`OqxHc`PyeH{iSifFegPqaHkvE`xXwaB`rVc|DhhXi{FfnYspCdnWi`DrwWc{CnkV}rHpfYgmHbcYefC|~U{vDb|VoqIzxY{xFvcXcuBvtUuoFd~WysIhzYo_EhaWsaCb|UonH|cY|e@hjYnhApuX|bEblVb_Ad{XiWfpZhaCnsWzqDhvVvJrzYfE|}YvmDxxVzgCnoW{TxnZzw@n_YjbEnlVr_@`nYjiClvY`sF~vWhjAh|ZxrAbwZlyFdsW~eEbrXrl@`n[rgCnwYniGpiW`mCftYdk@zn[|`EduX`sDj}XraLp~QfrFxgUtxIhjS`qMbbQpkIdrSruFveUfqKjhR`_MzlQnvG`rT",
@@ -80,7 +82,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 1,
@@ -108,7 +117,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 2,
@@ -136,7 +152,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 3,
@@ -164,7 +187,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 4,
@@ -192,7 +222,33 @@
           "score": 1,
           "reasons": [
             "Wind 28 mph (25–34 mph) → Moderate."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 28,
+                "from": 25,
+                "to": 34,
+                "level": "moderate"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 28,
+            "unit": "mph",
+            "level": "moderate",
+            "threshold": 25,
+            "strict": false,
+            "band": {
+              "level": "moderate",
+              "min": 25,
+              "max": 35
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 5,
@@ -220,7 +276,33 @@
           "score": 1,
           "reasons": [
             "Wind 31 mph (25–34 mph) → Moderate."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 31,
+                "from": 25,
+                "to": 34,
+                "level": "moderate"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 31,
+            "unit": "mph",
+            "level": "moderate",
+            "threshold": 25,
+            "strict": false,
+            "band": {
+              "level": "moderate",
+              "min": 25,
+              "max": 35
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 6,
@@ -248,7 +330,33 @@
           "score": 2,
           "reasons": [
             "Wind 38 mph (35–44 mph) → High."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 38,
+                "from": 35,
+                "to": 44,
+                "level": "high"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 38,
+            "unit": "mph",
+            "level": "high",
+            "threshold": 35,
+            "strict": false,
+            "band": {
+              "level": "high",
+              "min": 35,
+              "max": 45
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 7,
@@ -276,7 +384,38 @@
           "score": 4,
           "reasons": [
             "Wind 46 mph (45–54 mph) with 35,000 lb load (over 30,000 lb) → No Travel."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_load_rule",
+              "params": {
+                "value": 46,
+                "from": 45,
+                "to": 54,
+                "weight_lb": 35000,
+                "over_lb": 30000,
+                "level": "no_travel"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 46,
+            "unit": "mph",
+            "level": "no_travel",
+            "threshold": 45,
+            "strict": false,
+            "band": {
+              "level": "severe",
+              "min": 45,
+              "max": 55
+            },
+            "load_rule": "no_travel_wind_45_54_over_30000_lb",
+            "load": {
+              "weight_lb": 35000,
+              "over_lb": 30000
+            }
+          }
         },
         {
           "index": 8,
@@ -304,7 +443,34 @@
           "score": 3,
           "reasons": [
             "Snow 2.29 in/hr (2.0–3.0 in/hr) → Severe."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "precip_band",
+              "params": {
+                "variable": "snow",
+                "value": 2.29,
+                "from": 2,
+                "to": 3,
+                "level": "severe"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "snow",
+            "value": 2.29,
+            "unit": "in/hr",
+            "level": "severe",
+            "threshold": 2,
+            "strict": false,
+            "band": {
+              "level": "severe",
+              "min": 2,
+              "max": 3
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 9,
@@ -333,7 +499,43 @@
           "reasons": [
             "Wind 30 mph (25–34 mph) → Moderate.",
             "Snow 0.60 in/hr (0.5–1.0 in/hr) → Moderate."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 30,
+                "from": 25,
+                "to": 34,
+                "level": "moderate"
+              }
+            },
+            {
+              "code": "precip_band",
+              "params": {
+                "variable": "snow",
+                "value": 0.6,
+                "from": 0.5,
+                "to": 1,
+                "level": "moderate"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 30,
+            "unit": "mph",
+            "level": "moderate",
+            "threshold": 25,
+            "strict": false,
+            "band": {
+              "level": "moderate",
+              "min": 25,
+              "max": 35
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 10,
@@ -361,7 +563,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 11,
@@ -389,7 +598,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 12,
@@ -417,7 +633,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 13,
@@ -445,7 +668,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 14,
@@ -473,7 +703,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 15,
@@ -501,7 +738,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 16,
@@ -529,7 +773,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 17,
@@ -557,7 +808,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 18,
@@ -585,7 +843,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 19,
@@ -613,7 +878,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 20,
@@ -641,7 +913,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 21,
@@ -669,9 +948,53 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         }
-      ]
+      ],
+      "score_breakdown": {
+        "levels": [
+          {
+            "level": "low",
+            "weight": 0,
+            "miles": 370.4,
+            "points": 0.0
+          },
+          {
+            "level": "moderate",
+            "weight": 1,
+            "miles": 75.0,
+            "points": 75.0
+          },
+          {
+            "level": "high",
+            "weight": 2,
+            "miles": 25.0,
+            "points": 50.0
+          },
+          {
+            "level": "severe",
+            "weight": 3,
+            "miles": 25.0,
+            "points": 75.0
+          },
+          {
+            "level": "no_travel",
+            "weight": 4,
+            "miles": 25.0,
+            "points": 100.0
+          }
+        ],
+        "points_total": 300.0,
+        "distance_mi": 520.4,
+        "avg_risk": 0.58
+      }
     },
     {
       "id": "B",
@@ -688,7 +1011,9 @@
           "kind": "break_30min",
           "mile": 464,
           "start_utc": "2026-12-11T07:00:00Z",
-          "duration_s": 1800
+          "duration_s": 1800,
+          "lat": 39.93504,
+          "lon": -111.35902
         }
       ],
       "geometry": "gqpqFjzw_SdXtcXkGzwXur@xqYb]v`XhwAl_W``@p`XdaDbsUv}BlhVtEjpXbhAphWzeCncVp`@hkZ`oDvuWr`A`xYoJjf[vuBdxXhaD~}WtPxtZ``J`mSfhEdhV|mEvdV~tJn`SfdIv}SviDnzVfbGheU`fKhvRnkGx_UhgDz{VbwIlrS}Fd`ZrYlkY`tC~aWfP`qYefAbf[lrAjiX~bCdlWcb@npZsg@xsZz~BtnW~xAjeX{`@voZuiNfcOkiKniMacPvePi{O`aPscK`fMorLbbNa~P|uP{vLxdN{oIhjR_vN~mU}tKvsS}bHhoQkaLf{SyrN`lUk_JrsRezJtcSo{RnwFuwOr{Du~NplDgbSp{FmyRfvFaxNrhDwvQlaF",
@@ -733,7 +1058,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 1,
@@ -761,7 +1093,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 2,
@@ -789,7 +1128,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 3,
@@ -817,7 +1163,33 @@
           "score": 1,
           "reasons": [
             "Wind 27 mph (25–34 mph) → Moderate."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 27,
+                "from": 25,
+                "to": 34,
+                "level": "moderate"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 27,
+            "unit": "mph",
+            "level": "moderate",
+            "threshold": 25,
+            "strict": false,
+            "band": {
+              "level": "moderate",
+              "min": 25,
+              "max": 35
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 4,
@@ -845,7 +1217,33 @@
           "score": 2,
           "reasons": [
             "Wind 36 mph (35–44 mph) → High."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 36,
+                "from": 35,
+                "to": 44,
+                "level": "high"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 36,
+            "unit": "mph",
+            "level": "high",
+            "threshold": 35,
+            "strict": false,
+            "band": {
+              "level": "high",
+              "min": 35,
+              "max": 45
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 5,
@@ -873,7 +1271,33 @@
           "score": 2,
           "reasons": [
             "Wind 38 mph (35–44 mph) → High."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 38,
+                "from": 35,
+                "to": 44,
+                "level": "high"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 38,
+            "unit": "mph",
+            "level": "high",
+            "threshold": 35,
+            "strict": false,
+            "band": {
+              "level": "high",
+              "min": 35,
+              "max": 45
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 6,
@@ -901,7 +1325,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 7,
@@ -929,7 +1360,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 8,
@@ -957,7 +1395,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 9,
@@ -985,7 +1430,34 @@
           "score": 2,
           "reasons": [
             "Rain 0.30 in/hr (0.25–0.50 in/hr) → High."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "precip_band",
+              "params": {
+                "variable": "rain",
+                "value": 0.3,
+                "from": 0.25,
+                "to": 0.5,
+                "level": "high"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "rain",
+            "value": 0.3,
+            "unit": "in/hr",
+            "level": "high",
+            "threshold": 0.25,
+            "strict": false,
+            "band": {
+              "level": "high",
+              "min": 0.25,
+              "max": 0.5
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 10,
@@ -1013,7 +1485,34 @@
           "score": 1,
           "reasons": [
             "Rain 0.20 in/hr (0.10–0.25 in/hr) → Moderate."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "precip_band",
+              "params": {
+                "variable": "rain",
+                "value": 0.2,
+                "from": 0.1,
+                "to": 0.25,
+                "level": "moderate"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "rain",
+            "value": 0.2,
+            "unit": "in/hr",
+            "level": "moderate",
+            "threshold": 0.1,
+            "strict": false,
+            "band": {
+              "level": "moderate",
+              "min": 0.1,
+              "max": 0.25
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 11,
@@ -1041,7 +1540,34 @@
           "score": 1,
           "reasons": [
             "Snow 0.70 in/hr (0.5–1.0 in/hr) → Moderate."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "precip_band",
+              "params": {
+                "variable": "snow",
+                "value": 0.7,
+                "from": 0.5,
+                "to": 1,
+                "level": "moderate"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "snow",
+            "value": 0.7,
+            "unit": "in/hr",
+            "level": "moderate",
+            "threshold": 0.5,
+            "strict": false,
+            "band": {
+              "level": "moderate",
+              "min": 0.5,
+              "max": 1
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 12,
@@ -1069,7 +1595,33 @@
           "score": 1,
           "reasons": [
             "Wind 26 mph (25–34 mph) → Moderate."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "wind_band",
+              "params": {
+                "value": 26,
+                "from": 25,
+                "to": 34,
+                "level": "moderate"
+              }
+            }
+          ],
+          "decider": {
+            "variable": "wind",
+            "value": 26,
+            "unit": "mph",
+            "level": "moderate",
+            "threshold": 25,
+            "strict": false,
+            "band": {
+              "level": "moderate",
+              "min": 25,
+              "max": 35
+            },
+            "load_rule": "none",
+            "load": null
+          }
         },
         {
           "index": 13,
@@ -1097,7 +1649,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 14,
@@ -1125,7 +1684,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 15,
@@ -1153,7 +1719,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 16,
@@ -1181,7 +1754,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 17,
@@ -1209,7 +1789,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 18,
@@ -1237,7 +1824,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 19,
@@ -1265,7 +1859,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 20,
@@ -1293,7 +1894,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 21,
@@ -1321,7 +1929,14 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         },
         {
           "index": 22,
@@ -1349,9 +1964,53 @@
           "score": 0,
           "reasons": [
             "All conditions below risk thresholds."
-          ]
+          ],
+          "reasons_data": [
+            {
+              "code": "all_clear",
+              "params": {}
+            }
+          ],
+          "decider": null
         }
-      ]
+      ],
+      "score_breakdown": {
+        "levels": [
+          {
+            "level": "low",
+            "weight": 0,
+            "miles": 370.2,
+            "points": 0.0
+          },
+          {
+            "level": "moderate",
+            "weight": 1,
+            "miles": 100.0,
+            "points": 100.0
+          },
+          {
+            "level": "high",
+            "weight": 2,
+            "miles": 75.0,
+            "points": 150.0
+          },
+          {
+            "level": "severe",
+            "weight": 3,
+            "miles": 0.0,
+            "points": 0.0
+          },
+          {
+            "level": "no_travel",
+            "weight": 4,
+            "miles": 0.0,
+            "points": 0.0
+          }
+        ],
+        "points_total": 250.0,
+        "distance_mi": 545.1,
+        "avg_risk": 0.46
+      }
     }
   ],
   "recommendation": {
@@ -1362,12 +2021,34 @@
     "ranking": [
       "B",
       "A"
-    ]
+    ],
+    "reason_data": {
+      "code": "fewest_no_travel_miles",
+      "params": {
+        "winner": "B",
+        "metric": "no_travel_mi",
+        "unit": "mi",
+        "equal_on": [],
+        "winner_value": 0.0,
+        "others": [
+          {
+            "route_id": "A",
+            "value": 25.0
+          }
+        ],
+        "avoids_no_travel": true,
+        "slower_min": 60,
+        "tie_routes": []
+      }
+    }
   },
   "warnings": [
     {
       "code": "fewer_than_three_routes",
-      "message": "Only 2 distinct routes were found for this trip; both are shown."
+      "message": "Only 2 distinct routes were found for this trip; both are shown.",
+      "params": {
+        "count": 2
+      }
     }
   ],
   "heatmap_query": "origin=Denver%2C%20CO&destination=Salt%20Lake%20City%2C%20UT&departure=2026-12-10T16%3A00&tz=America%2FDenver&weight_lb=35000",

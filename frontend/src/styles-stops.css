@@ -1,0 +1,62 @@
+/* Suggested truck stops: a second line on a rest or break row, and square pins on the map. */
+.stop-sug {
+  margin-top: 4px;
+  color: var(--ink-700);
+  font: 400 12px/16px var(--font);
+}
+.stop-sug .link-btn {
+  display: inline;
+  margin: 0;
+  padding: 2px 4px;
+  font: 500 12px/16px var(--font);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stop-sug .spinner {
+  vertical-align: -2px;
+  margin: 0 4px 0 0;
+}
+.stop-sug__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stop-sug__list li {
+  padding: 1px 0;
+}
+.stop-sug__lead {
+  color: var(--ink-500);
+}
+.stop-sug__tags {
+  color: var(--ink-500);
+}
+.stop-sug__more {
+  margin-left: 4px;
+}
+.stop-sug__src {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-500);
+}
+
+/* A place is a square, an event is a circle. Shown from zoom 9 (the map controller toggles the class). */
+.pin--poi {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1.5px solid var(--ink-700);
+  box-shadow: var(--sh-1);
+  color: var(--ink-700);
+}
+.pin--poi svg {
+  width: 12px;
+  height: 12px;
+}
+.pin--poi svg path {
+  stroke-width: 2;
+}
+.map--poi-hidden .pin--poi {
+  display: none;
+}

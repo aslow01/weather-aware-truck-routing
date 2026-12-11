@@ -1,11 +1,12 @@
 import type { MilesByLevel as Miles } from "../api/types";
+import { t } from "../i18n";
 import { formatMilesNumber } from "../lib/format";
 import { LEVELS, levelLabel } from "../lib/risk";
 
 export function MilesByLevel({ miles }: { miles: Miles }) {
   return (
     <table className="miles">
-      <caption className="sr-only">Miles by risk level</caption>
+      <caption className="sr-only">{t("miles.caption")}</caption>
       <thead>
         <tr>
           {LEVELS.map((l) => (

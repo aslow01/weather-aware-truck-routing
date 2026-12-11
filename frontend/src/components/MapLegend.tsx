@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from "react";
+import { t } from "../i18n";
 import { ChevronDownIcon, XIcon } from "./icons";
 
 export function MapLegend({ legendRef, cellMi = null }: { legendRef: Ref<HTMLDivElement>; cellMi?: number | null }) {
@@ -15,20 +16,20 @@ export function MapLegend({ legendRef, cellMi = null }: { legendRef: Ref<HTMLDiv
         <section className="legend__panel" aria-labelledby="legend-heading">
           <div className="legend__top">
             <h2 id="legend-heading" className="legend__heading">
-              Legend
+              {t("legend.title")}
             </h2>
             <button id="legend-toggle" type="button" className="legend__hide" onClick={() => { toggled.current = true; setShown(false); }}>
               <XIcon size={14} />
-              <span className="sr-only">Hide legend</span>
+              <span className="sr-only">{t("legend.hide")}</span>
             </button>
           </div>
-          <p className="legend__text">Dots on a route: weather when the truck arrives.</p>
-          <p className="legend__text">Heatmap: weather everywhere at the selected hour{cellMi ? `, in cells about ${cellMi} mi wide` : ""}. Low conditions stay clear.</p>
+          <p className="legend__text">{t("legend.dots")}</p>
+          <p className="legend__text">{cellMi ? t("legend.heatmapCells", { mi: cellMi }) : t("legend.heatmap")}</p>
         </section>
       ) : (
         <button id="legend-toggle" type="button" className="legend__show" onClick={() => { toggled.current = true; setShown(true); }}>
           <ChevronDownIcon size={14} />
-          <span>Legend</span>
+          <span>{t("legend.title")}</span>
         </button>
       )}
     </div>

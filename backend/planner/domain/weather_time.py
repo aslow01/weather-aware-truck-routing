@@ -138,4 +138,6 @@ def evaluate_checkpoint(point: SamplePoint, series: WeatherSeries, weight_lb: in
         level=c.level,
         score=c.score,
         reasons=c.reasons,
+        decider=c.decider,
+        reasons_data=c.reasons_data,
     )

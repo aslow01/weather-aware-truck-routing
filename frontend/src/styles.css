@@ -2,6 +2,11 @@
    Blue (--accent) is reserved for the primary button, the recommended route, the selection and focus. */
 @import "./styles-components.css";
 @import "./styles-map.css";
+@import "./styles-explain-cost-export.css";
+@import "./styles-print.css";
+@import "./styles-watch-history-fleet.css";
+@import "./styles-stops.css";
+@import "./styles-i18n.css";
 
 @font-face {
   font-family: "Geist";
@@ -249,7 +254,7 @@ ul {
   .app {
     display: grid;
     grid-template-columns: var(--panel-w) minmax(0, 1fr);
-    grid-template-rows: repeat(12, auto) 1fr;
+    grid-template-rows: auto repeat(12, auto) 1fr;
     align-items: start;
     /* The white panel runs the full height of the page; a hairline closes it. */
     background: linear-gradient(
@@ -264,12 +269,13 @@ ul {
   .app > * {
     grid-column: 1;
   }
+  /* The app bar (row 1) spans both columns; the map starts under it. */
   .app > .map-section {
     grid-column: 2;
-    grid-row: 1 / -1;
+    grid-row: 2 / -1;
     position: sticky;
-    top: 0;
-    height: 100vh;
+    top: var(--appbar-h);
+    height: calc(100vh - var(--appbar-h));
   }
 }
 
@@ -281,23 +287,7 @@ ul {
   margin-bottom: var(--s-3);
 }
 
-/* ---------- brand row ---------- */
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  border-bottom: 1px solid var(--line);
-}
-@media (min-width: 900px) {
-  .app-header {
-    height: 56px;
-  }
-}
-.app-header > svg {
-  flex: none;
-  border-radius: 7px;
-}
+/* ---------- brand (the bar itself is in styles-watch-history-fleet.css) ---------- */
 .app-title {
   min-width: 0;
   font-size: 15px;

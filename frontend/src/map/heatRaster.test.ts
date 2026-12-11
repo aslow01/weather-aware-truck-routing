@@ -4,7 +4,6 @@ import { LEVEL_ALPHA, LEVEL_RGB, alphaByte, layerScore } from "../lib/heatColor"
 import { classifyScore } from "../lib/risk";
 import {
   HeatmapDataError,
-  NO_DATA_TEXT,
   PIXELS_PER_CELL,
   activePixelCount,
   clampHour,
@@ -161,7 +160,7 @@ describe("prepareHeatmap: lattice and typed arrays", () => {
     expect(activePixelCount(e)).toBe(0);
     const buf = createFrameBuffer(e);
     expect(() => renderFrame(e, "risk", 12, buf)).not.toThrow();
-    expect(worstCaption(e, 12).text).toBe(NO_DATA_TEXT);
+    expect(worstCaption(e, 12).text).toBe("No forecast data for this hour.");
   });
 });
 

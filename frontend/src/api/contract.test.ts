@@ -11,6 +11,7 @@ const load = <T,>(path: string): T => JSON.parse(readFileSync(resolve(root, path
 /** Recursive key shape: object keys sorted, arrays summarised by the shape of their first element. */
 function shape(value: unknown, key = ""): unknown {
   if (key === "timings_ms") return "timings";
+  if (key === "params") return "params"; // depends on `code`: the typed union covers it (see the API types)
   if (Array.isArray(value)) return value.length ? [shape(value[0])] : [];
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};

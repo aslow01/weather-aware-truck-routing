@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { localToUtcMs } from "./src/lib/time.ts";
+import { localToUtcMs } from "./src/lib/zoneMath.ts";
 
 /**
  * Development without the backend.

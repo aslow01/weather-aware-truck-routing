@@ -52,8 +52,8 @@ describe("route label", () => {
 
 describe("stops line", () => {
   it("counts and pluralizes", () => {
-    const b = { kind: "break_30min" as const, mile: 1, start_utc: "", duration_s: 1800 };
-    const r = { kind: "rest_10h" as const, mile: 2, start_utc: "", duration_s: 36000 };
+    const b = { kind: "break_30min" as const, mile: 1, start_utc: "", duration_s: 1800, lat: 0, lon: 0 };
+    const r = { kind: "rest_10h" as const, mile: 2, start_utc: "", duration_s: 36000, lat: 0, lon: 0 };
     expect(formatStops([])).toBeNull();
     expect(plain(formatStops([b]) ?? "")).toBe("Includes 1 break of 30 min");
     expect(plain(formatStops([r, b, r, b, b]) ?? "")).toBe("Includes 2 rests of 10 h and 3 breaks of 30 min");

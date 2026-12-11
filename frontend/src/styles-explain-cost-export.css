@@ -1,0 +1,624 @@
+/* Risk explanation, trip cost and export menu.
+   Same tokens as styles.css; no new color. */
+
+/* ---------- shared small controls ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  color: var(--ink-700);
+  font: 600 12px/20px var(--font);
+  white-space: nowrap;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--ink-500);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--surface-2);
+    color: var(--ink-900);
+  }
+}
+@media (max-width: 899.98px), (pointer: coarse) {
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------- Why this level? (popup) ---------- */
+.cp-popup__why--explained .cp-popup__why-line {
+  margin-top: 2px;
+}
+.cp-popup__why--explained .cp-popup__why-line:first-of-type {
+  margin-top: 0;
+}
+.cp-popup__why-note {
+  margin-top: var(--s-2);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-500);
+}
+.why-ruler {
+  margin-top: var(--s-3);
+}
+.why-ruler + .why-ruler {
+  margin-top: var(--s-2);
+}
+.why-ruler__caption {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-500);
+}
+.why-ruler__body {
+  position: relative;
+  padding-top: 18px;
+}
+.why-ruler__flag {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font: 600 12px/16px var(--font-mono);
+  color: var(--ink-900);
+  white-space: nowrap;
+}
+.why-ruler__flag--start {
+  transform: none;
+}
+.why-ruler__flag--end {
+  transform: translateX(-100%);
+}
+.why-ruler__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  height: 6px;
+}
+.why-ruler__band {
+  border-radius: 3px;
+  background: var(--band, var(--ink-300));
+  opacity: 0.35;
+}
+.why-ruler__band[data-level="low"] {
+  --band: var(--risk-low);
+}
+.why-ruler__band[data-level="moderate"] {
+  --band: var(--risk-moderate);
+}
+.why-ruler__band[data-level="high"] {
+  --band: var(--risk-high);
+}
+.why-ruler__band[data-level="severe"] {
+  --band: var(--risk-severe);
+}
+.why-ruler__band[data-level="no_travel"] {
+  --band: var(--risk-no-travel);
+}
+.why-ruler__band.is-current,
+.why-ruler__band.is-raised {
+  opacity: 1;
+  box-shadow: 0 0 0 1px rgb(13 19 33 / 0.25);
+}
+/* The load rule moved the level up: the new band carries a ring and an arrow from the table band. */
+.why-ruler__band.is-raised {
+  outline: 1.5px solid var(--ink-900);
+  outline-offset: 1px;
+  position: relative;
+}
+.why-ruler__band.is-raised::before {
+  content: "›";
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  font: 600 14px/12px var(--font);
+  color: var(--ink-900);
+}
+.why-ruler__marker {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: var(--ink-900);
+}
+.why-ruler__ticks {
+  position: relative;
+  height: 16px;
+  margin-top: 6px;
+}
+.why-ruler__tick {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-500);
+}
+.why-ruler__tick:first-child {
+  transform: none;
+}
+
+/* ---------- Level column: `Severe · snow` ---------- */
+.lvl--why {
+  align-items: flex-start;
+}
+.lvl--why .lvl__dot {
+  margin-top: 5px;
+}
+.lvl__stack {
+  display: flex;
+  flex-direction: column;
+}
+.lvl__why {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--ink-500);
+}
+
+/* ---------- Why this score? (card) ---------- */
+.card__avgrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s-3);
+}
+.why-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 4px;
+  margin-left: -4px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink-700);
+  font: 500 13px/18px var(--font);
+  cursor: pointer;
+}
+.why-toggle__chevron {
+  color: var(--ink-500);
+  transition: transform var(--d-2) var(--ease-out);
+}
+.why-toggle[aria-expanded="true"] .why-toggle__chevron {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .why-toggle:hover {
+    color: var(--ink-900);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@media (max-width: 899.98px), (pointer: coarse) {
+  .why-toggle {
+    min-height: 44px;
+  }
+}
+.score-why {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.score-why[hidden] {
+  display: none;
+}
+.comp-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: var(--r-xs);
+  overflow: hidden;
+}
+.comp-bar__seg {
+  flex: 1 1 0;
+  min-width: 3px;
+}
+.comp-bar__seg--moderate {
+  box-shadow: inset 0 0 0 1px rgb(13 19 33 / 0.25);
+}
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 18px;
+}
+.score-table th,
+.score-table td {
+  padding: 3px 0 3px var(--s-3);
+  text-align: right;
+  white-space: nowrap;
+}
+.score-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+  font-weight: 400;
+}
+.score-table thead th {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink-500);
+}
+.score-table tbody td {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.score-table tr.is-zero,
+.score-table tr.is-zero .lvl {
+  color: var(--ink-500);
+}
+.score-table tr.is-strong td,
+.score-table tr.is-strong .lvl {
+  font-weight: 600;
+}
+.score-table tfoot th,
+.score-table tfoot td {
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.score-table tfoot th {
+  font-family: var(--font);
+}
+.score-why__formula {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-700);
+}
+.score-why__ranking {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-500);
+}
+
+/* ---------- Routes header: title + tools ---------- */
+.routes__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+.routes__head .section-title {
+  margin-bottom: 0;
+}
+.routes__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  /* The buttons are taller than the 22 px title: they do not push the cards down. */
+  margin-block: calc((22px - var(--quiet-h)) / 2);
+}
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--quiet-h);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--ink-700);
+  font: 500 13px/18px var(--font);
+  cursor: pointer;
+}
+.tool-btn svg {
+  color: var(--ink-500);
+}
+.tool-btn__chevron {
+  transition: transform var(--d-2) var(--ease-out);
+}
+.tool-btn[aria-expanded="true"] {
+  background: var(--surface-3);
+  color: var(--ink-900);
+}
+.tool-btn[aria-expanded="true"] .tool-btn__chevron {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .tool-btn:hover {
+    background: var(--surface-2);
+    color: var(--ink-900);
+  }
+  .tool-btn[aria-expanded="true"]:hover {
+    background: var(--surface-3);
+  }
+}
+
+/* ---------- Trip cost ---------- */
+.cost-panel {
+  margin: 0 0 var(--s-3);
+  padding: 14px var(--s-4) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+.cost-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.cost-panel__title {
+  flex: 1;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.cost-panel__note {
+  margin: 2px 0 var(--s-3);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-500);
+}
+.cost-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3) var(--s-4);
+}
+@media (max-width: 391.98px) {
+  .cost-panel__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cost-input.input--suffix {
+  padding-right: 76px;
+}
+.cost-unit {
+  font-size: 13px;
+}
+.cost-table {
+  width: 100%;
+  margin-top: var(--s-4);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.cost-table[data-busy] {
+  opacity: 0.6;
+}
+.cost-table th,
+.cost-table td {
+  padding: 6px 0 6px var(--s-2);
+  text-align: right;
+  white-space: nowrap;
+}
+.cost-table thead th {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink-500);
+}
+.cost-table tbody td {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.cost-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+@media (max-width: 479.98px) {
+  /* A long header word ("Penalización") must not push the table past the card at 360 px. */
+  .cost-table th,
+  .cost-table td {
+    padding-left: var(--s-1);
+  }
+  .cost-table thead th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+.cost-table__total {
+  font-weight: 600;
+}
+.cost-table__total .pill {
+  margin-left: var(--s-2);
+  font-family: var(--font);
+}
+.cost-table__tile {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--ink-900);
+  font: 600 12px/20px var(--font);
+  text-align: center;
+}
+.cost-table__tile--rec {
+  background: var(--accent);
+  color: #fff;
+}
+.cost-panel__formula {
+  margin-top: var(--s-2);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-500);
+}
+
+/* Cost line on a card: plain ink, never green or red. */
+.card__cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  margin-top: 6px;
+}
+.card__cost-amount {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+.card__cost-delta {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-700);
+}
+
+/* ---------- Verdict action row and Export menu ---------- */
+/* On narrow screens the export menu hangs over the map below the verdict: lift the verdict above the map section. */
+.banner {
+  position: relative;
+  z-index: 600;
+}
+.banner__actions {
+  position: relative;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+/* The first thing after "View checkpoints" (Watch, or Export) is pushed to the right edge. */
+.banner__actions > :nth-child(2) {
+  margin-left: auto;
+}
+.export__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 700;
+  min-width: 240px;
+  max-width: 320px;
+  padding: var(--s-1);
+  border: 1px solid rgb(13 19 33 / 0.08);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--sh-2);
+  animation: export-in var(--d-2) var(--ease-out);
+}
+.export__menu--up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+@keyframes export-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.export__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--ink-900);
+  font: 500 14px/20px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.export__item svg {
+  flex: none;
+  color: var(--ink-500);
+}
+@media (hover: hover) {
+  .export__item:hover {
+    background: var(--surface-2);
+  }
+}
+.export__item:active {
+  background: var(--surface-3);
+}
+.export__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.export__item[aria-disabled="true"] {
+  color: var(--ink-500);
+  cursor: default;
+}
+.export__item[aria-disabled="true"]:hover,
+.export__item[aria-disabled="true"]:active {
+  background: none;
+}
+.export__sep {
+  height: 1px;
+  margin: var(--s-1) 0;
+  background: var(--line);
+}
+.export__busy {
+  padding: 6px var(--s-3) var(--s-2);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-500);
+}
+.export__fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s-2);
+  border-top: 1px solid var(--line);
+}
+.export__fallback-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.export__fallback-input {
+  font-size: 13px;
+}
+@media (max-width: 599.98px) {
+  .banner__actions > *,
+  .banner__actions > :nth-child(2) {
+    flex: 1 1 calc(50% - 4px);
+    margin-left: 0;
+  }
+  .banner__actions > :first-child {
+    flex-basis: 100%;
+  }
+  .banner__actions .export__trigger {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .export__menu {
+    left: 0;
+    right: 0;
+    max-width: none;
+  }
+  .export__item {
+    min-height: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .export__item {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .comp-bar__seg,
+  .why-ruler__band,
+  .lvl__dot {
+    outline: 1px solid CanvasText;
+  }
+  .tool-btn[aria-expanded="true"],
+  .why-toggle[aria-expanded="true"] {
+    outline: 1px solid Highlight;
+  }
+}

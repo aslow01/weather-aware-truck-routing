@@ -7,6 +7,7 @@ import {
   formatClockTime,
   localToUtcMs,
   makeClock,
+  makeOffsetClock,
   nextFullHour,
   zoneOptions,
 } from "./time";
@@ -97,5 +98,13 @@ describe("client clock", () => {
     perf += 90_000;
     expect(live.now()).toBe(t("2026-12-10T15:01:30Z"));
     expect(fixed.now()).toBe(t("2026-12-10T15:00:00Z"));
+  });
+
+  it("the running clock is the server's time as an offset from the browser's: it moves with the system clock, also after a long pause", () => {
+    let browser = Date.parse("2026-12-10T22:00:00Z"); // the browser says 22:00 while the recorded day says 15:00
+    const running = makeOffsetClock("2026-12-10T15:00:00Z", () => browser);
+    expect(running.now()).toBe(t("2026-12-10T15:00:00Z"));
+    browser += 20 * 60_000; // a laptop asleep for 20 minutes
+    expect(running.now()).toBe(t("2026-12-10T15:20:00Z"));
   });
 });

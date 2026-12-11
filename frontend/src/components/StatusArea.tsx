@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { AlertCircleIcon, InfoIcon, RotateCwIcon, SpinnerIcon } from "./icons";
 
 export interface StatusError {
@@ -31,14 +32,14 @@ export function StatusArea({ liveMessage, bootSlow, bootError, loading, slow, er
             <p>{bootError}</p>
             <button type="button" className="btn btn--secondary btn--sm" onClick={onBootRetry}>
               <RotateCwIcon size={14} />
-              Try again
+              {t("common.tryAgain")}
             </button>
           </div>
         </div>
       ) : bootSlow ? (
         <p className="note note--boot">
           <SpinnerIcon size={14} />
-          <span>Connecting to the server. The free server may be waking up. This can take up to a minute.</span>
+          <span>{t("status.connecting")}</span>
         </p>
       ) : null}
 
@@ -50,7 +51,7 @@ export function StatusArea({ liveMessage, bootSlow, bootError, loading, slow, er
             {error.retry ? (
               <button type="button" className="btn btn--secondary btn--sm" onClick={onRetry}>
                 <RotateCwIcon size={14} />
-                Try again
+                {t("common.tryAgain")}
               </button>
             ) : null}
           </div>
@@ -59,21 +60,21 @@ export function StatusArea({ liveMessage, bootSlow, bootError, loading, slow, er
 
       {loading ? (
         <div className="loading-steps">
-          <p className="loading-steps__title">Finding places, routes and weather…</p>
+          <p className="loading-steps__title">{t("status.finding")}</p>
           <ol>
             <li>
               <SpinnerIcon size={16} />
-              <span>Routes and checkpoint weather</span>
+              <span>{t("status.stepRoutes")}</span>
             </li>
             <li className="is-waiting">
               <span className="dot-wait" aria-hidden="true" />
-              <span>Weather corridor (0–48 h)</span>
+              <span>{t("status.stepCorridor")}</span>
             </li>
           </ol>
-          <p className="loading-steps__usual">Usually 3–8 seconds.</p>
+          <p className="loading-steps__usual">{t("status.usual")}</p>
           {slow ? <p className="loading-steps__slow">
               <InfoIcon size={14} />
-              <span>The free server may be waking up. This can take up to a minute.</span>
+              <span>{t("status.waking")}</span>
             </p> : null}
         </div>
       ) : null}

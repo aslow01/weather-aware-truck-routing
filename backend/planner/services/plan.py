@@ -15,7 +15,13 @@ from ..clients.factory import Clients
 from ..clients.open_meteo import cell_of
 from ..domain.geometry import encode_polyline
 from ..domain.models import Checkpoint, RouteGeometry, SamplePoint
-from ..domain.recommend import Recommendation, metrics_from_summary, recommend, summarize_route
+from ..domain.recommend import (
+    Recommendation,
+    metrics_from_summary,
+    recommend,
+    score_breakdown,
+    summarize_route,
+)
 from ..domain.sampling import arrival_ts, route_stops, sample_route
 from ..domain.units import rhu
 from ..domain.weather_time import evaluate_checkpoint
@@ -75,6 +81,8 @@ def _checkpoint_json(cp: Checkpoint) -> dict[str, Any]:
         "level": cp.level,
         "score": cp.score,
         "reasons": cp.reasons,
+        "reasons_data": cp.reasons_data,
+        "decider": cp.decider,
     }
 
 
@@ -97,7 +105,14 @@ def _route_json(
         "departure_utc": iso_ts(departure_ts),
         "arrival_utc": iso_ts(arrival_ts(route, departure_ts)),
         "stops": [
-            {"kind": s.kind, "mile": s.mile, "start_utc": iso_ts(s.start_ts), "duration_s": s.duration_s}
+            {
+                "kind": s.kind,
+                "mile": s.mile,
+                "start_utc": iso_ts(s.start_ts),
+                "duration_s": s.duration_s,
+                "lat": s.lat,
+                "lon": s.lon,
+            }
             for s in route_stops(route, departure_ts)
         ],
         "geometry": encode_polyline(route.coords),
@@ -109,6 +124,7 @@ def _route_json(
             "max_level": summary.max_level,
             "checkpoint_count": summary.checkpoint_count,
         },
+        "score_breakdown": score_breakdown(summary, route.distance_mi),
         "checkpoints": [_checkpoint_json(cp) for cp in checkpoints],
     }
 
@@ -142,21 +158,26 @@ def _warnings(route_count: int, recommendation: Recommendation, gap_filled: bool
     warnings = []
     if route_count == 1:
         warnings.append(
-            {"code": "fewer_than_three_routes", "message": "Only 1 route was found for this trip."}
+            {
+                "code": "fewer_than_three_routes",
+                "message": "Only 1 route was found for this trip.",
+                "params": {"count": 1},
+            }
         )
     elif route_count == 2:
         warnings.append(
             {
                 "code": "fewer_than_three_routes",
                 "message": "Only 2 distinct routes were found for this trip; both are shown.",
+                "params": {"count": 2},
             }
         )
     by_code = {w.code: w for w in recommendation.warnings}
     for code in ("no_safe_route", "severe_on_recommended"):
         if code in by_code:
-            warnings.append({"code": code, "message": by_code[code].message})
+            warnings.append({"code": code, "message": by_code[code].message, "params": by_code[code].params})
     if gap_filled:
-        warnings.append({"code": "weather_gap_filled", "message": GAP_MESSAGE})
+        warnings.append({"code": "weather_gap_filled", "message": GAP_MESSAGE, "params": {}})
     return warnings
 
 
@@ -213,6 +234,7 @@ def build_plan(trip: TripRequest, clients: Clients, deadline: Deadline) -> dict[
             "route_id": recommendation.route_id,
             "reason_code": recommendation.reason_code,
             "reason": recommendation.reason,
+            "reason_data": recommendation.reason_data,
             "avoids_no_travel": recommendation.avoids_no_travel,
             "ranking": list(recommendation.ranking),
         },

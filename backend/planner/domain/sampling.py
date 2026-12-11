@@ -162,7 +162,17 @@ def route_stops(route: RouteGeometry, departure_ts: int) -> list[Stop]:
     """Every 30-minute break and 10-hour rest, in order, with mile (0.1) and whole-minute start."""
     stops = []
     for planned in planned_stops(route.cum_s[-1]):
-        mile = float(rhu(_mile_at_driving(route, planned.driving_s), "0.1"))
+        exact_mile = _mile_at_driving(route, planned.driving_s)
+        lat, lon, _, _ = locate(route.coords, route.cum_mi, exact_mile)
         start = departure_ts + 60 * int(rhu(Decimal(str(planned.start_offset_s)) / Decimal(60), 1))
-        stops.append(Stop(kind=planned.kind, mile=mile, start_ts=start, duration_s=planned.duration_s))
+        stops.append(
+            Stop(
+                kind=planned.kind,
+                mile=float(rhu(exact_mile, "0.1")),
+                start_ts=start,
+                duration_s=planned.duration_s,
+                lat=float(rhu(lat, "0.00001")),
+                lon=float(rhu(lon, "0.00001")),
+            )
+        )
     return stops

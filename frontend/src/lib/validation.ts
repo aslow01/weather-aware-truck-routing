@@ -1,4 +1,6 @@
 import type { Scenario } from "../api/types";
+import { t } from "../i18n";
+import { formatInteger } from "./format";
 import { DAY_MS, HOUR_MS, formatDateTime, isLocalDateTimeFormat, isValidZone, localToUtcMs, parseLocal } from "./time";
 import { weightForApi } from "./weightInput";
 
@@ -19,22 +21,23 @@ export interface TripValues {
 export type FieldKey = "origin" | "destination" | "departure" | "tz" | "weight_lb" | "interval_mi";
 export type FieldErrors = Partial<Record<FieldKey, string>>;
 
+/** The form's messages in the active language. Getters, so they follow a language change. */
 export const MSG = {
-  originRequired: "Enter an origin.",
-  destinationRequired: "Enter a destination.",
-  tooShort: "Enter at least 2 characters.",
-  tooLong: "Use 200 characters or fewer.",
-  latRange: "Latitude must be between -90 and 90. Use the order lat, lon.",
-  lonRange: "Longitude must be between -180 and 180.",
-  tzRequired: "Choose a time zone.",
-  tzInvalid: "Choose a valid time zone.",
-  departureRequired: "Enter a departure date and time.",
-  departureFormat: "Use the format YYYY-MM-DDTHH:MM.",
-  departureInvalid: "This date or time does not exist.",
-  weightRequired: "Enter the load weight.",
-  weight: "Enter a whole number from 0 to 150,000.",
-  interval: "Choose 10, 25 or 50 miles.",
-} as const;
+  get originRequired() { return t("validation.originRequired"); },
+  get destinationRequired() { return t("validation.destinationRequired"); },
+  get tooShort() { return t("validation.tooShort"); },
+  get tooLong() { return t("validation.tooLong"); },
+  get latRange() { return t("validation.latRange"); },
+  get lonRange() { return t("validation.lonRange"); },
+  get tzRequired() { return t("validation.tzRequired"); },
+  get tzInvalid() { return t("validation.tzInvalid"); },
+  get departureRequired() { return t("validation.departureRequired"); },
+  get departureFormat() { return t("validation.departureFormat"); },
+  get departureInvalid() { return t("validation.departureInvalid"); },
+  get weightRequired() { return t("validation.weightRequired"); },
+  get weight() { return t("validation.weight", { max: formatInteger(150000) }); },
+  get interval() { return t("validation.interval"); },
+};
 
 /** Mirror of the server's cleaning for places. */
 export function cleanPlace(raw: string): string {
@@ -86,8 +89,8 @@ function validateDeparture(departure: string, tz: string, nowMs: number): string
   const utc = localToUtcMs(text, tz);
   if (utc === null) return MSG.departureInvalid;
   const w = departureWindow(nowMs);
-  if (utc < w.minMs - 1) return `Departure is in the past. Choose ${formatDateTime(w.minMs, tz)} or later.`;
-  if (utc > w.maxMs) return `Departure can be at most 5 days ahead (${formatDateTime(w.maxMs, tz)} or earlier).`;
+  if (utc < w.minMs - 1) return t("validation.departurePast", { when: formatDateTime(w.minMs, tz) });
+  if (utc > w.maxMs) return t("validation.departureFar", { when: formatDateTime(w.maxMs, tz) });
   return undefined;
 }
 

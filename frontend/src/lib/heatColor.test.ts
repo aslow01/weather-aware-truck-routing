@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  LAYER_SCALE,
+  layerScale,
   LEVEL_ALPHA,
   LEVEL_RGB,
   alphaByte,
@@ -106,11 +106,11 @@ describe("Risk layer: layerScore applies the load rules", () => {
 
 describe("scale labels", () => {
   it("has five labels per layer with the units of the layer", () => {
-    for (const l of Object.values(LAYER_SCALE)) expect(l.labels).toHaveLength(5);
-    expect(LAYER_SCALE.risk.labels).toEqual(["Low", "Moderate", "High", "Severe", "No Travel"]);
-    expect(LAYER_SCALE.wind.labels[4]).toBe("\u2265 55");
-    expect(LAYER_SCALE.wind.unit).toBe("mph");
-    expect(LAYER_SCALE.rain.labels[3]).toBe("0.50\u20131.00");
-    expect(LAYER_SCALE.snow.unit).toBe("in/hr");
+    for (const l of (["risk", "wind", "rain", "snow"] as const).map(layerScale)) expect(l.labels).toHaveLength(5);
+    expect(layerScale("risk").labels).toEqual(["Low", "Moderate", "High", "Severe", "No Travel"]);
+    expect(layerScale("wind").labels[4]).toBe("\u2265 55");
+    expect(layerScale("wind").unit).toBe("mph");
+    expect(layerScale("rain").labels[3]).toBe("0.50\u20131.00");
+    expect(layerScale("snow").unit).toBe("in/hr");
   });
 });

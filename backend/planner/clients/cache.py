@@ -20,6 +20,7 @@ TTL_WEATHER_S = 30 * 60
 TTL_ROUTES_S = 3600
 TTL_PLAN_S = 300
 TTL_HEATMAP_S = 300
+TTL_STOPS_S = 6 * 3600
 
 _MISS = object()
 
@@ -56,6 +57,10 @@ def plan_key(mode: str, normalized: dict[str, Any]) -> str:
 
 def heatmap_key(mode: str, normalized: dict[str, Any]) -> str:
     return f"{PREFIX}:{mode}:heat:{_digest(json.dumps(normalized, sort_keys=True))}"
+
+
+def stops_key(mode: str, search: str) -> str:
+    return f"{PREFIX}:{mode}:stops:{_digest(search)}"
 
 
 def cache_get(key: str) -> Any | None:

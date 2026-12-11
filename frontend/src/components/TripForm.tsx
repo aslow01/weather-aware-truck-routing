@@ -1,6 +1,9 @@
 import { useId, type ReactNode } from "react";
 import type { ConfigResponse } from "../api/types";
+import { t } from "../i18n";
+import { formatInteger } from "../lib/format";
 import { formatWeightText } from "../lib/weightInput";
+import { parseLocal } from "../lib/zoneMath";
 import type { FieldErrors, FieldKey, TripValues } from "../lib/validation";
 import { AlertCircleIcon, ArrowRightIcon, SpinnerIcon } from "./icons";
 
@@ -67,7 +70,7 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
   const busy = mode === "busy-first" || mode === "busy-replan";
   const disabledSubmit = mode === "booting" || busy;
   const submitLabel =
-    mode === "booting" ? "Connecting…" : mode === "busy-first" ? "Finding routes…" : mode === "busy-replan" ? "Updating routes…" : "Find routes";
+    mode === "booting" ? t("form.connecting") : mode === "busy-first" ? t("form.finding") : mode === "busy-replan" ? t("form.updating") : t("form.submit");
   const intervals = config?.intervals_mi ?? [10, 25, 50];
   const intervalError = errors.interval_mi;
 
@@ -84,7 +87,7 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
       {heading ? <h2 className="section-title">{heading}</h2> : null}
 
       <div className="itinerary">
-        <Field field="origin" label="Origin" error={errors.origin}>
+        <Field field="origin" label={t("form.origin")} error={errors.origin}>
           {({ id, describedBy, invalid }) => (
             <input
               id={id}
@@ -93,7 +96,7 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
               name="origin"
               autoComplete="off"
               maxLength={200}
-              placeholder="City, ST or lat, lon"
+              placeholder={t("form.placePlaceholder")}
               value={values.origin}
               readOnly={busy}
               aria-invalid={invalid || undefined}
@@ -103,7 +106,7 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
           )}
         </Field>
 
-        <Field field="destination" label="Destination" error={errors.destination}>
+        <Field field="destination" label={t("form.destination")} error={errors.destination}>
           {({ id, describedBy, invalid }) => (
             <input
               id={id}
@@ -112,7 +115,7 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
               name="destination"
               autoComplete="off"
               maxLength={200}
-              placeholder="City, ST or lat, lon"
+              placeholder={t("form.placePlaceholder")}
               value={values.destination}
               readOnly={busy}
               aria-invalid={invalid || undefined}
@@ -124,14 +127,15 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
 
       </div>
 
-      <Field field="departure" label="Departure" hint="Up to 5 days ahead (forecast limit)." error={errors.departure}>
+      <Field field="departure" label={t("form.departure")} hint={t("form.departureHint")} error={errors.departure}>
         {({ id, describedBy, invalid }) => (
           <input
             id={id}
             className="input"
             type="datetime-local"
             name="departure"
-            value={values.departure}
+            // A date that does not exist (a link with 2026-02-30) would make the browser warn: the field stays empty and the error says why.
+            value={parseLocal(values.departure) ? values.departure : ""}
             readOnly={busy}
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy || undefined}
@@ -140,7 +144,7 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
         )}
       </Field>
 
-      <Field field="tz" label="Time zone (for departure and all times shown)" error={errors.tz}>
+      <Field field="tz" label={t("form.timeZone")} error={errors.tz}>
         {({ id, describedBy, invalid }) => (
           <div className="select-wrap">
             <select
@@ -163,7 +167,7 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
         )}
       </Field>
 
-      <Field field="weight_lb" label="Load weight" hint="Cargo weight, 0–150,000." error={errors.weight_lb}>
+      <Field field="weight_lb" label={t("form.weight")} hint={t("form.weightHint", { max: formatInteger(150000) })} error={errors.weight_lb}>
         {({ id, describedBy, invalid }) => (
           <div className="input-suffix">
             <input
@@ -193,7 +197,7 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
         aria-describedby={[intervalHintId, intervalError ? `${FIELD_ID.interval_mi}-error` : null].filter(Boolean).join(" ")}
         tabIndex={-1}
       >
-        <legend className="field__label">Checkpoint every</legend>
+        <legend className="field__label">{t("form.interval")}</legend>
         <div className="segmented" role="presentation">
           {intervals.map((mi) => (
             <label key={mi} className="segmented__item">
@@ -205,12 +209,12 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
                 disabled={busy}
                 onChange={() => onChange({ interval: String(mi) })}
               />
-              <span>{mi} mi</span>
+              <span>{t("form.intervalOption", { mi })}</span>
             </label>
           ))}
         </div>
         <p id={intervalHintId} className="field__hint">
-          Shorter spacing is more precise and takes a little longer.
+          {t("form.intervalHint")}
         </p>
         {intervalError ? (
           <p id={`${FIELD_ID.interval_mi}-error`} className="field__error">

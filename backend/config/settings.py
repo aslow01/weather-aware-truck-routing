@@ -56,6 +56,13 @@ WTR_USER_AGENT = _env("WTR_USER_AGENT", "weather-aware-truck-routing/1.1")
 # tier limits requests per IP address and a shared cloud IP can exhaust the daily limit.
 WTR_OPEN_METEO_URL = _env("WTR_OPEN_METEO_URL", "https://api.open-meteo.com")
 WTR_GEOCODE_COUNTRIES = _env("WTR_GEOCODE_COUNTRIES", "us,ca")
+# Overpass (OpenStreetMap) servers for /api/stops, tried in order; a separate, shorter deadline because
+# stops are an extra on top of the plan and the page works without them.
+WTR_OVERPASS_URLS = _env_list(
+    "WTR_OVERPASS_URLS",
+    "https://overpass-api.de,https://overpass.openstreetmap.fr,https://maps.mail.ru/osm/tools/overpass",
+)
+WTR_STOPS_DEADLINE_S = float(_env("WTR_STOPS_DEADLINE_S", "20"))
 WTR_TRUCK_MAX_SPEED_MPH = float(_env("WTR_TRUCK_MAX_SPEED_MPH", "65"))
 WTR_TILE_HOSTS = _env_list("WTR_TILE_HOSTS", "https://tile.openstreetmap.org")
 WTR_FRONTEND_DIST = Path(_env("WTR_FRONTEND_DIST", str(REPO_DIR / "frontend" / "dist")))

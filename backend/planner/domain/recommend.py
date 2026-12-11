@@ -6,7 +6,7 @@ Keys are compared at *displayed* precision, so the reason text always matches wh
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 from .models import Checkpoint, RouteSummary
@@ -51,6 +51,35 @@ def summarize_route(checkpoints: Sequence[Checkpoint], distance_mi: float) -> Ro
     )
 
 
+def score_breakdown(summary: RouteSummary, distance_mi: float) -> dict:
+    """How the average risk is made: miles at each level x its weight (0..4) = points, over the distance.
+
+    Rows use the miles shown on the route card, so every row is plain arithmetic. `avg_risk` is the number the
+    recommendation uses (computed from the unrounded miles): `points_total / distance_mi` can differ from it
+    by 0.01 at most, from the rounding of the miles.
+    """
+    rows = []
+    total = Decimal(0)
+    for level in LEVELS:
+        miles = _exact(summary.miles_by_level[level])
+        points = miles * SCORE[level]
+        total += points
+        rows.append(
+            {
+                "level": level,
+                "weight": SCORE[level],
+                "miles": float(miles),
+                "points": float(rhu(points, "0.1")),
+            }
+        )
+    return {
+        "levels": rows,
+        "points_total": float(rhu(total, "0.1")),
+        "distance_mi": float(rhu(distance_mi, "0.1")),
+        "avg_risk": summary.avg_risk,
+    }
+
+
 # --- 2.9 Recommendation --------------------------------------------------------------------------------
 
 
@@ -88,6 +117,9 @@ def metrics_from_summary(
 class RiskWarning:
     code: str  # "no_safe_route" | "severe_on_recommended"
     message: str
+    params: dict = field(
+        default_factory=dict, compare=False, hash=False
+    )  # numbers the message prints, for translation
 
 
 @dataclass(frozen=True)
@@ -98,6 +130,9 @@ class Recommendation:
     avoids_no_travel: bool
     ranking: tuple[str, ...]
     warnings: tuple[RiskWarning, ...]
+    reason_data: dict = field(
+        default_factory=dict, compare=False, hash=False
+    )  # {code, params}: the reason as data, for translation
 
     def rank_of(self, route_id: str) -> int:
         """1-based position of a route in the ranking."""
@@ -135,6 +170,8 @@ _REASON_CODES = (
     "shortest_time",
     "shortest_distance",
 )
+_METRICS = ("no_travel_mi", "severe_mi", "high_mi", "avg_risk", "duration", "distance_mi")
+_METRIC_UNITS = ("mi", "mi", "mi", "score", "min", "mi")
 _EQUAL_PREFIX = (
     "",
     "No Travel miles",
@@ -158,6 +195,44 @@ def _shown(k: int, key: tuple) -> str:
     if k == 4:
         return format_duration(key[4])
     return str(key[k])
+
+
+def _value(k: int, key: tuple) -> float | int:
+    """A key component as a JSON number at its displayed precision (minutes are whole numbers)."""
+    return int(key[k]) if k == 4 else float(key[k])
+
+
+def _reason_data(
+    code: str,
+    winner: RouteMetrics,
+    *,
+    decided: int | None = None,
+    others: Sequence[RouteMetrics] = (),
+    slower_min: int | None = None,
+    tie_routes: Sequence[str] = (),
+    avoids: bool,
+) -> dict:
+    """The recommendation reason as code + params: the deciding metric and what every route scored on it."""
+    params: dict = {
+        "winner": winner.route_id,
+        "metric": None,
+        "unit": None,
+        "equal_on": [],
+        "winner_value": None,
+        "others": [],
+        "avoids_no_travel": avoids,
+        "slower_min": slower_min,
+        "tie_routes": list(tie_routes),
+    }
+    if decided is not None:
+        params["metric"] = _METRICS[decided]
+        params["unit"] = _METRIC_UNITS[decided]
+        params["equal_on"] = list(_METRICS[:decided])
+        params["winner_value"] = _value(decided, _key(winner))
+        params["others"] = [{"route_id": o.route_id, "value": _value(decided, _key(o))} for o in others]
+    elif tie_routes:
+        params["equal_on"] = list(_METRICS)  # equal on every metric
+    return {"code": code, "params": params}
 
 
 def _routes_phrase(ids: Sequence[str]) -> str:
@@ -210,6 +285,8 @@ def recommend(routes: Iterable[RouteMetrics]) -> Recommendation:
             break
         group = kept
 
+    others: list[RouteMetrics] = []
+    tie_routes: list[str] = []
     if len(items) == 1:
         winner, code, reason = items[0], "only_route", "Only one route was found."
     elif decided is None:  # still several after the last key: the lowest id wins
@@ -217,6 +294,7 @@ def recommend(routes: Iterable[RouteMetrics]) -> Recommendation:
         ids = sorted(m.route_id for m in group)
         names = ", ".join(ids[:-1]) + f" and {ids[-1]}" if len(ids) > 2 else " and ".join(ids)
         code = "tie"
+        tie_routes = ids
         reason = (
             f"Routes {names} are equal on risk, time and distance; Route {winner.route_id} is listed first."
         )
@@ -232,10 +310,12 @@ def recommend(routes: Iterable[RouteMetrics]) -> Recommendation:
                 f"{prefix}Route {winner.route_id} {_VERDICT[decided]} {_comparison(decided, winner, others)}."
             )
 
+    slower_min: int | None = None
     fastest = by_id.get("A")
     if fastest is not None and winner.route_id != "A" and len(items) > 1:
         delta = _minutes(winner.duration_s) - _minutes(fastest.duration_s)
         if delta > 0:
+            slower_min = delta
             reason += f" It is {format_duration(delta)} slower than Route A, the fastest route."
 
     warnings: list[RiskWarning] = []
@@ -248,6 +328,16 @@ def recommend(routes: Iterable[RouteMetrics]) -> Recommendation:
                 "severe_on_recommended",
                 f"The recommended route still has {_key(winner)[1]} Severe miles. "
                 "Check its checkpoints before you leave.",
+                {"severe_mi": float(_key(winner)[1])},
             )
         )
-    return Recommendation(winner.route_id, code, reason, avoids, ranking, tuple(warnings))
+    reason_data = _reason_data(
+        code,
+        winner,
+        decided=decided if len(items) > 1 and not tie_routes else None,
+        others=others,
+        slower_min=slower_min,
+        tie_routes=tie_routes,
+        avoids=avoids,
+    )
+    return Recommendation(winner.route_id, code, reason, avoids, ranking, tuple(warnings), reason_data)

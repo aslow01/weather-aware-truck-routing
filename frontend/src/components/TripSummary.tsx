@@ -1,4 +1,5 @@
 import type { PlanRequestEcho, Place } from "../api/types";
+import { t } from "../i18n";
 import { formatWeight } from "../lib/format";
 import { isCoordinates } from "../lib/validation";
 import { PencilIcon } from "./icons";
@@ -18,27 +19,27 @@ interface Props {
 
 export function TripSummary({ request, editing, onToggleEdit }: Props) {
   return (
-    <section className="summary" aria-label="Trip summary">
+    <section className="summary" aria-label={t("summary.label")}>
       <dl className="summary__places">
         <div>
-          <dt>From</dt>
+          <dt>{t("summary.from")}</dt>
           <dd>{placeText(request.origin)}</dd>
         </div>
         <div>
-          <dt>To</dt>
+          <dt>{t("summary.to")}</dt>
           <dd>{placeText(request.destination)}</dd>
         </div>
       </dl>
       <p className="summary__departs num">
-        Departs {formatDateTime(parseIso(request.departure_utc), request.tz)} ({request.tz})
+        {t("summary.departs", { when: formatDateTime(parseIso(request.departure_utc), request.tz), zone: request.tz })}
       </p>
       <div className="summary__foot">
         <p className="summary__load num">
-          {formatWeight(request.weight_lb)} · Checkpoint every {request.interval_mi}&nbsp;mi
+          {formatWeight(request.weight_lb)} · {t("summary.interval", { mi: request.interval_mi })}
         </p>
         <button type="button" className="btn btn--secondary btn--sm" aria-expanded={editing} aria-controls="trip-form-region" onClick={onToggleEdit}>
           <PencilIcon size={14} />
-          Edit trip
+          {t("summary.edit")}
         </button>
       </div>
     </section>

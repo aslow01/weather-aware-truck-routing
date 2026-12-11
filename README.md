@@ -1,5 +1,8 @@
 # Weather-Aware Truck Routing
 
+[![CI](https://github.com/aslow01/weather-aware-truck-routing/actions/workflows/ci.yml/badge.svg)](https://github.com/aslow01/weather-aware-truck-routing/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-informational.svg)](LICENSE)
+
 Plan a truck trip, compare up to three routes by weather risk and travel time, and see the weather along the corridor for the next 48 hours.
 
 - **Live demo:** https://rutas.matiasormeno.com.ar (free Render instance: the first request after a pause can take up to a minute)
@@ -17,8 +20,16 @@ Plan a truck trip, compare up to three routes by weather risk and travel time, a
 3. Each checkpoint gets the forecast for the hour the truck is expected to be there (the ETA, including mandatory breaks), and is classified Low, Moderate, High, Severe or No Travel. Load weight can raise the wind level.
 4. One route is recommended, and the reason says why in numbers ("Route B avoids No Travel conditions (Route A: 100.0 mi). It is 46 min slower than Route A").
 5. A heatmap of the corridor plays the weather hour by hour from now to +48 h, so you can see whether leaving later helps.
+6. Every level has its reason: "Why this level?" names the variable that decided it and the threshold it crossed; "Why this score?" shows miles x weight = points per level, the same numbers the recommendation compares.
+7. A trip cost estimate (fuel, driver, delay) with editable assumptions is shown next to each route. It never changes the ranking.
+8. Export the plan: print sheet (two pages), CSV of the checkpoints, JSON, or a share link.
+9. Watch a trip: while the tab is open the forecast is re-checked every 15 minutes and a change is explained ("Route B mile 150: High to Severe"). Plans are kept in History (last 10, in the browser only) and can be compared side by side.
+10. Fleet board and Driver view (`?view=fleet`, `?view=driver`): sample trips for a dispatcher, one big-type trip for a driver. They are views, not logins, and the data is fictitious.
+11. On request, truck stops, rest areas and fuel near each Hours-of-Service stop, from OpenStreetMap (the server queries Overpass; nothing is looked up until you ask).
 
-Everything on screen can be reproduced without any network in **fixture mode** (recorded routes, synthetic storms, a frozen clock).
+12. **Languages:** English, Spanish, French and Portuguese (Brazil), with a switch in the header. Everything is translated, including the reason for the recommendation, the warnings, the errors and the map; units stay mi, mph, in/hr and lb.
+
+Everything on screen can be reproduced without any network in **fixture mode** (recorded routes and truck-stop searches, synthetic storms, a frozen clock).
 
 ## How it works
 
@@ -26,9 +37,11 @@ Everything on screen can be reproduced without any network in **fixture mode** (
 flowchart LR
   UI["React + Leaflet (Vite)"] -->|"GET /api/plan"| API["Django (no DRF, no database)"]
   UI -->|"GET /api/heatmap"| API
+  UI -->|"GET /api/stops"| API
   API --> NOM["Nominatim: places"]
   API --> OSRM["OSRM: routes"]
   API --> OM["Open-Meteo: hourly forecast"]
+  API -->|"on request"| OVP["Overpass (OpenStreetMap): truck stops"]
 ```
 
 The plan, then the heatmap:
@@ -92,7 +105,7 @@ The route options themselves are filtered: no option may take more than 1.5 time
 - ETAs follow the US Hours-of-Service minimum for a driver who starts with full hours: a 30-minute break after 8 hours of driving and a 10-hour rest after 11. The 14-hour window and the 60/70-hour limits never bind on a trip of at most 3,000 miles, so they are not modeled.
 - Wind is the sustained 10 m wind, not gusts (gusts are shown in the popup). A checkpoint stands for the stretch around it; per-level miles are rounded separately, so they can differ from the total by 0.1.
 - The forecast covers about 5 days; accuracy drops with lead time. A departure outside the forecast is rejected with a clear message.
-- Free public APIs have rate limits; results are cached (plans 5 minutes, geocodes 30 days). The hosted instance is a free Render service and sleeps when idle.
+- Free public APIs have rate limits; results are cached (plans 5 minutes, geocodes 30 days, truck-stop searches 6 hours). The hosted instance is a free Render service and sleeps when idle.
 - The "Demo storm" example and fixture mode use **synthetic** storms. They are labeled on screen and exist so every risk level and the load rule can be seen on a calm day.
 
 ## Run it locally
@@ -131,12 +144,27 @@ In PowerShell, set `$env:WTR_MODE = "fixture"` and `$env:DJANGO_DEBUG = "1"` fir
 
 ```bash
 cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check .
-cd frontend && npm run typecheck && npm test && npm run e2e
+cd frontend && npm run typecheck && npm test && npm run e2e && npm run check:bundle
 ```
 
-- **Backend (pytest):** risk classification at every boundary with exact values, load rules, ETA-hour weather slots, Hours of Service, route filters and detours, recommendation ordering, API contract and errors, security headers, fixture mode with golden files.
-- **Frontend (Vitest):** formatting, time zones, validation, heatmap raster, route labels, popup and truck models, API client, and the contract drift test.
-- **End to end (Playwright, Chromium, desktop and 360 px):** the whole app against Django in fixture mode. Every test fails on a console error or a CSP violation.
+- **Backend (pytest):** risk classification at every boundary with exact values, load rules, ETA-hour weather slots, Hours of Service, route filters and detours, recommendation ordering and its structured explanation, the stops endpoint and its Overpass client (mirrors, throttle, deadline, cache), API contract and errors, security headers, fixture mode with golden files.
+- **Frontend (Vitest):** formatting, time zones, validation, heatmap raster, route labels, popup and truck models, API client, the contract drift test, and the pure modules of the newer features (risk explanation, trip cost, CSV/JSON export, watch diff, history, compare, fleet, driver view, the browser store, stop search).
+- **End to end (Playwright, Chromium, desktop and 360 px):** the whole app against Django in fixture mode. Every test fails on a console error, a page error, a CSP violation or a request to any host but the app and the map tiles.
+
+## Quality
+
+CI (`.github/workflows/ci.yml`) runs on every push and pull request: backend (ruff, ruff format, pytest), frontend (typecheck, Vitest, build, bundle budget), **end to end in Linux** (Playwright with its own Chromium and system fonts), dependency audit (`npm audit` and `pip-audit`) and the Docker build. The same e2e suite also passes on Windows.
+
+### What is tested
+
+| Layer | Tool | Count |
+| --- | --- | --- |
+| Backend: domain, services, clients, API, fixtures | pytest | 875 tests |
+| Frontend: pure modules, API client, contract drift, catalogs of the four languages, no loose text | Vitest | 416 tests in 44 files |
+| Whole app, desktop and 360 px, including each language | Playwright | 120 passed, 44 skipped on purpose (a test written for one viewport is skipped in the other; the screenshot spec only runs on request), 0 failed, on Windows and in Linux (Docker) |
+| Lint and format | ruff | 63 files clean |
+| Types | TypeScript strict | 0 errors |
+| Dependencies | npm audit, pip-audit | 0 known vulnerabilities |
 
 ### Measured results
 
@@ -144,16 +172,17 @@ Measured on 10 Dec 2026 on a Windows laptop, in fixture mode (no network), for D
 
 | What | Result |
 | --- | --- |
-| Backend tests | 729 passed (about 14 s) |
-| Frontend unit tests | 126 passed, 16 files |
-| End-to-end tests (Chromium, desktop and 360 px) | 30 passed, 2 skipped (each is for one viewport only) |
-| Plan response time, fixture mode, routes recorded | about 270 ms for the first request; about 45 ms when the routes are cached and only the weather work is redone |
-| Plan response size | 76 KB (2 routes, 22 and 23 checkpoints) |
-| Heatmap response size | 86 KB raw, about 6 KB gzipped (49 hourly frames) |
-| Frontend bundle (`dist`) | JS 443.7 KB, 135.1 KB gzipped; CSS 49.4 KB, 13.2 KB gzipped |
+| Plan response time, fixture mode | about 90 ms for the first request; about 11 ms when it is repeated (cached) |
+| Plan response size | 87.8 KB raw, 43.2 KB gzipped (2 routes, 22 and 23 checkpoints, with the explanation data) |
+| Stops response (one stop, 10 mi) | about 1 KB, a few ms from the recorded search |
+| Frontend bundle (`dist`) | entry JS 180.2 KB gzipped (the English catalog included) plus three language chunks of about 9.5 KB loaded on demand; CSS 24.0 KB gzipped; fonts 44 KB (budgets 185 / 25 / 150 KB, 15 KB per language chunk, checked in CI) |
 | Plan time on Render, awake and after a cold start | to measure on Render |
 | Heatmap time on Render | to measure on Render |
 | Lighthouse (mobile) on the hosted URL | to measure on Render |
+
+### Languages
+
+`frontend/src/i18n/` has one catalog per language (`en.ts` is the source; `es.ts`, `fr.ts`, `pt.ts` must have the same keys, which the type checker and a test enforce). The language comes from `?lang=`, then the saved choice, then the browser, then English. The sentences the API used to write (reasons, warnings, errors) are built in the browser from their data, so no language needs a new backend. A CI test fails on any visible text written straight into a component. End-to-end tests (`e2e/i18n.spec.ts`) walk the same trip in each language at 1366 and 360 px, and `e2e/i18n-shots.spec.ts` takes the screenshots. See `docs/DECISIONS.md`, "Languages".
 
 ## Structure
 
@@ -172,7 +201,7 @@ One Docker web service on Render's free plan serves the API and the built fronte
 ## Data sources and licenses
 
 - Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
-- Routing by [OSRM](https://project-osrm.org/) public demo server; geocoding by [Nominatim](https://nominatim.org/).
+- Routing by [OSRM](https://project-osrm.org/) public demo server; geocoding by [Nominatim](https://nominatim.org/); truck stops by [Overpass](https://overpass-api.de/) (OpenStreetMap data, ODbL; names are volunteer data and are shown as text only).
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), tiles by the OpenStreetMap Foundation. The recorded fixtures are OSM-derived data.
 - Typefaces: [Geist and Geist Mono](https://github.com/vercel/geist-font) by Vercel (SIL Open Font License 1.1), subset to Latin and served from the app itself; the license text is in `frontend/src/assets/fonts/OFL.txt`.
 - Code: MIT, see `LICENSE`.

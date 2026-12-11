@@ -145,6 +145,8 @@ class Stop:
     mile: float  # rounded to 0.1
     start_ts: int  # whole minutes
     duration_s: int
+    lat: float = 0.0  # where the truck is when the stop starts (5 decimals)
+    lon: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -168,6 +170,8 @@ class Checkpoint:
     level: str
     score: int
     reasons: list[str] = field(default_factory=list)
+    decider: dict | None = None
+    reasons_data: list[dict] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

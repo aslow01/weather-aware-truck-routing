@@ -9,18 +9,18 @@
  * No Travel bounds of rain and snow therefore compare as `> 1000` and `> 3000` (1.0039 in/hr is 1003, No Travel).
  */
 import type { RiskScore } from "../api/types";
-import { LEVELS, LEVEL_INFO, classifyScore, rainScore, snowScore, windTableScore } from "./risk";
+import { t } from "../i18n";
+import { formatDecimal } from "./format";
+import { LEVELS, LEVEL_INFO, classifyScore, levelLabel, rainScore, snowScore, windTableScore } from "./risk";
 
 export type HeatLayer = "risk" | "wind" | "rain" | "snow";
 
 export const HEAT_LAYERS: readonly HeatLayer[] = ["risk", "wind", "rain", "snow"];
 
-export const LAYER_LABEL: Readonly<Record<HeatLayer, string>> = {
-  risk: "Risk",
-  wind: "Wind",
-  rain: "Rain",
-  snow: "Snow",
-};
+/** Name of a layer in the active language. */
+export function layerLabel(layer: HeatLayer): string {
+  return t(`heat.layer.${layer}`);
+}
 
 /** Share of the four surrounding nodes (c) at which the corridor edge starts and ends fading in. */
 export const EDGE_FADE_START = 0.25;
@@ -114,9 +114,17 @@ export interface LayerScale {
   labels: readonly string[];
 }
 
-export const LAYER_SCALE: Readonly<Record<HeatLayer, LayerScale>> = {
-  risk: { unit: "", labels: LEVELS.map((l) => LEVEL_INFO[l].label) },
-  wind: { unit: "mph", labels: ["< 25", "25\u201334", "35\u201344", "45\u201354", "\u2265 55"] },
-  rain: { unit: "in/hr", labels: ["< 0.10", "0.10\u20130.24", "0.25\u20130.49", "0.50\u20131.00", "> 1.00"] },
-  snow: { unit: "in/hr", labels: ["< 0.50", "0.50\u20130.99", "1.00\u20131.99", "2.00\u20133.00", "> 3.00"] },
-};
+/** Swatch labels of a layer's scale in the active language (decimal separator included). */
+export function layerScale(layer: HeatLayer): LayerScale {
+  const d = (n: number) => formatDecimal(n, 2);
+  switch (layer) {
+    case "risk":
+      return { unit: "", labels: LEVELS.map((l) => levelLabel(l)) };
+    case "wind":
+      return { unit: "mph", labels: ["< 25", "25\u201334", "35\u201344", "45\u201354", "\u2265 55"] };
+    case "rain":
+      return { unit: "in/hr", labels: [`< ${d(0.1)}`, `${d(0.1)}\u2013${d(0.24)}`, `${d(0.25)}\u2013${d(0.49)}`, `${d(0.5)}\u2013${d(1)}`, `> ${d(1)}`] };
+    case "snow":
+      return { unit: "in/hr", labels: [`< ${d(0.5)}`, `${d(0.5)}\u2013${d(0.99)}`, `${d(1)}\u2013${d(1.99)}`, `${d(2)}\u2013${d(3)}`, `> ${d(3)}`] };
+  }
+}

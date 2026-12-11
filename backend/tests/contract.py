@@ -45,6 +45,8 @@ def check_checkpoint(cp: dict[str, Any]) -> None:
             "level",
             "score",
             "reasons",
+            "reasons_data",
+            "decider",
         },
         "checkpoint",
     )
@@ -73,6 +75,66 @@ def check_checkpoint(cp: dict[str, Any]) -> None:
     assert cp["level"] in LEVELS
     assert cp["score"] in (0, 1, 2, 3, 4)
     assert cp["reasons"] and all(isinstance(r, str) for r in cp["reasons"])
+    check_reasons_data(cp)
+    check_decider(cp)
+
+
+REASON_CODES = {
+    "all_clear",
+    "wind_band",
+    "wind_load_rule",
+    "wind_no_travel_any_load",
+    "precip_band",
+    "precip_no_travel",
+}
+
+
+def check_reasons_data(cp: dict[str, Any]) -> None:
+    data = cp["reasons_data"]
+    assert len(data) == len(cp["reasons"])
+    for item in data:
+        expect_keys(item, {"code", "params"}, "reason data")
+        assert item["code"] in REASON_CODES and isinstance(item["params"], dict)
+        assert all(is_number(v) or isinstance(v, str) for v in item["params"].values())
+
+
+def check_decider(cp: dict[str, Any]) -> None:
+    decider = cp["decider"]
+    if cp["score"] == 0:
+        assert decider is None
+        return
+    expect_keys(
+        decider,
+        {"variable", "value", "unit", "level", "threshold", "strict", "band", "load_rule", "load"},
+        "decider",
+    )
+    assert decider["variable"] in ("wind", "rain", "snow")
+    assert decider["unit"] == ("mph" if decider["variable"] == "wind" else "in/hr")
+    assert decider["level"] == cp["level"]
+    assert is_number(decider["value"]) and is_number(decider["threshold"])
+    assert isinstance(decider["strict"], bool)
+    expect_keys(decider["band"], {"level", "min", "max"}, "band")
+    assert decider["band"]["level"] in LEVELS and decider["band"]["min"] == decider["threshold"]
+    assert decider["load_rule"] == cp["load_rule"]
+    if cp["load_rule"] == "none":
+        assert decider["load"] is None
+    else:
+        expect_keys(decider["load"], {"weight_lb", "over_lb"}, "load")
+
+
+def check_breakdown(route: dict[str, Any]) -> None:
+    breakdown = route["score_breakdown"]
+    expect_keys(breakdown, {"levels", "points_total", "distance_mi", "avg_risk"}, "score_breakdown")
+    assert [row["level"] for row in breakdown["levels"]] == ["low", "moderate", "high", "severe", "no_travel"]
+    for weight, row in enumerate(breakdown["levels"]):
+        expect_keys(row, {"level", "weight", "miles", "points"}, "breakdown row")
+        assert row["weight"] == weight
+        assert row["miles"] == route["summary"]["miles_by_level"][row["level"]]
+        assert abs(row["points"] - row["miles"] * weight) < 0.051
+    assert abs(sum(r["points"] for r in breakdown["levels"]) - breakdown["points_total"]) < 0.051
+    assert breakdown["distance_mi"] == route["distance_mi"]
+    assert breakdown["avg_risk"] == route["summary"]["avg_risk"]
+    assert abs(breakdown["points_total"] / breakdown["distance_mi"] - breakdown["avg_risk"]) <= 0.011
 
 
 def check_route(route: dict[str, Any]) -> None:
@@ -93,6 +155,7 @@ def check_route(route: dict[str, Any]) -> None:
             "rank",
             "recommended",
             "summary",
+            "score_breakdown",
             "checkpoints",
         },
         "route",
@@ -105,8 +168,9 @@ def check_route(route: dict[str, Any]) -> None:
     assert route["duration_s"] >= route["driving_s"]
     assert ISO_SECONDS.match(route["departure_utc"]) and ISO_SECONDS.match(route["arrival_utc"])
     for stop in route["stops"]:
-        expect_keys(stop, {"kind", "mile", "start_utc", "duration_s"}, "stop")
+        expect_keys(stop, {"kind", "mile", "start_utc", "duration_s", "lat", "lon"}, "stop")
         assert stop["kind"] in ("break_30min", "rest_10h")
+        assert decimals(stop["lat"]) <= 5 and decimals(stop["lon"]) <= 5
         assert ISO_MINUTES.match(stop["start_utc"])
     assert isinstance(route["geometry"], str) and route["geometry"]
     assert isinstance(route["recommended"], bool)
@@ -117,6 +181,7 @@ def check_route(route: dict[str, Any]) -> None:
     assert decimals(summary["avg_risk"]) <= 2
     assert summary["max_level"] in LEVELS
     assert summary["checkpoint_count"] == len(route["checkpoints"])
+    check_breakdown(route)
     miles = [cp["mile"] for cp in route["checkpoints"]]
     assert miles == sorted(miles)
     for cp in route["checkpoints"]:
@@ -152,14 +217,36 @@ def check_plan(plan: dict[str, Any]) -> None:
         check_route(route)
     recommendation = plan["recommendation"]
     expect_keys(
-        recommendation, {"route_id", "reason_code", "reason", "avoids_no_travel", "ranking"}, "recommendation"
+        recommendation,
+        {"route_id", "reason_code", "reason", "reason_data", "avoids_no_travel", "ranking"},
+        "recommendation",
     )
+    data = recommendation["reason_data"]
+    expect_keys(data, {"code", "params"}, "reason_data")
+    assert data["code"] == recommendation["reason_code"]
+    expect_keys(
+        data["params"],
+        {
+            "winner",
+            "metric",
+            "unit",
+            "equal_on",
+            "winner_value",
+            "others",
+            "avoids_no_travel",
+            "slower_min",
+            "tie_routes",
+        },
+        "reason_data params",
+    )
+    assert data["params"]["winner"] == recommendation["route_id"]
     assert sum(r["recommended"] for r in routes) == 1
     assert [r["id"] for r in routes if r["recommended"]] == [recommendation["route_id"]]
     assert sorted(recommendation["ranking"]) == sorted(r["id"] for r in routes)
     assert isinstance(recommendation["avoids_no_travel"], bool)
     for warning in plan["warnings"]:
-        expect_keys(warning, {"code", "message"}, "warning")
+        expect_keys(warning, {"code", "message", "params"}, "warning")
+        assert isinstance(warning["params"], dict)
         assert warning["code"] in {
             "fewer_than_three_routes",
             "no_safe_route",
@@ -209,3 +296,52 @@ def check_heatmap(heat: dict[str, Any]) -> None:
         assert all(isinstance(v, int) for v in values), key
     assert all(-1 <= v <= 4 for v in heat["risk"])
     expect_keys(heat["meta"], {"mode", "weather_source", "generated_at", "timings_ms"}, "heatmap meta")
+
+
+STOP_KINDS = ("truck_stop", "service_area", "rest_area", "fuel", "parking")
+
+
+def check_stops(body: dict[str, Any]) -> None:
+    expect_keys(body, {"request", "stops", "total", "meta"}, "stops")
+    expect_keys(body["request"], {"lat", "lon", "radius_mi", "limit", "need"}, "stops request")
+    assert body["request"]["need"] in ("any", "rest", "fuel")
+    assert isinstance(body["total"], int) and body["total"] >= len(body["stops"])
+    assert len(body["stops"]) <= body["request"]["limit"]
+    previous = -1.0
+    for stop in body["stops"]:
+        expect_keys(
+            stop,
+            {
+                "id",
+                "kind",
+                "name",
+                "brand",
+                "lat",
+                "lon",
+                "distance_mi",
+                "hgv",
+                "hgv_diesel",
+                "hgv_spaces",
+                "toilets",
+                "shower",
+                "open_24_7",
+                "osm_url",
+            },
+            "stop place",
+        )
+        assert re.match(r"^(node|way|relation)/[1-9]\d*$", stop["id"])
+        assert stop["kind"] in STOP_KINDS
+        assert stop["name"] is None or isinstance(stop["name"], str)
+        assert stop["brand"] is None or isinstance(stop["brand"], str)
+        assert decimals(stop["lat"]) <= 5 and decimals(stop["lon"]) <= 5
+        assert decimals(stop["distance_mi"]) <= 1
+        assert body["request"]["radius_mi"] >= stop["distance_mi"] >= previous
+        previous = stop["distance_mi"]
+        assert stop["hgv"] in ("yes", "designated", "no", "unknown")
+        for key in ("hgv_diesel", "toilets", "shower", "open_24_7"):
+            assert stop[key] is None or isinstance(stop[key], bool)
+        assert stop["hgv_spaces"] is None or isinstance(stop["hgv_spaces"], int)
+        assert stop["osm_url"] == f"https://www.openstreetmap.org/{stop['id']}"
+    meta = body["meta"]
+    expect_keys(meta, {"mode", "source", "attribution", "generated_at", "timings_ms"}, "stops meta")
+    assert meta["source"] == "openstreetmap" and ISO_SECONDS.match(meta["generated_at"])

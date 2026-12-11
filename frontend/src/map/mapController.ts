@@ -1,8 +1,10 @@
 import L from "leaflet";
-import type { Checkpoint, PlanResponse, RouteId, RouteOption } from "../api/types";
+import type { Checkpoint, PlanResponse, RouteId, RouteOption, StopKind, StopPlace } from "../api/types";
+import { t } from "../i18n";
 import type { HeatLayer } from "../lib/heatColor";
 import { formatMileMarker, formatRouteLabelParts } from "../lib/format";
 import { type DecodedRoute, positionAtMile, prepareGeometry, vertexAtFraction } from "../lib/polyline";
+import { placeLine } from "../lib/stopPlaces";
 import { stopTitle, stopWhen } from "../lib/stops";
 import { zoneAbbr } from "../lib/time";
 import { DOT_RING, DOT_STROKE, DOT_STROKE_WIDTH, LEVEL_INFO, dotRadius, levelLabel } from "../lib/risk";
@@ -28,6 +30,11 @@ export interface MapHandle {
   setTruckTime(utcMs: number | null): void;
   setExamples(examples: readonly ExampleTrip[]): void;
   highlightExample(label: string | null): void;
+  /** Truck stops found around the selected route's rests and breaks (drawn from zoom 9). */
+  setPlaces(places: readonly StopPlace[]): void;
+  focusPlace(lat: number, lon: number): void;
+  /** The language changed: rewrite every text the map holds (labels, tooltips, control titles) without moving it. */
+  relabel(attributionHtml: string): void;
 }
 
 export interface Insets {
@@ -121,6 +128,22 @@ function stopIcon(kind: "break_30min" | "rest_10h"): L.DivIcon {
   return L.divIcon({ className: "pin-icon", html: wrap, iconSize: [22, 22], iconAnchor: [11, 11] });
 }
 
+const POI_MIN_ZOOM = 9;
+const POI_GLYPHS: Record<StopKind, string> = {
+  truck_stop: ICON_PATHS.truck,
+  service_area: ICON_PATHS.truck,
+  rest_area: ICON_PATHS.rest_10h,
+  fuel: "M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16 M3 21h14 M7 8h6 M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3",
+  parking: "M9 17V7h4a3 3 0 0 1 0 6H9",
+};
+
+/** A square pin (a place; a circle is an event): the glyph says what kind of place it is. */
+function poiIcon(kind: StopKind): L.DivIcon {
+  const wrap = el("div", `pin pin--poi pin--poi-${kind}`);
+  wrap.append(glyph(POI_GLYPHS[kind]));
+  return L.divIcon({ className: "pin-icon", html: wrap, iconSize: [20, 20], iconAnchor: [10, 10] });
+}
+
 const ZOOM_IN_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ZOOM_OUT_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -135,12 +158,15 @@ export class MapController implements MapHandle {
   private entries = new Map<RouteId, Entry>();
   private markers: L.Marker[] = [];
   private stopMarkers: L.Marker[] = [];
+  private placeMarkers: L.Marker[] = [];
   private truck: L.Marker | null = null;
   private plan: PlanResponse | null = null;
   private selectedId: RouteId | null = null;
   private previewId: RouteId | null = null;
   private popupReturn: HTMLElement | null = null;
   private swappingPopup = false;
+  private attribution!: L.Control.Attribution;
+  private attributionHtml = "";
   private truckMs: number | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private arcs: ArcEntry[] = [];
@@ -173,7 +199,7 @@ export class MapController implements MapHandle {
     // Frame the continental US before any tile layer exists, so tiles load once, at the right zoom.
     this.fitEmpty(false);
     container.setAttribute("role", "region");
-    container.setAttribute("aria-label", "Route map");
+    container.setAttribute("aria-label", t("map.label"));
     container.dataset["markerCount"] = "0";
     container.dataset["routeCount"] = "0";
 
@@ -184,8 +210,9 @@ export class MapController implements MapHandle {
     labels.style.zIndex = "380";
     labels.style.pointerEvents = "none";
     if (opts.labelsUrl) L.tileLayer(opts.labelsUrl, { ...tileOptions, pane: LABELS_PANE }).addTo(this.map);
-    L.control.attribution({ position: "bottomright", prefix: false }).addAttribution(opts.attributionHtml).addTo(this.map);
-    L.control.zoom({ position: "topright", zoomInTitle: "Zoom in", zoomOutTitle: "Zoom out", zoomInText: ZOOM_IN_SVG, zoomOutText: ZOOM_OUT_SVG }).addTo(this.map);
+    this.attribution = L.control.attribution({ position: "bottomright", prefix: false }).addAttribution(opts.attributionHtml).addTo(this.map);
+    this.attributionHtml = opts.attributionHtml;
+    L.control.zoom({ position: "topright", zoomInTitle: t("map.zoomIn"), zoomOutTitle: t("map.zoomOut"), zoomInText: ZOOM_IN_SVG, zoomOutText: ZOOM_OUT_SVG }).addTo(this.map);
     this.addFitControl();
 
     this.map.createPane(CHECKPOINT_PANE).style.zIndex = "450";
@@ -206,6 +233,7 @@ export class MapController implements MapHandle {
     this.map.on("popupclose", (e: L.PopupEvent) => this.onPopupClose(e.popup));
     // Labels sit at pixel spots that depend on the zoom: lay them out again whenever the view settles.
     this.map.on("moveend", () => this.layoutLabels());
+    this.map.on("zoom zoomend moveend", () => this.syncPlaceZoom());
     this.map.on("dragstart", () => {
       this.emptyFitPending = false;
       this.emptyFitUntouched = false;
@@ -238,8 +266,8 @@ export class MapController implements MapHandle {
         const bar = el("div", "leaflet-bar leaflet-control map-fit");
         const btn = el("button", "map-fit__btn");
         btn.type = "button";
-        btn.setAttribute("title", "Fit routes");
-        btn.setAttribute("aria-label", "Fit routes");
+        btn.setAttribute("title", t("map.fit"));
+        btn.setAttribute("aria-label", t("map.fit"));
         const icon = document.createElementNS(SVG_NS, "svg");
         icon.setAttribute("viewBox", "0 0 24 24");
         icon.setAttribute("aria-hidden", "true");
@@ -437,6 +465,7 @@ export class MapController implements MapHandle {
     for (const m of this.markers) m.remove();
     this.markers = [];
     this.clearStopMarkers();
+    this.clearPlaceMarkers();
     this.truck?.remove();
     this.truck = null;
   }
@@ -444,6 +473,39 @@ export class MapController implements MapHandle {
   private clearStopMarkers(): void {
     for (const m of this.stopMarkers) m.remove();
     this.stopMarkers = [];
+  }
+
+  private clearPlaceMarkers(): void {
+    for (const m of this.placeMarkers) m.remove();
+    this.placeMarkers = [];
+  }
+
+  setPlaces(places: readonly StopPlace[]): void {
+    this.clearPlaceMarkers();
+    for (const p of places) {
+      const text = placeLine(p);
+      const marker = L.marker([p.lat, p.lon], { icon: poiIcon(p.kind), keyboard: false, title: text, alt: "", pane: "markerPane", zIndexOffset: 100 }).addTo(this.map);
+      // OSM text from volunteers: an element, never an HTML string (Leaflet writes a string as markup).
+      marker.bindTooltip(el("span", "", text), { direction: "top", offset: [0, -10], className: "dot-tooltip" });
+      this.placeMarkers.push(marker);
+    }
+    this.syncPlaceZoom();
+    this.container.dataset["placeCount"] = String(places.length);
+  }
+
+  focusPlace(lat: number, lon: number): void {
+    const zoom = Math.max(this.map.getZoom(), 12);
+    const center: L.LatLngTuple = [lat, lon];
+    this.map.setView(center, zoom, { animate: false });
+    // Leaflet drops a zoom asked for while the plan's own fit animation is still running: ask again when it ends.
+    if (this.map.getZoom() !== zoom) this.map.once("zoomend", () => this.map.setView(center, zoom, { animate: false }));
+  }
+
+  /** Places show from zoom 9 up: in the overview they would only be noise on the route. */
+  private syncPlaceZoom(): void {
+    const zoom = this.map.getZoom();
+    this.container.dataset["zoom"] = String(zoom);
+    this.container.classList.toggle("map--poi-hidden", zoom < POI_MIN_ZOOM);
   }
 
   /** Rest and break stops of the selected route, where they fall along it. */
@@ -456,11 +518,45 @@ export class MapController implements MapHandle {
     const abbr = zoneAbbr(Date.parse(entry.route.departure_utc), tz);
     for (const stop of entry.route.stops) {
       const at = positionAtMile(entry.geom, stop.mile) as L.LatLngTuple;
-      const text = `${stopTitle(stop)} · ${stopWhen(stop, tz, abbr)} · mile ${formatMileMarker(stop.mile)}`;
+      const text = `${stopTitle(stop)} · ${stopWhen(stop, tz, abbr)} · ${t("common.mile", { mile: formatMileMarker(stop.mile) })}`;
       const marker = L.marker(at, { icon: stopIcon(stop.kind), keyboard: false, title: text, alt: "", pane: "markerPane", zIndexOffset: 200 }).addTo(this.map);
       marker.bindTooltip(text, { direction: "top", offset: [0, -10], className: "dot-tooltip" });
       this.stopMarkers.push(marker);
     }
+  }
+
+  /** The id leads on its own, so a phone-wide map can show only the letter of the routes that are not the answer. */
+  private fillRouteLabel(labelEl: HTMLElement, parts: { main: string; worst: string }): void {
+    const cut = parts.main.indexOf(" · ");
+    const rest = el("span", "route-label__rest");
+    rest.append(el("span", "", parts.main.slice(cut)), el("span", "route-label__sep", " · "), el("br", "route-label__br"), el("span", "", parts.worst));
+    labelEl.replaceChildren(el("span", "route-label__id", parts.main.slice(0, cut)), rest);
+  }
+
+  relabel(attributionHtml: string): void {
+    if (attributionHtml !== this.attributionHtml) {
+      this.attribution.removeAttribution(this.attributionHtml).addAttribution(attributionHtml);
+      this.attributionHtml = attributionHtml;
+    }
+    this.container.setAttribute("aria-label", t("map.label"));
+    const zoomIn = this.container.querySelector(".leaflet-control-zoom-in");
+    const zoomOut = this.container.querySelector(".leaflet-control-zoom-out");
+    zoomIn?.setAttribute("title", t("map.zoomIn"));
+    zoomIn?.setAttribute("aria-label", t("map.zoomIn"));
+    zoomOut?.setAttribute("title", t("map.zoomOut"));
+    zoomOut?.setAttribute("aria-label", t("map.zoomOut"));
+    const fit = this.container.querySelector(".map-fit__btn");
+    fit?.setAttribute("title", t("map.fit"));
+    fit?.setAttribute("aria-label", t("map.fit"));
+    this.map.closePopup();
+    for (const entry of this.entries.values()) {
+      const r = entry.route;
+      const parts = formatRouteLabelParts(r.id, r.recommended, r.distance_mi, r.duration_s, levelLabel(r.summary.max_level));
+      const node = entry.label.getElement()?.firstElementChild;
+      if (node instanceof HTMLElement) this.fillRouteLabel(node, parts);
+    }
+    this.syncStopMarkers();
+    this.layoutLabels();
   }
 
   private addEndpoint(kind: "origin" | "destination", at: L.LatLngTuple): void {
@@ -485,11 +581,7 @@ export class MapController implements MapHandle {
     const parts = formatRouteLabelParts(route.id, route.recommended, route.distance_mi, route.duration_s, worst);
     // One line on a wide map; on a narrow one the CSS breaks it before "worst ..." so it still fits (see .route-label__br).
     const labelEl = el("div", route.recommended ? "route-label route-label--recommended" : "route-label");
-    // The id leads on its own, so a phone-wide map can show only the letter of the routes that are not the answer.
-    const cut = parts.main.indexOf(" · ");
-    const rest = el("span", "route-label__rest");
-    rest.append(el("span", "", parts.main.slice(cut)), el("span", "route-label__sep", " · "), el("br", "route-label__br"), el("span", "", parts.worst));
-    labelEl.append(el("span", "route-label__id", parts.main.slice(0, cut)), rest);
+    this.fillRouteLabel(labelEl, parts);
     labelEl.dataset["route"] = route.id;
     const label = L.marker(vertexAtFraction(geom, labelFraction(route.id)) as L.LatLngTuple, {
       icon: L.divIcon({ className: "route-label-icon", html: labelEl, iconSize: [0, 0] }),
@@ -727,8 +819,8 @@ export class MapController implements MapHandle {
     });
     const close = root?.querySelector<HTMLElement>(".leaflet-popup-close-button");
     if (close) {
-      close.setAttribute("aria-label", "Close");
-      close.setAttribute("title", "Close");
+      close.setAttribute("aria-label", t("common.close"));
+      close.setAttribute("title", t("common.close"));
       close.textContent = "";
       const x = document.createElementNS(SVG_NS, "svg");
       x.setAttribute("viewBox", "0 0 24 24");

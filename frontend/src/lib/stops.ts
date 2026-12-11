@@ -1,10 +1,10 @@
 import type { Checkpoint, Stop } from "../api/types";
-import { NBSP } from "./format";
+import { t } from "../i18n";
 import { formatTableEta, parseIso, zonedParts } from "./time";
 
 /** `Rest 10 h` / `Break 30 min` */
 export function stopTitle(stop: Stop): string {
-  return stop.kind === "rest_10h" ? `Rest 10${NBSP}h` : `Break 30${NBSP}min`;
+  return t(stop.kind === "rest_10h" ? "stops.title.rest" : "stops.title.break");
 }
 
 /** `Thu 8:30 PM – Fri 6:30 AM` (the end drops the weekday when the stop ends the same day). */

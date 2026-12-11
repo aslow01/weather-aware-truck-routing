@@ -9,15 +9,17 @@ from typing import Any
 
 from django.conf import settings
 
-from .base import Clock, FrozenClock, Geocoder, Router, SystemClock, WeatherProvider
+from .base import Clock, FrozenClock, Geocoder, Router, StopsProvider, SystemClock, WeatherProvider
 from .fixtures import (
     FixtureGeocodeTransport,
     FixtureOsrmTransport,
+    FixtureOverpassTransport,
     load_seeds,
 )
 from .nominatim import CachedGeocoder, HttpGeocodeTransport
 from .open_meteo import OpenMeteoProvider
 from .osrm import HttpOsrmTransport, OsrmRouter
+from .overpass import CachedStopsProvider, HttpOverpassTransport
 from .synthetic_weather import SyntheticWeatherProvider
 
 
@@ -28,6 +30,7 @@ class Clients:
     geocoder: Geocoder
     router: Router
     weather: WeatherProvider
+    stops: StopsProvider | None = None  # tests that do not look for stops leave it out
 
 
 _lock = threading.Lock()
@@ -51,6 +54,9 @@ def _live_parts() -> dict[str, Any]:
             )
             _live["router"] = OsrmRouter(HttpOsrmTransport(agent, clock), "live")
             _live["weather"] = OpenMeteoProvider("live", agent, clock, base_url=settings.WTR_OPEN_METEO_URL)
+            _live["stops"] = CachedStopsProvider(
+                HttpOverpassTransport(agent, clock, tuple(settings.WTR_OVERPASS_URLS)), "live"
+            )
         return _live
 
 
@@ -64,9 +70,12 @@ def build_clients(mode: str) -> Clients:
             geocoder=CachedGeocoder(FixtureGeocodeTransport(root), "fixture", settings.WTR_GEOCODE_COUNTRIES),
             router=OsrmRouter(FixtureOsrmTransport(root), "fixture"),
             weather=SyntheticWeatherProvider(now),
+            stops=CachedStopsProvider(FixtureOverpassTransport(root), "fixture"),
         )
     parts = _live_parts()
-    return Clients("live", parts["clock"], parts["geocoder"], parts["router"], parts["weather"])
+    return Clients(
+        "live", parts["clock"], parts["geocoder"], parts["router"], parts["weather"], parts["stops"]
+    )
 
 
 def for_scenario(clients: Clients, scenario: str) -> Clients:

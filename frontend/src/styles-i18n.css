@@ -1,0 +1,229 @@
+/* ---------- language switch (ES | EN | FR | PT) ---------- */
+.lang-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-lg);
+  background: var(--surface-3);
+}
+.lang-seg__item {
+  min-width: 36px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--ink-700);
+  font: 500 13px/18px var(--font);
+  cursor: pointer;
+}
+.lang-seg__item[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink-900);
+  font-weight: 600;
+  box-shadow: var(--sh-1), 0 0 0 1px var(--line-strong);
+}
+@media (hover: hover) {
+  .lang-seg__item:hover:not([aria-pressed="true"]) {
+    color: var(--ink-900);
+  }
+}
+@media (pointer: coarse) {
+  .lang-seg__item {
+    min-height: 44px;
+  }
+}
+.lang-menu__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--ink-700);
+  font: 600 13px/18px var(--font);
+  cursor: pointer;
+}
+.lang-menu__button svg {
+  color: var(--ink-500);
+}
+.lang-menu__list {
+  min-width: 200px;
+}
+.lang-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+}
+
+/* ---------- review fixes ---------- */
+/* The verdict is lifted to 600 on narrow screens; on wide ones the app bar (sticky) has to stay above it. */
+@media (min-width: 900px) {
+  .app > header.app-bar {
+    z-index: 620;
+  }
+  /* The brand takes the room its title needs; it only keeps the width that lines the views up with the map. */
+  .app-bar__brand {
+    width: auto;
+    min-width: calc(var(--panel-w) - 20px);
+  }
+}
+.app-title__short {
+  display: none;
+}
+@media (max-width: 420px) {
+  .app-title__full {
+    display: none;
+  }
+  .app-title__short {
+    display: inline;
+  }
+  .app-bar {
+    gap: 6px;
+  }
+  .app-bar__tools {
+    gap: 0;
+  }
+  .app-bar__brand {
+    gap: 8px;
+  }
+  .routes {
+    padding-top: var(--s-6);
+  }
+  .routes__tools {
+    margin-block: 0;
+  }
+}
+.card__cost {
+  column-gap: 10px;
+}
+.compare__tag {
+  display: block;
+  margin-top: 2px;
+  color: var(--accent);
+  font: 500 12px/16px var(--font);
+}
+.pill--demo {
+  background: var(--warn-50);
+  color: var(--warn-text);
+}
+.fleet__sample-change {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  color: var(--ink-700);
+  font: 500 12px/18px var(--font);
+}
+.fleet__insight {
+  padding: 10px 14px;
+  border-left: 3px solid var(--ink-900);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: var(--surface-2);
+  color: var(--ink-700);
+  font: 400 14px/20px var(--font);
+}
+.fleet__insight strong {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+.driver__pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  margin: 16px 0 8px;
+  text-align: left;
+}
+.driver__pick-btn {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink-900);
+  font: 500 14px/20px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .driver__pick-btn:hover {
+    background: var(--surface-2);
+  }
+}
+.fleet__table .fleet__th-num,
+.fleet__table td:nth-child(2),
+.fleet__changed {
+  white-space: nowrap;
+}
+.fleet__table .fleet__changed {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: start;
+}
+.fleet__table .fleet__changed .fleet__sample-change {
+  grid-column: 2;
+  margin: 2px 0 0;
+}
+.alerts__sample {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  color: var(--ink-700);
+  font: 400 13px/18px var(--font);
+}
+@media (max-width: 599.98px) {
+  /* Compare on a phone: both columns may shrink below their content, so the second route is not pushed off screen. */
+  .compare thead tr,
+  .compare tbody tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .compare__select {
+    min-width: 0;
+  }
+  .compare tbody td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+/* The "Cheapest" tag sits under the total, so every total lines up and the table keeps its width in any language. */
+.cost-table__total .pill {
+  display: flex;
+  width: fit-content;
+  margin: 2px 0 0 auto;
+}
+@media (max-width: 420px) {
+  .cost-table th,
+  .cost-table td {
+    padding-left: 4px;
+  }
+  .cost-table tbody td {
+    font-size: 12px;
+  }
+  .cost-table thead th {
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .cost-table th,
+  .cost-table td {
+    padding-left: 2px;
+  }
+  .cost-table tbody td {
+    font-size: 11px;
+  }
+}

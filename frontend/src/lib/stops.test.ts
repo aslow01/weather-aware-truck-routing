@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Checkpoint, Stop } from "../api/types";
 import { interleaveStops, stopTitle, stopWhen } from "./stops";
 
-const rest: Stop = { kind: "rest_10h", mile: 540.8, start_utc: "2026-12-11T03:30:00Z", duration_s: 36000 };
-const brk: Stop = { kind: "break_30min", mile: 120, start_utc: "2026-12-10T22:00:00Z", duration_s: 1800 };
+const rest: Stop = { kind: "rest_10h", mile: 540.8, start_utc: "2026-12-11T03:30:00Z", duration_s: 36000, lat: 40, lon: -105 };
+const brk: Stop = { kind: "break_30min", mile: 120, start_utc: "2026-12-10T22:00:00Z", duration_s: 1800, lat: 40, lon: -105 };
 const cp = (mile: number) => ({ index: Math.round(mile / 25), mile }) as Checkpoint;
 
 describe("stops", () => {

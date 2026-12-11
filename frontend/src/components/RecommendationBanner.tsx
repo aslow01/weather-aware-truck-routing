@@ -1,7 +1,10 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import type { PlanResponse } from "../api/types";
+import { t } from "../i18n";
 import { formatDuration, formatMiles } from "../lib/format";
+import { recommendationReason, warningText } from "../lib/reasonText";
 import { formatDateTime, parseIso } from "../lib/time";
+import { ExportMenu } from "./ExportMenu";
 import { ArrowRightIcon, OctagonStopIcon, TriangleAlertIcon } from "./icons";
 
 export type BannerVariant = "clear" | "caution" | "blocked";
@@ -34,9 +37,15 @@ interface Props {
   plan: PlanResponse;
   headlineRef: Ref<HTMLHeadingElement>;
   onViewCheckpoints(): void;
+  /** A new plan is being fetched: the export items wait for it. */
+  busy?: boolean;
+  /** Quiet buttons that share the "View checkpoints" row (Watch). */
+  actions?: ReactNode;
+  /** A small line under the row (e.g. the last watch check). */
+  meta?: ReactNode;
 }
 
-export function RecommendationBanner({ plan, headlineRef, onViewCheckpoints }: Props) {
+export function RecommendationBanner({ plan, headlineRef, onViewCheckpoints, busy = false, actions, meta }: Props) {
   const variant = bannerVariant(plan);
   const route = plan.routes.find((r) => r.id === plan.recommendation.route_id);
   const warning = plan.warnings.find((w) => w.code === "no_safe_route" || w.code === "severe_on_recommended");
@@ -50,40 +59,43 @@ export function RecommendationBanner({ plan, headlineRef, onViewCheckpoints }: P
         </span>
         <div>
           <p className="banner__overline" aria-hidden="true">
-            Recommendation
+            {t("banner.overline")}
           </p>
           <h2 id="results-headline" ref={headlineRef} tabIndex={-1} className="banner__headline">
-            {variant === "blocked" ? "No route avoids No Travel at this departure" : `Route ${plan.recommendation.route_id} is recommended`}
+            {variant === "blocked" ? t("banner.headlineBlocked") : t("banner.headline", { id: plan.recommendation.route_id })}
           </h2>
         </div>
       </div>
       {route ? (
         <dl className="banner__facts">
           <div className="banner__fact">
-            <dt>Trip time</dt>
+            <dt>{t("banner.tripTime")}</dt>
             <dd className="num">
               <Figure text={formatDuration(route.duration_s)} />
             </dd>
           </div>
           <div className="banner__fact">
-            <dt>Distance</dt>
+            <dt>{t("banner.distance")}</dt>
             <dd className="num">
               <Figure text={formatMiles(route.distance_mi)} />
             </dd>
           </div>
           <div className="banner__arrives">
-            <dt>Arrives</dt>
+            <dt>{t("banner.arrives")}</dt>
             <dd className="num">{formatDateTime(parseIso(route.arrival_utc), tz)}</dd>
           </div>
         </dl>
       ) : null}
-      <p className="banner__reason">{plan.recommendation.reason}</p>
-      {warning ? <p className="banner__warning">{warning.message}</p> : null}
+      <p className="banner__reason">{recommendationReason(plan.recommendation)}</p>
+      {warning ? <p className="banner__warning">{warningText(warning)}</p> : null}
       <div className="banner__actions">
         <button type="button" className="btn btn--text" onClick={onViewCheckpoints}>
-          View checkpoints
+          {t("banner.viewCheckpoints")}
           <ArrowRightIcon size={16} />
         </button>
+        {actions}
+        <ExportMenu plan={plan} busy={busy} />
+        {meta}
       </div>
     </section>
   );
