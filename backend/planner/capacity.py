@@ -13,26 +13,31 @@ import threading
 from django.conf import settings
 
 from .errors import Busy
+from .holds import Holds
 
 _lock = threading.Lock()
 _used = 0
 
 
 class Slot:
-    """One place in the limit. `release` is idempotent: it can be called from every path that might end it."""
+    """One place in the limit. `release` is idempotent: it can be called from every path that might end it.
+
+    The place is given back when `release` was called *and* every `hold` was released: a build that still
+    has a lookup running in a pool thread holds the slot until that lookup ends, even though its response
+    went out long before. A lookup is bounded by the request deadline, so a slot is never held for longer.
+    """
 
     def __init__(self) -> None:
         self.cancelled = threading.Event()  # set when nobody waits for the plan any more
         self.started = False  # a builder thread owns the slot and will release it
-        self._released = False
+        self._holds = Holds(_give_back)
+
+    def hold(self):
+        """Keep the slot taken past `release`, until the returned function is called."""
+        return self._holds.hold()
 
     def release(self) -> None:
-        global _used
-        with _lock:
-            if self._released:
-                return
-            self._released = True
-            _used -= 1
+        self._holds.close()
 
     def close(self) -> None:
         """The response is over (the reader finished or left). A builder, if there is one, stops at its next
@@ -40,6 +45,12 @@ class Slot:
         self.cancelled.set()
         if not self.started:
             self.release()
+
+
+def _give_back() -> None:
+    global _used
+    with _lock:
+        _used -= 1
 
 
 def acquire() -> Slot:

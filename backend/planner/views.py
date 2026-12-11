@@ -110,7 +110,7 @@ def plan(request: HttpRequest) -> JsonResponse:
     trip, clients, deadline = _trip(request, "plan")
     slot = capacity.acquire()  # the same limit as the stream: a plan is the same work either way
     try:
-        body = plan_service.build_plan(trip, clients, deadline)
+        body = plan_service.build_plan(trip, clients, deadline, slot=slot)
     finally:
         slot.release()
     return json_response(body, cache_control=PLAN_CACHE_CONTROL)
@@ -129,7 +129,7 @@ def plan_stream(request: HttpRequest) -> HttpResponse:
     else:
         slot = capacity.acquire()  # before the thread exists: a full server answers 503 `busy` at once
         source = streaming.events(
-            lambda emit: plan_service.build_plan(trip, clients, deadline, emit),
+            lambda emit: plan_service.build_plan(trip, clients, deadline, emit, slot=slot),
             settings.WTR_REQUEST_DEADLINE_S,
             slot,
         )

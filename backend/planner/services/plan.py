@@ -14,6 +14,7 @@ from urllib.parse import quote, urlencode
 
 from django.conf import settings
 
+from ..capacity import Slot
 from ..clients import cache as wtr_cache
 from ..clients.base import Deadline, Spot, WeatherRun
 from ..clients.factory import Clients
@@ -43,7 +44,8 @@ from ..domain.solar import is_day
 from ..domain.states import states_along
 from ..domain.units import m_to_ft, rhu
 from ..domain.weather_time import classify_slot, conditions_for_slot, display_extras, evaluate_checkpoint
-from ..errors import ApiError, BeyondForecast, TooManyCheckpoints, UpstreamError
+from ..errors import ApiError, BeyondForecast, Cancelled, TooManyCheckpoints, UpstreamError
+from ..holds import Holds
 from ..validation import INTERVALS_MI, TripRequest
 from . import flight
 from . import nws as nws_service
@@ -492,6 +494,43 @@ def _warnings(
 PLAN_POOL_WORKERS = 8
 
 
+class _Pool:
+    """The lookup pool of one build, with honest accounting.
+
+    Every submitted lookup takes a hold on the build's places in the limits (the capacity slot and the build
+    ceiling) and gives it back when it ends, however it ends (result, error, or cancelled while queued). The
+    places are therefore freed only after the build returned *and* its last lookup finished, so a burst of
+    requests that are opened and dropped cannot leave more threads at work than the limits allow. A lookup
+    ends within the request deadline (every upstream call is bounded by it), so nothing is held for longer.
+    """
+
+    def __init__(self, slot: Slot | None) -> None:
+        self._pool = ThreadPoolExecutor(max_workers=PLAN_POOL_WORKERS, thread_name_prefix="plan")
+        self._slot = slot
+        releases = [flight.hold_build()]
+        if slot is not None:
+            releases.append(slot.hold())
+        self._holds = Holds(lambda: [release() for release in releases])
+
+    def submit(self, fn: Callable[..., Any], /, *args: Any) -> Future:
+        if self._slot is not None and flight.leader_cancelled(self._slot.cancelled):
+            raise Cancelled()  # nobody waits for this plan: do not start more work for it
+        release = self._holds.hold()
+        try:
+            future = self._pool.submit(fn, *args)
+        except BaseException:
+            release()
+            raise
+        future.add_done_callback(lambda _: release())
+        return future
+
+    def finish(self, *, cancel: bool) -> None:
+        """The build is over. On a failure the lookups still queued are dropped; the ones already running end
+        on their own (the plan does not wait for them) and fill their caches."""
+        self._pool.shutdown(wait=False, cancel_futures=cancel)
+        self._holds.close()
+
+
 class _Events:
     """What a listener is told while a plan is built. With no listener nothing is built or sent."""
 
@@ -515,9 +554,12 @@ def build_plan(
     *,
     refresh: bool = False,
     plan_ttl: int = wtr_cache.TTL_PLAN_S,
+    slot: Slot | None = None,
 ) -> dict[str, Any]:
     """The plan of a trip. `emit` hears the progress events of `/api/plan/stream` in order (it is called
-    from this thread only); `refresh` skips the cached plan and writes a new one for `plan_ttl` seconds."""
+    from this thread only); `refresh` skips the cached plan and writes a new one for `plan_ttl` seconds.
+    `slot` is the capacity slot of the request: it stays taken until the lookups the plan left running have
+    ended, and its `cancelled` event stops the build from starting more of them."""
     started = time.perf_counter()
     key = wtr_cache.plan_key(clients.mode, normalized_trip(trip))
     if not refresh:
@@ -530,11 +572,13 @@ def build_plan(
             ready = wtr_cache.cache_get(key)
             if isinstance(ready, dict):
                 return with_cached_timings(ready, started)
-        pool = ThreadPoolExecutor(max_workers=PLAN_POOL_WORKERS, thread_name_prefix="plan")
+        pool = _Pool(slot)
         try:
             body = _compute_plan(trip, clients, deadline, _Events(tee), pool, started)
-        finally:
-            pool.shutdown(wait=False)  # an extra that is still running fills its cache and ends on its own
+        except BaseException:
+            pool.finish(cancel=True)  # cancelled, timed out or failed: queued lookups are dropped
+            raise
+        pool.finish(cancel=False)  # an extra still running fills its cache and ends on its own
         wtr_cache.cache_set(key, body, plan_ttl)
         return body
 
@@ -562,7 +606,7 @@ def _compute_plan(
     clients: Clients,
     deadline: Deadline,
     events: _Events,
-    pool: ThreadPoolExecutor,
+    pool: _Pool,
     started: float,
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
@@ -896,7 +940,7 @@ def _crests_of(points_by_route: list[list[SamplePoint]]) -> list[tuple[float, fl
 
 
 def _submit_weather(
-    pool: ThreadPoolExecutor, clients: Clients, points_by_route: list[list[SamplePoint]], deadline: Deadline
+    pool: _Pool, clients: Clients, points_by_route: list[list[SamplePoint]], deadline: Deadline
 ) -> list[list[Future]]:
     """One forecast request per route, all at once; a spot that routes share is asked for by the first.
 
