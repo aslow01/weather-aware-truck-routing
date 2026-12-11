@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { NwsAlert, RouteAdvisory } from "../api/types";
 import { withLocale } from "../i18n/testLocales";
 import { withUnits } from "./units";
-import { advisoryChipText, advisoryCsvCell, advisoryDetail, chipsAtMile, chipsInSpan, nwsChipText, nwsGloss, routeChips, untilText } from "./advisories";
+import { advisoryChipText, advisoryCsvCell, advisoryDetail, chipsAtMile, chipsInSpan, nwsChipText, nwsGloss, routeChips, untilText, visibleChips } from "./advisories";
 import { samplePlan } from "./testPlan";
 
 const plain = (s: string) => s.replaceAll("\u00A0", " ");
@@ -73,6 +73,12 @@ describe("NWS chips", () => {
   it("keeps the official English event name and writes the end on the alert's own clock", () => {
     expect(nwsChipText(nws(), "America/Chicago")).toBe("NWS High Wind Warning · mile 95–130 · until Fri 8:00 AM MST");
   });
+  it("names the weekday when the alert ends on another day than the departure, and says when it starts if later", () => {
+    const winter = nws({ event: "Winter Weather Advisory", tz: "America/Los_Angeles", from_mi: 39, to_mi: 73, eta_from_utc: "2026-12-11T09:00:00Z", starts_utc: "2026-12-11T08:00:00Z", ends_utc: "2026-12-12T06:00:00Z" });
+    expect(nwsChipText(winter, "America/Los_Angeles", "2026-12-11T07:15:00Z")).toBe("NWS Winter Weather Advisory · mile 39–73 · from Fri 12:00 AM until Fri 10:00 PM PST");
+    const chip = routeChips({ nws_alerts: [{ ...winter, starts_utc: null }], departure_utc: "2026-12-11T07:15:00Z" }, "America/Los_Angeles")[0];
+    expect(chip?.text).toBe("NWS Winter Weather Advisory · mile 39–73 · until Fri 10:00 PM PST");
+  });
   it("drops the clock part of an alert with no end", () => {
     expect(nwsChipText(nws({ ends_utc: null }), "America/Denver")).toBe("NWS High Wind Warning · mile 95–130");
   });
@@ -123,5 +129,28 @@ describe("routeChips", () => {
     const all = plan.routes.flatMap((r) => routeChips(r, plan.request.tz));
     expect(all.some((c) => c.kind === "nws")).toBe(true);
     expect(all.some((c) => c.kind === "ice" || c.kind === "gusts")).toBe(true);
+  });
+});
+
+describe("visibleChips", () => {
+  const snow: RouteAdvisory = { code: "snow_on_pass", from_mi: 300, to_mi: 310, eta_from_utc: "2026-12-10T22:07:00Z", eta_to_utc: "2026-12-10T23:00:00Z", params: { name: "Snoqualmie Pass", elevation_ft: 3022 } };
+  const alerts = ["a", "b", "c", "d", "e"].map((id, i) => nws({ id, from_mi: 10 + i * 20, to_mi: 20 + i * 20 }));
+  const chips = routeChips({ nws_alerts: alerts, advisories: [ice, gusts(false), snow] }, "America/Denver");
+
+  it("keeps the first ones in order when the pass advisory is among them or there is none", () => {
+    expect(visibleChips(chips, 8)).toHaveLength(8);
+    const noSnow = routeChips({ nws_alerts: alerts, advisories: [ice] }, "America/Denver");
+    expect(visibleChips(noSnow, 4)).toEqual(noSnow.slice(0, 4));
+    expect(visibleChips(noSnow, 10)).toEqual(noSnow);
+  });
+  it("brings the snow-on-pass chip into a short list instead of hiding it behind +N", () => {
+    const shown = visibleChips(chips, 4);
+    expect(shown).toHaveLength(4);
+    expect(shown.some((c) => c.kind === "snow")).toBe(true);
+    expect(shown.map((c) => c.id)).toEqual(chips.filter((c) => shown.includes(c)).map((c) => c.id)); // still in the original order
+    expect(visibleChips(chips, 2).filter((c) => c.kind === "snow")).toHaveLength(1);
+  });
+  it("shows everything when there is no limit", () => {
+    expect(visibleChips(chips)).toEqual(chips);
   });
 });

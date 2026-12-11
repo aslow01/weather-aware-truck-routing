@@ -32,6 +32,7 @@ from .fixtures import (
 from .nominatim import CachedGeocoder, HttpGeocodeTransport
 from .nws import HttpNwsTransport, NwsProvider
 from .open_meteo import HttpElevationTransport, OpenMeteoElevation, OpenMeteoProvider
+from .ors import HgvRouter, OrsRouter
 from .osrm import HttpOsrmTransport, OsrmRouter
 from .overpass import CachedPassNames, CachedStopsProvider, HttpOverpassTransport
 from .synthetic_weather import SyntheticWeatherProvider
@@ -69,7 +70,20 @@ def _live_parts() -> dict[str, Any]:
             _live["geocoder"] = CachedGeocoder(
                 HttpGeocodeTransport(agent, clock), "live", countries, load_seeds(settings.WTR_FIXTURES_DIR)
             )
-            _live["router"] = OsrmRouter(HttpOsrmTransport(agent, clock), "live")
+            osrm = OsrmRouter(
+                HttpOsrmTransport(
+                    agent,
+                    clock,
+                    base_url=settings.WTR_OSRM_URL,
+                    min_interval_s=settings.WTR_OSRM_MIN_INTERVAL_S,
+                ),
+                "live",
+            )
+            if settings.WTR_ORS_API_KEY:
+                ors = OrsRouter(agent, settings.WTR_ORS_API_KEY, clock, settings.WTR_ORS_URL)
+                _live["router"] = HgvRouter(ors, osrm, clock)
+            else:
+                _live["router"] = osrm
             _live["weather"] = OpenMeteoProvider("live", agent, clock, base_url=settings.WTR_OPEN_METEO_URL)
             overpass = HttpOverpassTransport(agent, clock, tuple(settings.WTR_OVERPASS_URLS))
             _live["stops"] = CachedStopsProvider(overpass, "live")

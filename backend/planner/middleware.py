@@ -36,6 +36,9 @@ def error_response(error: ApiError) -> JsonResponse:
     response["Cache-Control"] = "no-store"
     if isinstance(error, MethodNotAllowed):
         response["Allow"] = "GET, HEAD"
+    retry_after = getattr(error, "retry_after_s", None)
+    if retry_after:
+        response["Retry-After"] = str(retry_after)
     return response
 
 

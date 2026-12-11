@@ -2,10 +2,10 @@
 // POST /e receives a small allowlisted event (see validate.js) and stores it in D1. It never
 // stores free text, places, coordinates, IP addresses or full user agents. The client IP is used
 // only for the rate limit. A Cron Trigger also pings the app's health endpoint every 10 minutes
-// to keep the free instance warm and records uptime.
+// to keep the free instance warm and records uptime, then calls /api/prewarm.
 
 import { allowedOrigin, cleanCountry, isBot, isOptOut, parseBody, MAX_BODY_BYTES } from "./validate.js";
-import { HEALTH_URL, TIMEOUT_MS, retentionCutoff, toUptimeRow } from "./uptime.js";
+import { HEALTH_URL, TIMEOUT_MS, callPrewarm, retentionCutoff, toUptimeRow } from "./uptime.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -53,9 +53,13 @@ export default {
     return reply(204, cors);
   },
 
-  // Every 10 minutes: keep the Render free instance warm and record whether it answered.
+  // Every 10 minutes: keep the Render free instance warm and record whether it answered, then ask it
+  // to plan its example trips ahead (/api/prewarm). The second call runs after the first so it hits an
+  // awake instance; its failures are logged and never thrown.
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(checkHealth(env));
+    ctx.waitUntil(
+      checkHealth(env).then(() => callPrewarm(fetch, (...args) => console.error(...args))),
+    );
   },
 };
 

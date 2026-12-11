@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useId, type ReactNode } from "react";
 import type { ConfigResponse } from "../api/types";
 import { t } from "../i18n";
 import { formatInteger } from "../lib/format";
@@ -6,6 +6,35 @@ import { formatWeightText } from "../lib/weightInput";
 import { parseLocal } from "../lib/zoneMath";
 import type { FieldErrors, FieldKey, TripValues } from "../lib/validation";
 import { AlertCircleIcon, ArrowRightIcon, SpinnerIcon } from "./icons";
+import type { PlaceInputProps } from "./PlaceCombobox";
+
+/* The suggestions are a separate chunk (the list of places is a separate file again): the plain field is what shows until it is there. */
+const loadCombobox = () => import("./PlaceCombobox");
+const PlaceCombobox = lazy(loadCombobox);
+
+function PlaceInput(p: PlaceInputProps) {
+  const plain = (
+    <input
+      id={p.id}
+      className="input"
+      type="text"
+      name={p.name}
+      autoComplete="off"
+      maxLength={200}
+      placeholder={p.placeholder}
+      value={p.value}
+      readOnly={p.readOnly}
+      aria-invalid={p.invalid || undefined}
+      aria-describedby={p.describedBy}
+      onChange={(e) => p.onText(e.target.value)}
+    />
+  );
+  return (
+    <Suspense fallback={plain}>
+      <PlaceCombobox {...p} />
+    </Suspense>
+  );
+}
 
 export type FormMode = "booting" | "idle" | "busy-first" | "busy-replan";
 
@@ -73,6 +102,9 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
   const disabledSubmit = mode === "booting" || busy;
   const submitLabel =
     mode === "booting" ? t("form.connecting") : mode === "busy-first" ? t("form.finding") : mode === "busy-replan" ? t("form.updating") : t("form.submit");
+  useEffect(() => {
+    void loadCombobox();
+  }, []);
   const intervals = config?.intervals_mi ?? [10, 25, 50];
   const intervalError = errors.interval_mi;
 
@@ -91,38 +123,32 @@ export function TripForm({ config, mode, values, errors, zones, heading, onChang
       <div className="itinerary">
         <Field field="origin" label={t("form.origin")} error={errors.origin}>
           {({ id, describedBy, invalid }) => (
-            <input
+            <PlaceInput
               id={id}
-              className="input"
-              type="text"
               name="origin"
-              autoComplete="off"
-              maxLength={200}
-              placeholder={t("form.placePlaceholder")}
               value={values.origin}
+              placeholder={t("form.placePlaceholder")}
               readOnly={busy}
-              aria-invalid={invalid || undefined}
-              aria-describedby={describedBy || undefined}
-              onChange={(e) => onChange({ origin: e.target.value })}
+              invalid={invalid}
+              describedBy={describedBy || undefined}
+              onText={(origin) => onChange({ origin, originPick: undefined })}
+              onPick={(pick) => onChange({ origin: pick.label, originPick: pick })}
             />
           )}
         </Field>
 
         <Field field="destination" label={t("form.destination")} error={errors.destination}>
           {({ id, describedBy, invalid }) => (
-            <input
+            <PlaceInput
               id={id}
-              className="input"
-              type="text"
               name="destination"
-              autoComplete="off"
-              maxLength={200}
-              placeholder={t("form.placePlaceholder")}
               value={values.destination}
+              placeholder={t("form.placePlaceholder")}
               readOnly={busy}
-              aria-invalid={invalid || undefined}
-              aria-describedby={describedBy || undefined}
-              onChange={(e) => onChange({ destination: e.target.value })}
+              invalid={invalid}
+              describedBy={describedBy || undefined}
+              onText={(destination) => onChange({ destination, destinationPick: undefined })}
+              onPick={(pick) => onChange({ destination: pick.label, destinationPick: pick })}
             />
           )}
         </Field>

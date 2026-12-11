@@ -113,7 +113,8 @@ export function DriverView({ trip, trips, canUseCurrent, onPick, onUseCurrent, n
   const abbr = zonedParts(arrival, arrivalTz).abbr;
   const startTz = window ? zoneAtMile(route, window.fromMile, tz) : tz;
   const endTz = window ? zoneAtMile(route, window.toMile, tz) : tz;
-  const sky = window ? weatherLines(checkpointAtMile(route, window.worst.fromMile) ?? { temp_f: null, feels_like_f: null, condition: null, visibility_mi: null }) : null;
+  const skyAt = window ? checkpointAtMile(route, window.worst.fromMile) : null;
+  const sky = window ? weatherLines(skyAt ? { ...skyAt, rain_in_hr: skyAt.rain, snow_in_hr: skyAt.snow } : { temp_f: null, feels_like_f: null, condition: null, visibility_mi: null }) : null;
   const chips = window ? chipsInSpan(routeChips(route, tz), window.fromMile, window.toMile) : [];
   const pass = status.phase === "arrived" ? null : nextHighPoint(route, status.mile);
 

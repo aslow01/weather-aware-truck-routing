@@ -277,7 +277,7 @@ def test_the_nws_is_asked_while_the_forecast_is_fetched_not_after(client, world)
 
     world.weather.spot_series = spot_series
     assert get(client).status_code == 200
-    assert overlapped == [True]
+    assert overlapped and all(overlapped)  # one forecast request per route, none of them ahead of the alerts
 
 
 def test_a_trip_too_long_for_a_pass_search_says_profile_only(client, world):

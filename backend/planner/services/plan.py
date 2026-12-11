@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Sequence
-from concurrent.futures import Future, ThreadPoolExecutor
+from collections.abc import Callable, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from concurrent.futures import TimeoutError as FutureTimeout
 from decimal import Decimal
+from functools import partial
 from typing import Any
 from urllib.parse import quote, urlencode
 
@@ -44,10 +45,12 @@ from ..domain.units import m_to_ft, rhu
 from ..domain.weather_time import classify_slot, conditions_for_slot, display_extras, evaluate_checkpoint
 from ..errors import ApiError, BeyondForecast, TooManyCheckpoints, UpstreamError
 from ..validation import INTERVALS_MI, TripRequest
+from . import flight
 from . import nws as nws_service
 from .alternatives import IDS, RouteSet, cached_routes, shared_starts
 from .common import iso_dt, iso_ts, normalized_trip, resolve_places, resolve_trip_zone, with_cached_timings
 from .elevation import ELEVATION_OK, ELEVATION_UNAVAILABLE, RouteElevation, route_elevations
+from .flight import Emit
 from .zones import attach_zones
 
 logger = logging.getLogger(__name__)
@@ -56,7 +59,7 @@ MAX_PLAN_CELLS = 400  # forecast spots (a spot is about 1 km wide and carries th
 TREND_FROM_H = 24  # a forecast this far ahead is a trend, not a prediction ...
 OUTLOOK_FROM_H = 72  # ... and beyond this it is an outlook
 FAR_DEPARTURE_H = 48
-EXTRAS_GRACE_S = 2.0  # how long the model run and the pass names may keep the plan waiting
+EXTRAS_GRACE_S = 1.0  # how long, in all, the model run and the pass names may keep the plan waiting
 PASS_NAMES_BUDGET_S = 20.0  # the plan does not wait for it (EXTRAS_GRACE_S); the answer is cached a day
 PASS_NAMES_RESERVE_S = 20.0
 GAP_MESSAGE = "Some checkpoints use the nearest forecast hour because a value was missing."
@@ -176,20 +179,13 @@ def _checkpoint_json(cp: Checkpoint, now_ts: int, names: dict[tuple[float, float
     }
 
 
-def _route_json(
+def _route_base_json(
     route_id: str,
     route: RouteGeometry,
-    checkpoints: list[Checkpoint],
-    summary,
-    recommendation: Recommendation,
     departure_ts: int,
-    elevation: RouteElevation | None,
-    weight_lb: int,
-    now_ts: int,
-    names: dict[tuple[float, float], str],
-    shared_start: tuple[str, float] | None = None,
-    nws_alerts: list[dict[str, Any]] | None = None,
+    shared_start: tuple[str, float] | None,
 ) -> dict[str, Any]:
+    """What is known of a route before any weather: road, times, stops and the states it crosses."""
     return {
         "id": route_id,
         "name": route.display_name(route_id),
@@ -203,7 +199,6 @@ def _route_json(
         "osrm_duration_s": route.osrm_duration_s,
         "departure_utc": iso_ts(departure_ts),
         "arrival_utc": iso_ts(arrival_ts(route, departure_ts)),
-        "arrival_tz": checkpoints[-1].tz if checkpoints else None,
         "stops": [
             {
                 "kind": s.kind,
@@ -216,16 +211,6 @@ def _route_json(
             for s in route_stops(route, departure_ts)
         ],
         "geometry": encode_polyline(route.coords),
-        "rank": recommendation.rank_of(route_id),
-        "recommended": route_id == recommendation.route_id,
-        "summary": {
-            "miles_by_level": summary.miles_by_level,
-            "avg_risk": summary.avg_risk,
-            "max_level": summary.max_level,
-            "checkpoint_count": summary.checkpoint_count,
-        },
-        "score_breakdown": score_breakdown(summary, route.distance_mi),
-        "checkpoints": [_checkpoint_json(cp, now_ts, names) for cp in checkpoints],
         "states": [
             {
                 "code": span.code,
@@ -236,12 +221,47 @@ def _route_json(
             }
             for span in states_along(route)
         ],
-        "advisories": _advisories_json(checkpoints, weight_lb, route, departure_ts, names),
-        "after_dark_min": after_dark_minutes(route, departure_ts),
-        "elevation_profile": _profile_json(elevation),
-        "high_points": _high_points_json(checkpoints, names),
-        "nws_alerts": nws_alerts or [],
     }
+
+
+def _route_json(
+    base: dict[str, Any],
+    route: RouteGeometry,
+    checkpoints: list[Checkpoint],
+    summary,
+    recommendation: Recommendation,
+    departure_ts: int,
+    elevation: RouteElevation | None,
+    weight_lb: int,
+    now_ts: int,
+    names: dict[tuple[float, float], str],
+    nws_alerts: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    route_id = base["id"]
+    states = base["states"]
+    out: dict[str, Any] = {}
+    for key, value in base.items():
+        if key == "states":
+            continue
+        out[key] = value
+        if key == "arrival_utc":
+            out["arrival_tz"] = checkpoints[-1].tz if checkpoints else None
+    out.update(
+        {
+            "rank": recommendation.rank_of(route_id),
+            "recommended": route_id == recommendation.route_id,
+            "summary": _summary_json(summary),
+            "score_breakdown": score_breakdown(summary, route.distance_mi),
+            "checkpoints": [_checkpoint_json(cp, now_ts, names) for cp in checkpoints],
+            "states": states,
+            "advisories": _advisories_json(checkpoints, weight_lb, route, departure_ts, names),
+            "after_dark_min": after_dark_minutes(route, departure_ts),
+            "elevation_profile": _profile_json(elevation),
+            "high_points": _high_points_json(checkpoints, names),
+            "nws_alerts": nws_alerts or [],
+        }
+    )
+    return out
 
 
 def _profile_json(elevation: RouteElevation | None) -> dict[str, Any] | None:
@@ -354,11 +374,12 @@ def heatmap_query(trip: TripRequest) -> str:
     return urlencode(pairs, quote_via=quote)
 
 
-def sources(clients: Clients) -> dict[str, str]:
+def sources(clients: Clients, engine: str = "osrm") -> dict[str, str]:
     synthetic = clients.weather.source == "synthetic"
+    profile = "OpenRouteService (heavy goods vehicle profile" if engine == "ors" else "OSRM (car profile"
     return {
         "routing": (
-            f"OSRM (car profile, truck speed cap {settings.WTR_TRUCK_MAX_SPEED_MPH:g} mph, "
+            f"{profile}, truck speed cap {settings.WTR_TRUCK_MAX_SPEED_MPH:g} mph, "
             "US Hours-of-Service breaks)"
         ),
         "geocoding": "Nominatim",
@@ -468,96 +489,219 @@ def _warnings(
     return warnings
 
 
-def build_plan(trip: TripRequest, clients: Clients, deadline: Deadline) -> dict[str, Any]:
+PLAN_POOL_WORKERS = 8
+
+
+class _Events:
+    """What a listener is told while a plan is built. With no listener nothing is built or sent."""
+
+    def __init__(self, emit: Emit | None) -> None:
+        self._emit = emit
+
+    def stage(self, name: str) -> None:
+        if self._emit is not None:
+            self._emit({"type": "stage", "stage": name})
+
+    def send(self, kind: str, build: Callable[[], dict[str, Any]]) -> None:
+        if self._emit is not None:
+            self._emit({"type": kind, **build()})
+
+
+def build_plan(
+    trip: TripRequest,
+    clients: Clients,
+    deadline: Deadline,
+    emit: Emit | None = None,
+    *,
+    refresh: bool = False,
+    plan_ttl: int = wtr_cache.TTL_PLAN_S,
+) -> dict[str, Any]:
+    """The plan of a trip. `emit` hears the progress events of `/api/plan/stream` in order (it is called
+    from this thread only); `refresh` skips the cached plan and writes a new one for `plan_ttl` seconds."""
     started = time.perf_counter()
     key = wtr_cache.plan_key(clients.mode, normalized_trip(trip))
-    cached = wtr_cache.cache_get(key)
-    if isinstance(cached, dict):
-        return with_cached_timings(cached, started)
+    if not refresh:
+        cached = wtr_cache.cache_get(key)
+        if isinstance(cached, dict):
+            return with_cached_timings(cached, started)
 
+    def build(tee: Emit | None) -> dict[str, Any]:
+        if not refresh:  # the build that ended just before this one started has left its plan in the cache
+            ready = wtr_cache.cache_get(key)
+            if isinstance(ready, dict):
+                return with_cached_timings(ready, started)
+        pool = ThreadPoolExecutor(max_workers=PLAN_POOL_WORKERS, thread_name_prefix="plan")
+        try:
+            body = _compute_plan(trip, clients, deadline, _Events(tee), pool, started)
+        finally:
+            pool.shutdown(wait=False)  # an extra that is still running fills its cache and ends on its own
+        wtr_cache.cache_set(key, body, plan_ttl)
+        return body
+
+    # The key says everything that shapes the plan, so two requests with the same key want the same build.
+    return flight.run(key, emit, build, max(deadline.remaining(), 1.0))
+
+
+def _request_json(origin: Place, destination: Place, trip: TripRequest) -> dict[str, Any]:
+    assert trip.departure_utc is not None
+    return {
+        "origin": origin.to_json(),
+        "destination": destination.to_json(),
+        "departure_local": trip.departure_local,
+        "tz": trip.tz,
+        "tz_source": trip.tz_source,
+        "departure_utc": iso_dt(trip.departure_utc),
+        "weight_lb": trip.weight_lb,
+        "interval_mi": trip.interval_mi,
+        "scenario": trip.scenario,
+    }
+
+
+def _compute_plan(
+    trip: TripRequest,
+    clients: Clients,
+    deadline: Deadline,
+    events: _Events,
+    pool: ThreadPoolExecutor,
+    started: float,
+) -> dict[str, Any]:
     t0 = time.perf_counter()
+    # The model run time needs nothing from the trip: ask for it now, it is read at the end.
+    run_task = pool.submit(clients.weather.run_info, deadline)
+    events.stage("geocode")
     origin, destination = resolve_places(trip, clients.geocoder, deadline)
-    trip = resolve_trip_zone(trip, origin, clients, deadline)  # reads the departure on the origin's clock
+    events.send("places", lambda: {"origin": origin.to_json(), "destination": destination.to_json()})
     t_geocode = time.perf_counter()
-    route_set = cached_routes(trip, origin, destination, clients, deadline)
+
+    # The origin's clock (it reads the departure) comes from its forecast: asked for while the routes are.
+    zone_task = pool.submit(resolve_trip_zone, trip, origin, clients, deadline)
+
+    def primary_found(primary: RouteGeometry) -> None:
+        zone_task.result()  # a departure outside the window fails here, before any detour is asked for
+        events.send("preview", lambda: {"route": _preview_json(primary)})
+
+    events.stage("routing")
+    route_set = cached_routes(trip, origin, destination, clients, deadline, primary_found)
+    trip = zone_task.result()
     t_routing = time.perf_counter()
 
+    assert trip.departure_utc is not None
     departure_ts = int(trip.departure_utc.timestamp())
     now_ts = int(clients.clock.now().timestamp())
+    ids = IDS[: len(route_set.routes)]
+    starts = shared_starts(route_set.routes)
+    bases = []
+    for position, (route_id, route) in enumerate(zip(ids, route_set.routes, strict=True)):
+        start = starts[position]
+        shared = None if start is None else (IDS[start[0]], _mi(start[1]))
+        bases.append(_route_base_json(route_id, route, departure_ts, shared))
+    events.send(
+        "routes",
+        lambda: {"request": _request_json(origin, destination, trip), "routes": bases},
+    )
+
+    # The NWS alerts need only the routes and the departure: they are asked for while the elevation is.
+    alerts_task = pool.submit(_collect_alerts, route_set, departure_ts, clients, deadline)
+    observed_task = pool.submit(nws_service.observed_now, _ends(route_set.routes[0]), clients.nws, deadline)
+
+    events.stage("elevation")
     elevations, elevation_status = route_elevations(route_set.routes, clients, deadline)
     t_elevation = time.perf_counter()
+    events.send(
+        "elevation",
+        lambda: {
+            "status": _elevation_meta(elevation_status, elevations),
+            "routes": [
+                {"route_id": route_id, "elevation_profile": _profile_json(elevation)}
+                for route_id, elevation in zip(ids, elevations, strict=True)
+            ],
+        },
+    )
     points_by_route = _sample_all(route_set, trip.interval_mi, departure_ts, elevations)
     _check_budget(trip, route_set, points_by_route, elevations)
 
-    # The NWS alerts need only the routes and the departure: they are asked for while the forecast is.
-    alerts_pool = ThreadPoolExecutor(max_workers=2)
-    alerts_task = alerts_pool.submit(_collect_alerts, route_set, departure_ts, clients, deadline)
-    ends = _ends(route_set.routes[0])
-    observed_task = alerts_pool.submit(nws_service.observed_now, ends, clients.nws, deadline)
-    try:
-        series, run, names = _fetch_weather(clients, points_by_route, deadline)
-        t_weather = time.perf_counter()
-        evaluated = attach_zones(
-            _evaluate_all(points_by_route, series, trip.weight_lb),
-            lambda point: series[_spot(point)],
-        )
-        alerts = alerts_task.result()
-        observed = observed_task.result()
-    finally:
-        alerts_pool.shutdown(wait=False)
-    t_alerts = time.perf_counter()
-    starts = shared_starts(route_set.routes)
-    routes_json = []
-    metrics = []
+    events.stage("weather")
+    names_task = pool.submit(_pass_names, clients, _crests_of(points_by_route), deadline)
+    needs = _submit_weather(pool, clients, points_by_route, deadline)
+    series: dict[Spot, WeatherSeries] = {}
+    evaluated: list[list[Checkpoint]] = []
     summaries = []
-    ids = IDS[: len(route_set.routes)]
-    for route_id, route, checkpoints in zip(ids, route_set.routes, evaluated, strict=True):
+    pending: UpstreamError | None = None
+    for route_id, route, points, futures in zip(ids, route_set.routes, points_by_route, needs, strict=True):
+        for future in futures:
+            series.update(future.result())
+        checkpoints, failure = _evaluate_route(points, series, trip.weight_lb)
+        pending = pending or failure
+        checkpoints = attach_zones([checkpoints], lambda point: series[_spot(point)])[0]
+        evaluated.append(checkpoints)
         summary = summarize_route(checkpoints, route.distance_mi)
         summaries.append(summary)
-        metrics.append(metrics_from_summary(route_id, summary, route.duration_s, route.distance_mi))
-    recommendation = recommend(metrics)
-    for position, (route_id, route, checkpoints, summary, elevation) in enumerate(
-        zip(ids, route_set.routes, evaluated, summaries, elevations, strict=True)
-    ):
-        start = starts[position]
-        shared = None if start is None else (IDS[start[0]], _mi(start[1]))
-        found = [
+        if failure is None:
+            events.send(
+                "route_weather",
+                partial(_route_weather_json, route_id, route, checkpoints, summary, now_ts),
+            )
+    if pending is not None:
+        raise pending
+    t_weather = time.perf_counter()
+
+    events.stage("alerts")
+    alerts = alerts_task.result()
+    observed = observed_task.result()
+    # The extras get a short grace after the forecast arrives. A slow one is not waited for: it goes on in
+    # its thread and fills its cache, so the next plan of the same trip has it.
+    wait([run_task, names_task], timeout=EXTRAS_GRACE_S)
+    run = _within(run_task, 0, None)
+    names = _within(names_task, 0, {})
+    t_alerts = time.perf_counter()
+    found_by_route = [
+        [
             nws_service.alert_json(
                 entry, nws_service.tz_for_mile(checkpoints, (entry.from_mi + entry.to_mi) / 2, trip.tz)
             )
             for entry in alerts.per_route[position]
         ]
-        routes_json.append(
-            _route_json(
-                route_id,
-                route,
-                checkpoints,
-                summary,
-                recommendation,
-                departure_ts,
-                elevation,
-                trip.weight_lb,
-                now_ts,
-                names,
-                shared,
-                found,
-            )
+        for position, checkpoints in enumerate(evaluated)
+    ]
+    events.send(
+        "alerts",
+        lambda: {
+            "nws": nws_service.meta_json(alerts),
+            "routes": [
+                {"route_id": rid, "nws_alerts": found} for rid, found in zip(ids, found_by_route, strict=True)
+            ],
+        },
+    )
+
+    events.stage("ranking")
+    metrics = [
+        metrics_from_summary(route_id, summary, route.duration_s, route.distance_mi)
+        for route_id, route, summary in zip(ids, route_set.routes, summaries, strict=True)
+    ]
+    recommendation = recommend(metrics)
+    routes_json = [
+        _route_json(
+            base,
+            route,
+            checkpoints,
+            summary,
+            recommendation,
+            departure_ts,
+            elevation,
+            trip.weight_lb,
+            now_ts,
+            names,
+            found,
         )
+        for base, route, checkpoints, summary, elevation, found in zip(
+            bases, route_set.routes, evaluated, summaries, elevations, found_by_route, strict=True
+        )
+    ]
 
     gap_filled = any(cp.weather.filled for checkpoints in evaluated for cp in checkpoints)
     done = time.perf_counter()
-    body = {
-        "request": {
-            "origin": origin.to_json(),
-            "destination": destination.to_json(),
-            "departure_local": trip.departure_local,
-            "tz": trip.tz,
-            "tz_source": trip.tz_source,
-            "departure_utc": iso_dt(trip.departure_utc),
-            "weight_lb": trip.weight_lb,
-            "interval_mi": trip.interval_mi,
-            "scenario": trip.scenario,
-        },
+    return {
+        "request": _request_json(origin, destination, trip),
         "routes": routes_json,
         "conditions_now": _conditions_now(evaluated[0], series, now_ts, trip.weight_lb, observed),
         "recommendation": {
@@ -581,7 +725,8 @@ def build_plan(trip: TripRequest, clients: Clients, deadline: Deadline) -> dict[
             "mode": clients.mode,
             "weather_source": clients.weather.source,
             "generated_at": iso_dt(clients.clock.now()),
-            "sources": sources(clients),
+            "sources": sources(clients, route_set.engine),
+            "routing_engine": route_set.engine,
             "nws": nws_service.meta_json(alerts),
             "elevation": _elevation_meta(elevation_status, elevations),
             "weather_run_utc": None if run is None else iso_ts(run.init_ts),
@@ -600,8 +745,37 @@ def build_plan(trip: TripRequest, clients: Clients, deadline: Deadline) -> dict[
             },
         },
     }
-    wtr_cache.cache_set(key, body, wtr_cache.TTL_PLAN_S)
-    return body
+
+
+def _route_weather_json(
+    route_id: str, route: RouteGeometry, checkpoints: list[Checkpoint], summary, now_ts: int
+) -> dict[str, Any]:
+    """One route judged: its checkpoints and verdict, before the pass names and the alerts are in."""
+    return {
+        "route_id": route_id,
+        "arrival_tz": checkpoints[-1].tz if checkpoints else None,
+        "summary": _summary_json(summary),
+        "score_breakdown": score_breakdown(summary, route.distance_mi),
+        "checkpoints": [_checkpoint_json(cp, now_ts, {}) for cp in checkpoints],
+    }
+
+
+def _preview_json(route: RouteGeometry) -> dict[str, Any]:
+    """The first route the router returned, before the other options are looked for."""
+    return {
+        "distance_mi": _mi(route.distance_mi),
+        "duration_s": route.duration_s,
+        "geometry": encode_polyline(route.coords),
+    }
+
+
+def _summary_json(summary) -> dict[str, Any]:
+    return {
+        "miles_by_level": summary.miles_by_level,
+        "avg_risk": summary.avg_risk,
+        "max_level": summary.max_level,
+        "checkpoint_count": summary.checkpoint_count,
+    }
 
 
 HRRR_SHORT_RUN_H = 18  # hourly runs look 18 hours ahead; the runs at 00, 06, 12 and 18 UTC look 48
@@ -710,15 +884,8 @@ def _conditions_now(
     return {"origin": at(checkpoints[0], first), "destination": at(checkpoints[-1], last)}
 
 
-def _fetch_weather(
-    clients: Clients, points_by_route: list[list[SamplePoint]], deadline: Deadline
-) -> tuple[dict[Spot, WeatherSeries], WeatherRun | None, dict[tuple[float, float], str]]:
-    """Forecast spots, the model run time and the pass names, asked for at the same time.
-
-    Only the forecast can fail the plan; the other two are extras, empty on any trouble or delay.
-    """
-    spots = _spots(points_by_route)
-    crests = sorted(
+def _crests_of(points_by_route: list[list[SamplePoint]]) -> list[tuple[float, float]]:
+    return sorted(
         {
             _name_key(p.high_point.lat, p.high_point.lon)
             for points in points_by_route
@@ -726,19 +893,26 @@ def _fetch_weather(
             if p.high_point is not None
         }
     )
-    pool = ThreadPoolExecutor(max_workers=3)
-    try:
-        series_task = pool.submit(clients.weather.spot_series, spots, deadline)
-        run_task = pool.submit(clients.weather.run_info, deadline)
-        names_task = pool.submit(_pass_names, clients, crests, deadline)
-        series = series_task.result()
-        # The extras get a short grace after the forecast arrives. A slow one is not waited for: it goes on
-        # in its thread and fills its cache, so the next plan of the same trip has it.
-        run = _within(run_task, EXTRAS_GRACE_S, None)
-        names = _within(names_task, EXTRAS_GRACE_S, {})
-    finally:
-        pool.shutdown(wait=False)
-    return series, run, names
+
+
+def _submit_weather(
+    pool: ThreadPoolExecutor, clients: Clients, points_by_route: list[list[SamplePoint]], deadline: Deadline
+) -> list[list[Future]]:
+    """One forecast request per route, all at once; a spot that routes share is asked for by the first.
+
+    Returns, for each route, the futures it must wait for (its own and those of the routes it shares spots
+    with), so a route can be judged as soon as its own forecast is in.
+    """
+    owner: dict[Spot, Future] = {}
+    needs: list[list[Future]] = []
+    for points in points_by_route:
+        spots = sorted({_spot(p) for p in points})
+        fresh = [spot for spot in spots if spot not in owner]
+        if fresh:
+            future = pool.submit(clients.weather.spot_series, fresh, deadline)
+            owner.update(dict.fromkeys(fresh, future))
+        needs.append(list(dict.fromkeys(owner[spot] for spot in spots)))
+    return needs
 
 
 def _within(task: Future, seconds: float, default: Any) -> Any:
@@ -763,20 +937,18 @@ def _pass_names(
         return {}
 
 
-def _evaluate_all(points_by_route, series, weight_lb: int) -> list[list[Checkpoint]]:
-    """Classify every checkpoint. `beyond_forecast` wins over a missing-value gap, whatever the order."""
-    pending: UpstreamError | None = None
-    result: list[list[Checkpoint]] = []
-    for points in points_by_route:
-        checkpoints: list[Checkpoint] = []
-        for point in points:
-            try:
-                checkpoints.append(evaluate_checkpoint(point, series[_spot(point)], weight_lb))
-            except BeyondForecast:
-                raise
-            except UpstreamError as error:
-                pending = pending or error
-        result.append(checkpoints)
-    if pending is not None:
-        raise pending
-    return result
+def _evaluate_route(
+    points: list[SamplePoint], series: dict[Spot, WeatherSeries], weight_lb: int
+) -> tuple[list[Checkpoint], UpstreamError | None]:
+    """Classify the checkpoints of one route. A missing-value gap is returned (the plan fails with it after
+    every route was judged); `beyond_forecast` is raised at once, so it wins whatever the order."""
+    failure: UpstreamError | None = None
+    checkpoints: list[Checkpoint] = []
+    for point in points:
+        try:
+            checkpoints.append(evaluate_checkpoint(point, series[_spot(point)], weight_lb))
+        except BeyondForecast:
+            raise
+        except UpstreamError as error:
+            failure = failure or error
+    return checkpoints, failure

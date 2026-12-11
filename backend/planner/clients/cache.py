@@ -18,6 +18,8 @@ TTL_GEOCODE_MISSING_S = 3600
 TTL_OSRM_S = 24 * 3600
 TTL_WEATHER_S = 30 * 60
 TTL_ROUTES_S = 3600
+TTL_ROUTES_FALLBACK_S = 120  # routes a stand-in router drew while the preferred one was down
+TTL_PLAN_PREWARM_S = 900  # plans of the example trips, refreshed by the keep-warm call every 10 minutes
 TTL_PLAN_S = 300
 TTL_HEATMAP_S = 300
 TTL_STOPS_S = 6 * 3600
@@ -71,8 +73,10 @@ def passes_key(mode: str, search: str) -> str:
     return f"{PREFIX}:{mode}:passes:{_digest(search)}"
 
 
-def routes_key(mode: str, points: list[tuple[float, float]]) -> str:
-    return f"{PREFIX}:{mode}:routes:{_digest(json.dumps(points))}"
+def routes_key(mode: str, points: list[tuple[float, float]], engine: str = "osrm") -> str:
+    # The OSRM key stays what it was; another engine draws other roads and keeps its own entries.
+    suffix = "" if engine == "osrm" else f"|{engine}"
+    return f"{PREFIX}:{mode}:routes:{_digest(json.dumps(points) + suffix)}"
 
 
 def plan_key(mode: str, normalized: dict[str, Any]) -> str:

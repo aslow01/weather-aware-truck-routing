@@ -86,6 +86,7 @@ export const fr: Catalog = {
   "api.upstreamError": "Le service {service} n’est pas disponible pour le moment. Veuillez réessayer plus tard.",
   "api.upstreamTimeout": "Le service {service} a mis trop de temps à répondre. Veuillez réessayer.",
   "api.upstreamLimited": "Le service {service} est surchargé pour le moment. Veuillez réessayer dans environ une minute.",
+  "api.busy": "Le serveur est occupé à planifier d'autres trajets. Veuillez réessayer dans quelques secondes.",
   "api.fixtureMissing":
     "Le mode démonstration ne propose que des trajets enregistrés : Denver, CO → Salt Lake City, UT et Chicago, IL → Minneapolis, MN.",
 
@@ -180,7 +181,7 @@ export const fr: Catalog = {
   "hero.demoOnly": "Mode démonstration : seuls ces trajets sont enregistrés.",
   "status.connecting": "Connexion au serveur. Le serveur gratuit est peut-être en train de se réveiller. Cela peut prendre jusqu’à une minute.",
   "status.finding": "Recherche des lieux, des itinéraires et de la météo…",
-  "status.usual": "La première recherche peut prendre de 5 à 15 secondes\u00A0; le même trajet une seconde fois, 2 ou 3.",
+  "status.usual": "La première recherche peut prendre de 5 à 15 secondes, chaque étape s’affichant dès qu’elle est terminée\u00A0; le même trajet une seconde fois est presque instantané.",
   "status.waking": "Le serveur gratuit est peut-être en train de se réveiller. Cela peut prendre jusqu’à une minute.",
   "summary.label": "Résumé du trajet",
   "summary.from": "De",

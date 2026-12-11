@@ -54,7 +54,7 @@ export async function loadCatalog(locale: Locale): Promise<void> {
   registerCatalog(locale, await loaders[locale]());
 }
 
-function fill(template: string, params?: MessageParams): string {
+export function fill(template: string, params?: MessageParams): string {
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (whole, name: string) => {
     const v = params[name];

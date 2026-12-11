@@ -62,6 +62,14 @@ WTR_NWS_USER_AGENT = _env(
     "(rutas.matiasormeno.com.ar, https://github.com/aslow01/weather-aware-truck-routing)",
 )
 WTR_NWS_URL = _env("WTR_NWS_URL", "https://api.weather.gov")
+# Routing. Without WTR_ORS_API_KEY the public OSRM server (car profile) draws every route. With a free
+# OpenRouteService key, trips are routed as a heavy goods vehicle and OSRM stands in whenever ORS cannot
+# answer. The key is read here and sent only in an Authorization header; it is never logged.
+WTR_ORS_API_KEY = _env("WTR_ORS_API_KEY")
+WTR_ORS_URL = _env("WTR_ORS_URL", "https://api.openrouteservice.org")
+# Another OSRM server (your own) and its gap between requests: the public one asks for at most one a second.
+WTR_OSRM_URL = _env("WTR_OSRM_URL", "https://router.project-osrm.org")
+WTR_OSRM_MIN_INTERVAL_S = float(_env("WTR_OSRM_MIN_INTERVAL_S", "1.0"))
 WTR_GEOCODE_COUNTRIES = _env("WTR_GEOCODE_COUNTRIES", "us,ca")
 # Overpass (OpenStreetMap) servers for /api/stops, tried in order; a separate, shorter deadline because
 # stops are an extra on top of the plan and the page works without them.
@@ -73,9 +81,15 @@ WTR_STOPS_DEADLINE_S = float(_env("WTR_STOPS_DEADLINE_S", "20"))
 WTR_TRUCK_MAX_SPEED_MPH = float(_env("WTR_TRUCK_MAX_SPEED_MPH", "65"))
 WTR_TILE_HOSTS = _env_list("WTR_TILE_HOSTS", "https://tile.openstreetmap.org")
 WTR_FRONTEND_DIST = Path(_env("WTR_FRONTEND_DIST", str(REPO_DIR / "frontend" / "dist")))
+# Plans built at once, process-wide (stream and plain endpoint together). Render free runs one gunicorn worker
+# with 8 threads (Dockerfile) and every stream holds one of them for its whole length: 6 leaves two for the
+# quick requests (config, place suggestions, health, the page itself) while the planner is saturated.
+WTR_STREAM_MAX_CONCURRENT = max(1, int(_env("WTR_STREAM_MAX_CONCURRENT", "6")))
 WTR_REQUEST_DEADLINE_S = float(_env("WTR_REQUEST_DEADLINE_S", "50"))
 # Most time a plan gives the elevation lookups (profile, passes); past it the plan goes on without them.
 WTR_ELEVATION_BUDGET_S = float(_env("WTR_ELEVATION_BUDGET_S", "12"))
+# Different trips planned at the same time; one more is answered "busy" (the server is one small process).
+WTR_MAX_PLAN_BUILDS = int(_env("WTR_MAX_PLAN_BUILDS", "4"))
 WTR_FIXTURES_DIR = BASE_DIR / "fixtures"
 
 # One in-process cache shared by every request thread (gunicorn runs a single worker process).
@@ -99,6 +113,8 @@ if not DEBUG:
 if WTR_FRONTEND_DIST.is_dir():
     WHITENOISE_ROOT = str(WTR_FRONTEND_DIST)
 WHITENOISE_INDEX_FILE = True
+# The places list is tab-separated text; the Docker build gzips it next to the scripts.
+WHITENOISE_MIMETYPES = {".tsv": "text/tab-separated-values"}
 WHITENOISE_ALLOW_ALL_ORIGINS = False  # same-origin app: no CORS header on static files
 _HASHED_ASSET = re.compile(r"^/assets/.+-[A-Za-z0-9_-]{8}\.\w+$")
 

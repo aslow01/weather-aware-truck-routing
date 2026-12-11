@@ -76,6 +76,25 @@ describe("weatherLine", () => {
   });
 });
 
+describe("precipitation labels carry their rate", () => {
+  it("the checkpoint line says the measured rate next to the sky", () => {
+    expect(plain(weatherLine({ temp_f: 28, feels_like_f: 28, condition: "snow_heavy", visibility_mi: null, snow_in_hr: 1.4, rain_in_hr: 0 }) ?? "")).toBe("28°F · Heavy snow (1.40 in/hr)");
+  });
+  it("softens 'Heavy snow' when the rate is under the Moderate edge, so it does not sit next to a Low level", () => {
+    const l = weatherLines({ temp_f: 30, feels_like_f: 30, condition: "snow_heavy", visibility_mi: null, snow_in_hr: 0.1, rain_in_hr: 0 });
+    expect(plain(l.sky ?? "")).toBe("Light snow (0.10 in/hr)");
+  });
+  it("the card glance shows the softened worst sky with its rate, and keeps the highest rate of the same sky", () => {
+    const cp = (snow: number, cond: ConditionKey = "snow_heavy") => ({ weather: { temp_f: 30, condition: cond, snow_in_hr: snow, rain_in_hr: 0 } }) as never;
+    const route = { checkpoints: [cp(0.1), cp(0.3), cp(0.2)] };
+    expect(plain(glanceText(route) ?? "")).toBe("Coldest 30°F · Light snow (0.30 in/hr)");
+    expect(plain(glanceText({ checkpoints: [cp(0.1), cp(1.2), cp(0.2, "fog")] }) ?? "")).toBe("Coldest 30°F · Heavy snow (1.20 in/hr)");
+  });
+  it("uses mm/h in metric", () => {
+    withUnits("metric", () => expect(plain(weatherLine({ temp_f: null, feels_like_f: null, condition: "rain_heavy", visibility_mi: null, rain_in_hr: 0.5 }) ?? "")).toBe("Heavy rain (12.7 mm/h)"));
+  });
+});
+
 describe("route glance", () => {
   const plan = samplePlan();
   it("is the coldest temperature and the worst sky over the checkpoints", () => {

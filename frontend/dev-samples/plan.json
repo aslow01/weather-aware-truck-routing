@@ -4721,6 +4721,7 @@
   "warnings": [],
   "heatmap_query": "origin=Denver%2C%20CO&destination=Salt%20Lake%20City%2C%20UT&departure=2026-12-10T16%3A00&tz=America%2FDenver&weight_lb=35000",
   "meta": {
+    "routing_engine": "osrm",
     "mode": "fixture",
     "weather_source": "synthetic",
     "generated_at": "2026-12-10T15:00:00Z",

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pickle
 import zlib
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from django.conf import settings
@@ -59,6 +61,7 @@ class RouteSet:
     """Accepted routes sorted by duration; `routes[i]` has id `IDS[i]`."""
 
     routes: tuple[RouteGeometry, ...]
+    engine: str = "osrm"  # which router drew them: `osrm`, or `ors` (heavy goods vehicle profile)
 
 
 def _check_snap(response: RouteResponse, trip: TripRequest) -> None:
@@ -144,7 +147,21 @@ def _try_accept(
     return True
 
 
-def find_routes(trip: TripRequest, origin: Place, destination: Place, router, deadline: Deadline) -> RouteSet:
+def _detour_batches(router) -> int:
+    """How many detour requests may be in flight at once: a router behind a 1 request a second throttle
+    (the public OSRM server) gains nothing from parallel calls and says 1."""
+    return max(1, int(getattr(router, "detour_parallelism", 1)))
+
+
+def find_routes(
+    trip: TripRequest,
+    origin: Place,
+    destination: Place,
+    router,
+    deadline: Deadline,
+    on_primary: Callable[[RouteGeometry], None] | None = None,
+) -> RouteSet:
+    """Accepted routes of a trip. `on_primary` is told of the first route as soon as the router has it."""
     cap = settings.WTR_TRUCK_MAX_SPEED_MPH
     points = [(origin.lat, origin.lon), (destination.lat, destination.lon)]
     try:
@@ -159,6 +176,8 @@ def find_routes(trip: TripRequest, origin: Place, destination: Place, router, de
         raise SameLocation()
     if primary.distance_mi > MAX_ROUTE_MI:
         raise RouteTooLong()
+    if on_primary is not None:
+        on_primary(primary)
     t_ref = min(route.duration_s for route in parsed)
 
     accepted = [primary]
@@ -169,33 +188,64 @@ def find_routes(trip: TripRequest, origin: Place, destination: Place, router, de
         _try_accept(alternative.with_source("osrm_alternative"), accepted, indexes, t_ref)
 
     straight_mi = haversine_mi(origin.lat, origin.lon, destination.lat, destination.lon)
-    for fraction, side, factor in DETOURS:
-        if len(accepted) >= WANTED_ROUTES or not deadline.allows_detour():
-            break
+    # Detours go to the engine that drew the primary route, so one trip never mixes two engines.
+    detour_router = router.for_engine(response.engine) if hasattr(router, "for_engine") else router
+    parallel = _detour_batches(detour_router)
+
+    def ask(detour) -> RouteResponse | None:
+        fraction, side, factor = detour
         via = detour_waypoint(primary.coords, primary.cum_mi, straight_mi, fraction, side, factor)
         try:
-            detour = router.route([points[0], via, points[1]], False, deadline)
+            return detour_router.route([points[0], via, points[1]], False, deadline)
         except (RouteNotFound, NoSegment, UpstreamError, UpstreamTimeout):
-            continue  # a failed detour is skipped and still counts
-        candidate = parse_route(detour.routes[0], max_speed_mph=cap, source="via_waypoint")
-        _try_accept(candidate, accepted, indexes, t_ref)
+            return None  # a failed detour is skipped and still counts
+
+    remaining = list(DETOURS)
+    while remaining and len(accepted) < WANTED_ROUTES and deadline.allows_detour():
+        # A batch is as large as the routes still missing, so it never asks for more than a one-by-one
+        # search would have needed if every answer is accepted (and the answers are judged in list order).
+        batch = remaining[: min(parallel, WANTED_ROUTES - len(accepted))]
+        del remaining[: len(batch)]
+        if len(batch) == 1:
+            answers = [ask(batch[0])]
+        else:
+            with ThreadPoolExecutor(max_workers=len(batch)) as pool:
+                answers = list(pool.map(ask, batch))
+        for answer in answers:
+            if answer is None or len(accepted) >= WANTED_ROUTES:
+                continue
+            candidate = parse_route(answer.routes[0], max_speed_mph=cap, source="via_waypoint")
+            _try_accept(candidate, accepted, indexes, t_ref)
 
     # Sort by duration (ties: length, then acceptance order); `sorted` is stable.
     order = sorted(accepted, key=lambda r: (r.duration_s, r.distance_mi))
-    return RouteSet(tuple(order))
+    return RouteSet(tuple(order), response.engine)
 
 
 def cached_routes(
-    trip: TripRequest, origin: Place, destination: Place, clients, deadline: Deadline
+    trip: TripRequest,
+    origin: Place,
+    destination: Place,
+    clients,
+    deadline: Deadline,
+    on_primary: Callable[[RouteGeometry], None] | None = None,
 ) -> RouteSet:
-    """Accepted routes of a trip, cached for one hour (compressed: full-resolution geometry is large)."""
-    key = wtr_cache.routes_key(clients.mode, [(origin.lat, origin.lon), (destination.lat, destination.lon)])
+    """Accepted routes of a trip, cached for one hour (compressed: full-resolution geometry is large).
+
+    A set that the preferred engine could not draw (the heavy-vehicle router was down and OSRM stood in)
+    is kept for two minutes only, so the better routes come back as soon as the engine does.
+    """
+    wanted = getattr(clients.router, "preferred_engine", "osrm")
+    key = wtr_cache.routes_key(
+        clients.mode, [(origin.lat, origin.lon), (destination.lat, destination.lon)], wanted
+    )
     blob = wtr_cache.cache_get(key)
     if isinstance(blob, bytes):
         try:
             return pickle.loads(zlib.decompress(blob))  # noqa: S301 (our own cache, never user data)
         except (zlib.error, pickle.UnpicklingError, EOFError, AttributeError):
             pass
-    routes = find_routes(trip, origin, destination, clients.router, deadline)
-    wtr_cache.cache_set(key, zlib.compress(pickle.dumps(routes), 1), wtr_cache.TTL_ROUTES_S)
+    routes = find_routes(trip, origin, destination, clients.router, deadline, on_primary)
+    ttl = wtr_cache.TTL_ROUTES_S if routes.engine == wanted else wtr_cache.TTL_ROUTES_FALLBACK_S
+    wtr_cache.cache_set(key, zlib.compress(pickle.dumps(routes), 1), ttl)
     return routes

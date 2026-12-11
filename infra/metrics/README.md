@@ -10,7 +10,8 @@ coordinates, free text. Do Not Track and Global Privacy Control requests, bots a
 and dropped. Only the app's own origins may post (CORS and a 403 for any other `Origin`).
 
 A Cron Trigger (every 10 minutes) also calls the app's `/api/health` to keep the free Render instance warm and
-records uptime in the `uptime` table (30 days kept).
+records uptime in the `uptime` table (30 days kept). After the health check it also calls `/api/prewarm`, so the
+example trips are planned ahead; a failure there is logged and never stops the run.
 
 ## Files
 
@@ -32,7 +33,7 @@ records uptime in the `uptime` table (30 days kept).
     npx wrangler@4 deploy
 
 The custom domain `metricas.matiasormeno.com.ar` is created by the deploy (the zone must be on the same account).
-See the "Usage metrics" section of `docs/DECISIONS.md`.
+Then follow `docs/DECISIONS.md` (CSP, build variable, call sites).
 
 ## Check
 

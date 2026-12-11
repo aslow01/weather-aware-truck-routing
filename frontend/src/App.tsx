@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { ApiError, createSequence, getConfig, getHeatmap, getPlan, getStops, isAbort } from "./api/client";
 import type { ConfigResponse, ExampleTrip, PlanResponse, RouteId } from "./api/types";
+import type { PlanProgress } from "./lib/planProgress";
 import { AppFooter } from "./components/AppFooter";
 import { AppHeader, DemoNote } from "./components/AppHeader";
 import { AppliedStrip, ChangeStrip } from "./components/ChangeStrip";
@@ -59,6 +60,11 @@ const CompareView = lazy(() => import("./components/CompareView").then((m) => ({
 const DriverView = lazy(() => import("./components/DriverView").then((m) => ({ default: m.DriverView })));
 const FleetBoard = lazy(() => import("./components/FleetBoard").then((m) => ({ default: m.FleetBoard })));
 const HistoryDrawer = lazy(() => import("./components/HistoryDrawer").then((m) => ({ default: m.HistoryDrawer })));
+/* What a plan shows while it is being built (steps, routes before their weather, the ranking placeholder). */
+const loadProgress = () => import("./components/Progress");
+const ProgressTracker = lazy(() => loadProgress().then((m) => ({ default: m.ProgressTracker })));
+const ProgressBanner = lazy(() => loadProgress().then((m) => ({ default: m.ProgressBanner })));
+const ProgressRoutes = lazy(() => loadProgress().then((m) => ({ default: m.ProgressRoutes })));
 
 /* Basemap: OpenStreetMap tiles (no API key), toned down in CSS so the weather is the only color on the map.
    VITE_TILE_URL switches provider; VITE_TILE_LABELS_URL adds a labels-only layer drawn above the heatmap (off by default).
@@ -71,7 +77,7 @@ const attributionHtml = (): string =>
 
 const WIDE = "(min-width: 900px)";
 const DOCK_HEIGHT_ESTIMATE = 200;
-const retryable = new Set(["upstream_error", "upstream_timeout", "upstream_limited", "internal_error", "network"]);
+const retryable = new Set(["upstream_error", "upstream_timeout", "upstream_limited", "busy", "internal_error", "network"]);
 const FIELD_ERROR_CODES = new Set(["validation_error", "location_not_found", "same_location", "too_many_checkpoints"]);
 
 /* ---------------- plan state ---------------- */
@@ -139,6 +145,9 @@ function splitServerFields(fields: Record<string, string>): { errors: FieldError
 export default function App() {
   const mapRef = useRef<MapController | null>(null);
   const clockRef = useRef<ClientClock | null>(null);
+  /** Recorded-data mode: the server only knows places by name, so picked places are not sent as coordinates. */
+  const recordedMode = useRef(false);
+  const examplesRef = useRef<ExampleTrip[]>([]); // the example trips, which the server has already planned: they go by name
   /** The app's clock for everything that is saved or scheduled: the server's time, running on (in the demo, from the recorded day). */
   const runningClock = useRef<ClientClock | null>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
@@ -172,6 +181,8 @@ export default function App() {
   const [slow, setSlow] = useState(false);
   const [stage, setStage] = useState<StageId>("places");
   const [verySlow, setVerySlow] = useState(false);
+  /** What the server has told so far about the plan being built (null: nothing, or the plain endpoint is answering). */
+  const [progress, setProgress] = useState<PlanProgress | null>(null);
   /** The departure the form was given by default: while it is untouched and the zone is automatic, it is read on the browser's clock. */
   const defaultDeparture = useRef<string | null>(null);
   /** The submitted plan was read on a stand-in clock (UTC, or the browser's): once the origin's zone is known the form is rewritten in it. */
@@ -218,6 +229,8 @@ export default function App() {
       .then((cfg) => {
         window.clearTimeout(slowTimer);
         clockRef.current = makeClock(cfg.now_utc, cfg.mode);
+        recordedMode.current = cfg.mode === "fixture";
+        examplesRef.current = cfg.examples;
         runningClock.current = makeOffsetClock(cfg.now_utc);
         setConfig(cfg);
         setBootSlow(false);
@@ -305,7 +318,12 @@ export default function App() {
       const slowTimer = window.setTimeout(() => setSlow(true), 10_000);
       const verySlowTimer = window.setTimeout(() => setVerySlow(true), SLOW_AFTER_MS);
       const stageTimer = window.setInterval(() => setStage(stageAt(performance.now() - startedAt)), 500);
-      getPlan(planQuery(v), ctrl.signal)
+      void loadProgress();
+      import("./api/planRun")
+        .then(
+          (m) => m.runPlan({ values: v, signal: ctrl.signal, onProgress: (p) => planSeq.current.isCurrent(id) && setProgress(p), announce, coordinates: !recordedMode.current, byName: examplesRef.current.some((e) => e.origin === v.origin.trim() && e.destination === v.destination.trim()) }),
+          () => getPlan(planQuery(v), ctrl.signal), // the chunk could not be loaded: the plain endpoint still works
+        )
         .then((data) => {
           if (!planSeq.current.isCurrent(id)) return;
           track("plan_ok", { ms: performance.now() - t0, routes: data.routes.length });
@@ -329,12 +347,13 @@ export default function App() {
           dispatchPlan({ type: "fail", error: { get message() { return errorMessage(err); }, retry: retryable.has(err.code) } });
         })
         .finally(() => {
+          if (planSeq.current.isCurrent(id)) setProgress(null);
           window.clearTimeout(slowTimer);
           window.clearTimeout(verySlowTimer);
           window.clearInterval(stageTimer);
         });
     },
-    [showPlan],
+    [announce, showPlan],
   );
 
   /**
@@ -386,18 +405,44 @@ export default function App() {
     // Runs once per config: `submit` and the clock are read at that moment on purpose, not tracked.
   }, [config]);
 
-  useEffect(
-    () => () => {
-      planAbort.current?.abort();
+  useEffect(() => {
+    const stop = () => {
+      planAbort.current?.abort(); // closes the stream: the server stops building a plan nobody will read
       heatAbort.current?.abort();
-    },
-    [],
-  );
+    };
+    window.addEventListener("pagehide", stop);
+    return () => {
+      window.removeEventListener("pagehide", stop);
+      stop();
+    };
+  }, []);
 
   /* ---- draw the plan once the layout (legend, dock) is in the DOM, so the fit knows the free area ---- */
   useEffect(() => {
     mapRef.current?.setPlan(plan.data, selectedRef.current);
   }, [plan.data, view]);
+
+  /* ---- the plan is being built: the map shows the places, the routes and their checkpoints as they arrive ---- */
+  const hadProgress = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current?.map;
+    if (!map) return;
+    if (progress) {
+      hadProgress.current = true;
+      mapRef.current?.setExamples([]); // the preview arcs make way for the real routes
+      void import("./map/provisional").then((m) => m.syncProvisional(map, progress, handlers.getInsets(), reduced));
+    } else if (hadProgress.current) {
+      hadProgress.current = false;
+      void import("./map/provisional").then((m) => {
+        m.clearProvisional(map);
+        if (!planRef.current) {
+          mapRef.current?.setExamples(config?.examples ?? []);
+          mapRef.current?.fitRoutes();
+        }
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to the progress only; the examples are read when it ends
+  }, [progress]);
 
   /* ---- empty map: the example trips as preview arcs, lit while their card is hovered or its plan runs ---- */
   useEffect(() => {
@@ -564,6 +609,8 @@ export default function App() {
   planRef.current = data;
   const hasResults = data !== null;
   const firstLoad = plan.status === "loading" && !hasResults;
+  /** The routes are known before their weather: their cards stand in for the list until the plan arrives. */
+  const routesKnown = firstLoad && progress !== null && progress.routes.length > 0;
   const mode: FormMode = !config ? "booting" : plan.status === "loading" ? (hasResults ? "busy-replan" : "busy-first") : "idle";
   const showForm = !hasResults || editing;
   const selectedRoute = useMemo(() => data?.routes.find((r) => r.id === selectedId) ?? null, [data, selectedId]);
@@ -955,6 +1002,13 @@ export default function App() {
           loading={firstLoad || plan.status === "loading"}
           slow={slow}
           stage={stage}
+          tracker={
+            progress ? (
+              <Suspense fallback={null}>
+                <ProgressTracker progress={progress} />
+              </Suspense>
+            ) : null
+          }
           verySlow={verySlow}
           error={plan.error}
           onRetry={() => submit(values)}
@@ -974,7 +1028,15 @@ export default function App() {
           </section>
         ) : null}
 
-        {firstLoad ? <BannerSkeleton /> : null}
+        {firstLoad ? (
+          progress ? (
+            <Suspense fallback={<BannerSkeleton />}>
+              <ProgressBanner />
+            </Suspense>
+          ) : (
+            <BannerSkeleton />
+          )
+        ) : null}
         {hasResults && data ? (
           <RecommendationBanner
             plan={data}
@@ -1033,9 +1095,14 @@ export default function App() {
         </div>
 
         <StopSuggestionsContext.Provider value={stopApi}>
+        {routesKnown ? (
+          <Suspense fallback={null}>
+            <ProgressRoutes progress={progress} />
+          </Suspense>
+        ) : null}
         <RouteList
           plan={data}
-          skeleton={firstLoad}
+          skeleton={firstLoad && !routesKnown}
           replanning={plan.status === "loading"}
           selectedId={selectedId}
           openCp={openCp}

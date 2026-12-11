@@ -25,15 +25,23 @@ class OsrmTransport(Protocol):
 
 
 class HttpOsrmTransport:
-    def __init__(self, user_agent: str, clock: Clock, session: Any | None = None) -> None:
+    def __init__(
+        self,
+        user_agent: str,
+        clock: Clock,
+        session: Any | None = None,
+        base_url: str = BASE_URL,
+        min_interval_s: float = 1.0,
+    ) -> None:
+        self.min_interval_s = min_interval_s
         self._http = HttpHelper(
             service=SERVICE,
-            base_url=BASE_URL,
+            base_url=base_url,
             user_agent=user_agent,
             timeouts=(4.0, 20.0),
             policy=RetryPolicy(retries=1, backoff_s=(0.5,), rate_limit_wait_s=2.0),
             clock=clock,
-            throttle=Throttle(1.0, clock),
+            throttle=Throttle(min_interval_s, clock) if min_interval_s > 0 else None,
             session=session,
         )
 
@@ -97,6 +105,12 @@ class OsrmRouter:
     def __init__(self, transport: OsrmTransport, mode: str) -> None:
         self._transport = transport
         self._mode = mode
+
+    @property
+    def detour_parallelism(self) -> int:
+        """Detours go out together only on a server that is not held to a request a second (your own)."""
+        gap = getattr(self._transport, "min_interval_s", 1.0)
+        return 3 if gap <= 0.2 else 1
 
     def route(
         self, points: Sequence[tuple[float, float]], alternatives: bool, deadline: Deadline

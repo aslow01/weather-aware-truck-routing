@@ -301,3 +301,50 @@ def test_shared_starts_tell_where_the_route_splits_from_an_earlier_one():
     assert starts[1] is not None and starts[1][0] == 0
     assert 0.35 * routes[1].distance_mi < starts[1][1] < 0.45 * routes[1].distance_mi
     assert starts[2] is None  # a different road from the first mile
+
+
+class ParallelRouter(FakeRouter):
+    """A router with no throttle of its own (the heavy-vehicle one): detours may be in flight together."""
+
+    detour_parallelism = 3
+
+
+def test_detours_of_an_unthrottled_router_go_out_together_and_are_judged_in_table_order():
+    import threading
+
+    primary = osrm_body(timed_route(BASE))
+    together = threading.Barrier(2, timeout=5)  # the two detours that fill the missing routes
+    seen = []
+
+    def handler(points, alternatives, n):
+        if len(points) == 2:
+            return primary
+        seen.append(threading.get_ident())
+        together.wait()  # only reachable if both detours run at the same time
+        return via_route(points)
+
+    parallel = ParallelRouter(handler)
+    found = find_routes(trip(), ORIGIN, DEST, parallel, deadline(FakeClock()))
+    assert len(found.routes) == 3 and len(parallel.calls) == 3 and len(set(seen)) == 2
+
+    sequential = FakeRouter(
+        lambda points, alternatives, n: primary if len(points) == 2 else via_route(points)
+    )
+    one_by_one = find_routes(trip(), ORIGIN, DEST, sequential, deadline(FakeClock()))
+    assert [r.coords for r in found.routes] == [r.coords for r in one_by_one.routes]
+    assert [r.source for r in found.routes] == [r.source for r in one_by_one.routes]
+
+
+def test_a_batch_never_asks_for_more_detours_than_routes_are_missing():
+    primary = osrm_body(timed_route(BASE), timed_route(NORTH))  # one alternative already: one more is wanted
+    router = ParallelRouter(
+        lambda points, alternatives, n: primary if len(points) == 2 else via_route(points)
+    )
+    found = find_routes(trip(), ORIGIN, DEST, router, deadline(FakeClock()))
+    assert len(found.routes) == 3 and len(router.calls) == 2  # the call, and one detour
+
+
+def test_a_route_set_remembers_the_engine_that_drew_it():
+    body = osrm_body(timed_route(BASE))
+    router = FakeRouter(lambda *_: body)
+    assert find_routes(trip(), ORIGIN, DEST, router, deadline(FakeClock())).engine == "osrm"

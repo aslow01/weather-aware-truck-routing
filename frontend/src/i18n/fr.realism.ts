@@ -85,6 +85,8 @@ export const frRealism: RealismCatalog = {
   "nws.chipDemoNoEnd": "Démo {event} · {span}",
   "nws.demoGloss": "Alerte inventée pour la tempête de démonstration, pas du Service météorologique national.",
   "nws.until": "jusqu’à {when}",
+  "nws.from": "à partir de {when}",
+  "nws.fromUntil": "de {from} à {until}",
   "nws.cat.wind": "Alerte de vent du Service météorologique national américain",
   "nws.cat.winter": "Alerte de temps hivernal du Service météorologique national américain",
   "nws.cat.cold": "Alerte de froid extrême du Service météorologique national américain",

@@ -3,12 +3,13 @@
  * "Dispatcher" and "driver" are views of the same data, not accounts. Everything here is fictitious demo data
  * kept in this browser. Pure functions; the board component owns fetching and rendering.
  */
-import type { ExampleTrip, RiskLevel } from "../api/types";
+import type { ConditionKey, ExampleTrip, RiskLevel } from "../api/types";
 import { type ChipKind, routeChips } from "./advisories";
 import { formatTemp } from "./format";
 import { historyId } from "./history";
 import { levelScore } from "./risk";
-import { conditionLabel, conditionRank } from "./weatherText";
+import { type Rates, softenedCondition } from "./precip";
+import { conditionRank, precipLabel } from "./weatherText";
 import { t } from "../i18n";
 import { type PlanSnapshot, isPlanSnapshot, recommendedRoute, worstLevel } from "./snapshot";
 import { type JsonStore, type KeyValueStorage, createJsonStore, isRecord } from "./store";
@@ -47,16 +48,21 @@ export function fleetGlance(s: PlanSnapshot): string | null {
   const route = recommendedRoute(s);
   if (!route) return null;
   let coldest: number | null = null;
-  let worst: ReturnType<typeof conditionRank> = -1;
-  let worstKey: NonNullable<(typeof route.checkpoints)[number]["condition"]> | null = null;
+  let worst = -1;
+  let worstKey: ConditionKey | null = null;
+  let worstRates: Rates = {};
   for (const c of route.checkpoints) {
     if (typeof c.temp_f === "number" && (coldest === null || c.temp_f < coldest)) coldest = c.temp_f;
-    if (c.condition && conditionRank(c.condition) > worst) {
-      worst = conditionRank(c.condition);
-      worstKey = c.condition;
+    if (!c.condition) continue;
+    const rates = { rain_in_hr: c.rain, snow_in_hr: c.snow };
+    const key = softenedCondition(c.condition, rates); // ranked as the label the page shows
+    if (conditionRank(key) > worst) {
+      worst = conditionRank(key);
+      worstKey = key;
+      worstRates = rates;
     }
   }
-  const parts = [coldest === null ? null : t("weather.coldest", { temp: formatTemp(coldest) }), worstKey ? conditionLabel(worstKey) : null].filter(Boolean);
+  const parts = [coldest === null ? null : t("weather.coldest", { temp: formatTemp(coldest) }), worstKey ? precipLabel(worstKey, worstRates) : null].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 

@@ -260,7 +260,7 @@ test.describe("watching a trip", () => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.clock.install({ time: new Date("2026-12-10T15:00:00Z") });
     let planCalls = 0;
-    await page.route("**/api/plan**", async (route) => {
+    await page.route("**/api/plan?*", async (route) => {
       const res = await route.fetch();
       planCalls += 1;
       const body = (await res.json()) as Record<string, unknown>;
@@ -327,7 +327,7 @@ test.describe("watching a trip", () => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.clock.install({ time: new Date("2026-12-10T15:00:00Z") });
     let planCalls = 0;
-    await page.route("**/api/plan**", async (route) => {
+    await page.route("**/api/plan?*", async (route) => {
       planCalls += 1;
       await route.continue();
     });
@@ -347,7 +347,7 @@ test.describe("watching a trip", () => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.clock.install({ time: new Date("2026-12-10T15:00:00Z") });
     let planCalls = 0;
-    await page.route("**/api/plan**", async (route) => {
+    await page.route("**/api/plan?*", async (route) => {
       planCalls += 1;
       await route.continue();
     });
@@ -366,7 +366,7 @@ test.describe("watching a trip", () => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.clock.install({ time: new Date("2026-12-10T15:00:00Z") });
     let planCalls = 0;
-    await page.route("**/api/plan**", async (route) => {
+    await page.route("**/api/plan?*", async (route) => {
       planCalls += 1;
       if (planCalls >= 2) await route.fulfill({ status: 502, json: { error: { code: "upstream_error", message: "Weather service unavailable." } } });
       else await route.continue();

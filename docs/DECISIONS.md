@@ -201,6 +201,63 @@ would notice.
   Snow into a line under each row when it is narrow (they were behind a sideways scroll, and they decide the level); the
   Driver view opens the plan on screen without a second click.
 
+## Waiting less (11 Dec, third round)
+
+- **The page can show progress, so there is a second endpoint, not a changed one.** `/api/plan/stream` sends events as the
+  plan is built and ends with the object `/api/plan` returns; the plain endpoint stays for tests, for scripts and as the page's
+  fallback. Both run the same function, so they cannot drift.
+- **One worker, eight threads, kept.** The cache is per process; more workers would split it and make the keep-warm useless.
+  A stream occupies a thread for the time of a plan, as a plan always did.
+- **Gzip is done by the stream itself.** Django's gzip middleware keeps its output until a buffer fills, which would have
+  held the first events back until the end; the stream compresses one flushed block per event.
+- **The routes are not shown before the detour search ends, only a preview.** Ids and order depend on every route, and
+  the search for the other two is where most of the time goes (one request a second to the public OSRM server, three to
+  six detours): the page gets the first route at about 2 s and the set at 3 to 8 s.
+- **Detours are not sent in parallel to the public OSRM server.** Its limit is one request a second and the spacing, not
+  the answer time, is what the detours wait for. A router without that limit (an OSRM of your own with
+  `WTR_OSRM_MIN_INTERVAL_S=0`, or OpenRouteService) sends them together, in batches no larger than the routes still missing.
+- **Keep-warm plans the examples for two hours.** The next full hour and the one after it, with the page's defaults, for 15
+  minutes. A visitor who clicks just after the hour turns still finds a plan. It takes no input and honors one call every five minutes.
+- **OpenRouteService is an upgrade with a net, and off by default.** It needs a free key; without one nothing changes. With
+  it, trucks are routed on a heavy-goods profile; a failure falls back to OSRM in the same request and rests ORS for two
+  minutes. It was written from the public API description and tested with answers written by hand (there was no key to call it).
+  Its alternatives are limited to short trips by the service, so a long trip gets one best route and the detours.
+- **The OSRM edge cache was not built.** The relay would reach the public OSRM server from shared Cloudflare addresses, against
+  a server that asks for one request a second per client; a deployed relay cannot be tried from here; and the backend's own
+  24-hour route cache plus the keep-warm already make a repeated trip, and a restart followed by the cron, cheap.
+- **Examples go to the server by name; a picked city goes as coordinates.** The keep-warm plans the examples under their
+  names, and the cache key of a place differs between a name and a pair of coordinates. A click on an example therefore sends
+  the names even when the place index is already loaded (`byName` in `planRun.ts`); any other place typed as `City, ST` or picked
+  from the list goes as coordinates, which saves the geocode. Measured after the keep-warm: example click 90 to 100 ms in the browser.
+- **One build per trip, and a ceiling.** Before, every stream request started its own builder thread that ran to the end
+  even if the visitor left, so N different cold trips meant N builds against OSRM, Open-Meteo and NWS with no limit, and two
+  identical requests (including the page falling back to `/api/plan` after a cut stream) computed the plan twice. Now
+  `services/flight.py` keeps one build per plan cache key (a later request joins it and hears its events) and counts the
+  builds running: more than `WTR_MAX_PLAN_BUILDS` (4) different trips answers `busy` (503, `Retry-After: 5`). Four, not three,
+  because a build is mostly waiting on the network and a few visitors at once are legitimate. Heatmap and stops are not covered:
+  they are cheaper and the page asks for them after a plan.
+- **An open-request cap besides the build ceiling, and cancel only when alone.** The build ceiling counts builds, but a
+  request that joins a running build still holds one of gunicorn's 8 threads while it waits. `planner/capacity.py` caps the
+  plan requests open at once (`/api/plan` and the stream, joined or not) at `WTR_STREAM_MAX_CONCURRENT` (6), so two threads stay
+  free for config, suggestions and health; over the cap the answer is the same `busy`. When a stream's reader leaves, its
+  build is cancelled between stages only if no other request joined it (`followers == 0`, checked under the flight lock);
+  otherwise the leader just stops sending to that reader and the build finishes for the others and fills the cache. The
+  simpler alternative, never cancelling, would keep paying for plans nobody reads. The page also aborts the stream on `pagehide`.
+- **Scripts and the places list are gzipped at build time.** WhiteNoise answers before Django's gzip middleware, so the
+  entry script went out at 599 KB and the places list at 353 KB as `application/octet-stream`. The Dockerfile now runs
+  `python -m whitenoise.compress` on the build (gzip only: brotli would be a new dependency) and settings give `.tsv` its
+  text type. Measured in the container: 599 KB to 184 KB and 353 KB to 152 KB on the wire.
+- **`/api/prewarm` still answers 200 when it ignores a call.** The body says `recent`; a cron does not need more, and a
+  token or a 429 would add a secret to configure for an endpoint that takes no input and is limited to one run in five minutes.
+- **A stream `error` event keeps its own status; a plan must have routes.** The client reads `status` from the event
+  (the response itself is 200) and refuses a `plan` with no routes or a route with no id, falling back to the plain endpoint.
+- **Suggestion lists keep one label.** Naming each list after its field ("Suggested places: Origin") makes
+  `getByLabel("Origin")` match both the input and its list, so any tool that finds a field by its label breaks; the
+  nice-to-have was dropped. Option ids are now `origin-option-N` instead of the generated `_r_8_-1`.
+- **What is still slow.** A trip nobody asked for in the last day costs a geocode (two Nominatim calls, a second apart), the
+  OSRM call (1.5 to 2.5 s), the detours (about a second each; 0 to 6 of them), the elevation (0.4 to 0.8 s) and the forecast
+  (0.5 to 2 s). Only a router of its own or a key removes the detour time.
+
 ### Not done, and why
 
 - **Closures and chain laws** are still not checked; the page says so and links each state's 511 site.

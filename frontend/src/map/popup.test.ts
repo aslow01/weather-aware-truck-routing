@@ -114,7 +114,7 @@ describe("popup road and weather detail", () => {
   });
   it("writes the weather, the chance of precipitation, night and the forecast age", () => {
     expect(m.detail.temperature).toBe("31°F (feels 24°F)");
-    expect(m.detail.sky?.replace(/\u00A0/g, " ")).toBe("Heavy snow · Vis 0.4 mi");
+    expect(m.detail.sky?.replace(/\u00A0/g, " ")).toBe("Light snow (0.11 in/hr) · Vis 0.4 mi");
     expect(m.detail.precip).toBe("76%");
     expect(m.detail.night).toBe(true);
     expect(m.detail.lead?.text).toBe("Trend");

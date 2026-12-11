@@ -480,6 +480,7 @@ def check_plan(plan: dict[str, Any]) -> None:
         {
             "mode",
             "weather_source",
+            "routing_engine",
             "generated_at",
             "sources",
             "weather_run_utc",
@@ -505,6 +506,7 @@ def check_plan(plan: dict[str, Any]) -> None:
     assert meta["nws"]["fetched_at"] is None or ISO_SECONDS.match(meta["nws"]["fetched_at"])
     assert isinstance(meta["nws"]["alert_count"], int)
     assert meta["mode"] in ("live", "fixture") and meta["weather_source"] in ("open-meteo", "synthetic")
+    assert meta["routing_engine"] in ("osrm", "ors")
     assert ISO_SECONDS.match(meta["generated_at"])
     expect_keys(meta["sources"], {"routing", "geocoding", "weather", "alerts"}, "sources")
     assert all(isinstance(v, int) for v in meta["timings_ms"].values())

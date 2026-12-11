@@ -29,7 +29,7 @@ export interface SnapCheckpoint {
 }
 
 /** What a saved route keeps of an NWS alert: enough to write its chip again. */
-export type SnapNws = Pick<NwsAlert, "id" | "event" | "category" | "severity" | "headline" | "from_mi" | "to_mi" | "eta_from_utc" | "ends_utc" | "tz" | "url"> & { sender?: string };
+export type SnapNws = Pick<NwsAlert, "id" | "event" | "category" | "severity" | "headline" | "from_mi" | "to_mi" | "eta_from_utc" | "ends_utc" | "tz" | "url"> & { sender?: string; starts_utc?: string | null };
 
 /** The made-up alerts of the demo storm name "Demo" as their sender; a saved plan keeps only that fact. */
 export const DEMO_SENDER = "Demo";
@@ -144,6 +144,7 @@ function snapRoute(r: RouteOption): SnapRoute {
       from_mi: a.from_mi,
       to_mi: a.to_mi,
       eta_from_utc: a.eta_from_utc,
+      ...(a.starts_utc ? { starts_utc: a.starts_utc } : {}),
       ends_utc: a.ends_utc,
       tz: a.tz,
       url: a.url,
@@ -265,6 +266,7 @@ function isSnapNws(x: unknown): boolean {
     isNum(x["to_mi"]) &&
     isIso(x["eta_from_utc"]) &&
     (x["ends_utc"] === null || isIso(x["ends_utc"])) &&
+    (x["starts_utc"] === undefined || x["starts_utc"] === null || isIso(x["starts_utc"])) &&
     optText(x["tz"]) &&
     (x["url"] === null || (typeof x["url"] === "string" && /^https:\/\//.test(x["url"]) && x["url"].length <= 500))
   );

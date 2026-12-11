@@ -570,3 +570,28 @@ def test_built_frontend_is_served_with_the_security_headers(settings, tmp_path):
         assert "frame-ancestors 'none'" in response["Content-Security-Policy"]
         assert response["X-Frame-Options"] == "DENY"
         assert "Set-Cookie" not in response
+
+
+def test_precompressed_files_are_served_gzipped_and_the_places_list_is_text(settings, tmp_path):
+    from django.test import Client
+    from whitenoise.compress import Compressor
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<!doctype html><title>Spotter</title>" * 20, encoding="utf-8")
+    (tmp_path / "assets" / "index-AbCd1234.js").write_text("console.log(1);" * 200, encoding="utf-8")
+    (tmp_path / "assets" / "places-us-AbCd1234.tsv").write_text(
+        "Denver\tCO\t39.7\t-105.0\n" * 200, encoding="utf-8"
+    )
+    compressor = Compressor(use_brotli=False, log=lambda _: None, quiet=True)
+    for path in tmp_path.rglob("*"):
+        if path.is_file():
+            compressor.compress(str(path))
+    settings.WHITENOISE_ROOT = str(tmp_path)
+    client = Client()
+    for url in ("/assets/index-AbCd1234.js", "/assets/places-us-AbCd1234.tsv", "/"):
+        packed = client.get(url, headers={"Accept-Encoding": "gzip"})
+        assert packed["Content-Encoding"] == "gzip", url
+        assert packed["Vary"] == "Accept-Encoding"
+    tsv = client.get("/assets/places-us-AbCd1234.tsv", headers={"Accept-Encoding": "gzip"})
+    assert tsv["Content-Type"].startswith("text/tab-separated-values")
+    assert "Content-Encoding" not in client.get("/assets/index-AbCd1234.js")

@@ -19,7 +19,20 @@ export interface Collected {
   apiRequests: string[];
 }
 
-export const test = base.extend<{ collected: Collected }>({
+/**
+ * `streamed`: false (the default) answers `/api/plan/stream` with a 404, so the page plans through the plain endpoint
+ * these specs were written for (their routes and counters read `/api/plan`), whatever the server can do.
+ * stream-suggest.spec.ts turns it on.
+ */
+export const test = base.extend<{ collected: Collected; streamed: boolean; plainPlans: void }>({
+  streamed: [false, { option: true }],
+  plainPlans: [
+    async ({ page, streamed }, use) => {
+      if (!streamed) await page.route("**/api/plan/stream*", (r) => r.fulfill({ status: 404, json: { error: { code: "not_found", message: "Not found." } } }));
+      await use();
+    },
+    { auto: true },
+  ],
   collected: async ({ page }, use) => {
     const collected: Collected = { problems: [], hosts: new Set(), apiRequests: [] };
     page.on("console", (m) => {

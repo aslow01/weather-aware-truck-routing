@@ -4,7 +4,8 @@
  */
 import type { CheckpointWeather, ConditionKey, ConditionsNow, LeadTag, RouteOption } from "../api/types";
 import { hasKey, t, tk } from "../i18n";
-import { formatTemp, formatVisibility } from "./format";
+import { formatRateWithUnit, formatTemp, formatVisibility } from "./format";
+import { type Rates, precipKind, precipRate, softenedCondition } from "./precip";
 
 /** Increasing hazard for a truck, the same order the server uses to pick the worse of two hours. */
 export const CONDITION_ORDER: readonly ConditionKey[] = [
@@ -35,6 +36,14 @@ export function conditionLabel(key: ConditionKey): string {
   return hasKey(catalogKey) ? t(catalogKey) : key.replaceAll("_", " ");
 }
 
+/** `Heavy snow (1.25 in/hr)`; the label softened when the measured rate says less (or more); just the label for a dry sky or an unknown rate. */
+export function precipLabel(key: ConditionKey, rates: Rates): string {
+  const shown = softenedCondition(key, rates);
+  const kind = precipKind(shown);
+  const rate = kind ? precipRate(kind, rates) : null;
+  return rate === null ? conditionLabel(shown) : `${conditionLabel(shown)} (${formatRateWithUnit(rate)})`;
+}
+
 /** Feels-like is worth saying only when it differs enough to matter (wind chill, damp cold). */
 const FEELS_MIN_GAP_F = 3;
 
@@ -57,35 +66,51 @@ export interface WeatherLine {
   sky: string | null;
 }
 
-export function weatherLines(w: Pick<CheckpointWeather, "temp_f" | "feels_like_f" | "condition" | "visibility_mi">): WeatherLine {
-  const sky = [w.condition ? conditionLabel(w.condition) : null, visibilityText(w.visibility_mi)].filter(Boolean).join(" · ");
+type LineInput = Pick<CheckpointWeather, "temp_f" | "feels_like_f" | "condition" | "visibility_mi"> & Rates;
+
+export function weatherLines(w: LineInput): WeatherLine {
+  const sky = [w.condition ? precipLabel(w.condition, w) : null, visibilityText(w.visibility_mi)].filter(Boolean).join(" · ");
   return { temperature: temperatureText(w.temp_f, w.feels_like_f), sky: sky || null };
 }
 
 /** One line: `28°F (feels 19°F) · Heavy snow · Vis 0.3 mi`; null when the provider sent nothing of it. */
-export function weatherLine(w: Pick<CheckpointWeather, "temp_f" | "feels_like_f" | "condition" | "visibility_mi">): string | null {
+export function weatherLine(w: LineInput): string | null {
   const l = weatherLines(w);
   const text = [l.temperature, l.sky].filter(Boolean).join(" · ");
   return text || null;
 }
 
-/** The worst sky over a route's checkpoints and the coldest temperature (the first screen shows only those two). */
-export function routeWeatherGlance(route: Pick<RouteOption, "checkpoints">): { coldestF: number | null; worst: ConditionKey | null } {
+/**
+ * The worst sky over a route's checkpoints (by the label the page will show, so a softened one ranks as what it now
+ * says; the highest rate breaks a tie) and the coldest temperature: the first screen shows only those two.
+ */
+export function routeWeatherGlance(route: Pick<RouteOption, "checkpoints">): { coldestF: number | null; worst: ConditionKey | null; worstRates: Rates } {
   let coldest: number | null = null;
   let worst: ConditionKey | null = null;
+  let worstRates: Rates = {};
+  const rateOf = (key: ConditionKey, r: Rates): number => {
+    const kind = precipKind(key);
+    return kind ? (precipRate(kind, r) ?? 0) : 0;
+  };
   for (const c of route.checkpoints) {
     const temp = c.weather.temp_f;
     if (typeof temp === "number" && (coldest === null || temp < coldest)) coldest = temp;
-    const cond = c.weather.condition;
-    if (cond && conditionRank(cond) > conditionRank(worst)) worst = cond;
+    const raw = c.weather.condition;
+    if (!raw) continue;
+    const cond = softenedCondition(raw, c.weather);
+    const higher = conditionRank(cond) > conditionRank(worst);
+    if (higher || (cond === worst && worst !== null && rateOf(cond, c.weather) > rateOf(worst, worstRates))) {
+      worst = cond;
+      worstRates = { rain_in_hr: c.weather.rain_in_hr, snow_in_hr: c.weather.snow_in_hr };
+    }
   }
-  return { coldestF: coldest, worst };
+  return { coldestF: coldest, worst, worstRates };
 }
 
-/** `Coldest 22°F · Heavy snow` for the card; null when no checkpoint has either. */
+/** `Coldest 22°F · Heavy snow (0.10 in/hr)` for the card; null when no checkpoint has either. */
 export function glanceText(route: Pick<RouteOption, "checkpoints">): string | null {
   const g = routeWeatherGlance(route);
-  const parts = [g.coldestF === null ? null : t("weather.coldest", { temp: formatTemp(g.coldestF) }), g.worst ? conditionLabel(g.worst) : null];
+  const parts = [g.coldestF === null ? null : t("weather.coldest", { temp: formatTemp(g.coldestF) }), g.worst ? precipLabel(g.worst, g.worstRates) : null];
   const text = parts.filter(Boolean).join(" · ");
   return text || null;
 }

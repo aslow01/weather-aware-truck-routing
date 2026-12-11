@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from functools import wraps
 
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse, StreamingHttpResponse
 
+from . import capacity, streaming
 from .clients import factory
 from .clients.base import Deadline
 from .errors import MethodNotAllowed, NotFound
+from .examples import DEFAULT_WEIGHT_LB, EXAMPLES
 from .services import heatmap as heatmap_service
 from .services import plan as plan_service
+from .services import prewarm as prewarm_service
 from .services import stops as stops_service
 from .validation import (
     DEFAULT_INTERVAL_MI,
@@ -24,32 +28,10 @@ from .validation import (
     parse_trip_request,
 )
 
+ORS_CREDIT = " · Truck routing by openrouteservice.org by HeiGIT"
 ATTRIBUTION = (
     "Weather data by Open-Meteo.com (CC BY 4.0) · Alerts by the US National Weather Service · "
     "Routing by OSRM · Geocoding by Nominatim · Map data © OpenStreetMap contributors"
-)
-EXAMPLES = (
-    {
-        "label": "Denver → Salt Lake City",
-        "origin": "Denver, CO",
-        "destination": "Salt Lake City, UT",
-        "tz": "America/Denver",
-        "scenario": "live",
-    },
-    {
-        "label": "Chicago → Minneapolis",
-        "origin": "Chicago, IL",
-        "destination": "Minneapolis, MN",
-        "tz": "America/Chicago",
-        "scenario": "live",
-    },
-    {
-        "label": "Demo storm: Denver → Salt Lake City",
-        "origin": "Denver, CO",
-        "destination": "Salt Lake City, UT",
-        "tz": "America/Denver",
-        "scenario": "demo",
-    },
 )
 HEATMAP_MAX_HOUR = 48
 PLAN_CACHE_CONTROL = "private, max-age=300"
@@ -108,10 +90,10 @@ def config(request: HttpRequest) -> JsonResponse:
                 "min": iso_utc(_ceil_minute(lower)),
                 "max": iso_utc(upper.replace(second=0)),
             },
-            "weight_lb": {"min": 0, "max": WEIGHT_MAX_LB, "default": 35000},
+            "weight_lb": {"min": 0, "max": WEIGHT_MAX_LB, "default": DEFAULT_WEIGHT_LB},
             "heatmap_max_hour": HEATMAP_MAX_HOUR,
             "examples": examples,
-            "attribution": ATTRIBUTION,
+            "attribution": ATTRIBUTION + (ORS_CREDIT if settings.WTR_ORS_API_KEY else ""),
         }
     )
 
@@ -126,8 +108,51 @@ def _trip(request: HttpRequest, endpoint: str):
 @get_only
 def plan(request: HttpRequest) -> JsonResponse:
     trip, clients, deadline = _trip(request, "plan")
-    body = plan_service.build_plan(trip, clients, deadline)
+    slot = capacity.acquire()  # the same limit as the stream: a plan is the same work either way
+    try:
+        body = plan_service.build_plan(trip, clients, deadline)
+    finally:
+        slot.release()
     return json_response(body, cache_control=PLAN_CACHE_CONTROL)
+
+
+@get_only
+def plan_stream(request: HttpRequest) -> HttpResponse:
+    """The same plan as `/api/plan`, as NDJSON events while it is built.
+
+    A request that fails validation answers with the usual JSON error and status, before any event.
+    """
+    trip, clients, deadline = _trip(request, "plan")
+    slot = None
+    if request.method == "HEAD":
+        source: Iterator[dict] = iter(())
+    else:
+        slot = capacity.acquire()  # before the thread exists: a full server answers 503 `busy` at once
+        source = streaming.events(
+            lambda emit: plan_service.build_plan(trip, clients, deadline, emit),
+            settings.WTR_REQUEST_DEADLINE_S,
+            slot,
+        )
+    accepts_gzip = "gzip" in request.headers.get("Accept-Encoding", "")
+    response = StreamingHttpResponse(
+        streaming.lines(source, accepts_gzip), content_type=streaming.CONTENT_TYPE
+    )
+    if slot is not None:
+        response._resource_closers.append(slot.close)  # run when the server closes the response
+    response["Cache-Control"] = "no-store"
+    response["X-Accel-Buffering"] = "no"  # a proxy in front must pass each event on as it comes
+    response["Vary"] = "Accept-Encoding"
+    if accepts_gzip:
+        response["Content-Encoding"] = "gzip"  # set here, so the buffering middleware leaves it alone
+    return response
+
+
+@get_only
+def prewarm(request: HttpRequest) -> JsonResponse:
+    """Plan the example trips in the background. Takes no input; honored once every five minutes."""
+    status, wait = prewarm_service.start()
+    body: dict = {"status": status, "next_in_s": round(wait)}
+    return json_response(body, cache_control="no-store")
 
 
 @get_only

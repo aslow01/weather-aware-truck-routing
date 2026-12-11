@@ -5,7 +5,8 @@ import { defineConfig, devices } from "@playwright/test";
  * Runs against Django in fixture mode serving the production build.
  * `npm run e2e` = build, then test.
  */
-const PORT = 8765;
+/** E2E_HOST (host:port) moves the test server when another run already holds 8765. */
+const PORT = Number((process.env["E2E_HOST"] ?? "127.0.0.1:8765").split(":")[1]);
 const dist = resolve(import.meta.dirname, "dist");
 
 export default defineConfig({
@@ -24,7 +25,7 @@ export default defineConfig({
   webServer: {
     command: `uv run --directory ../backend python manage.py runserver 127.0.0.1:${PORT} --noreload`,
     url: `http://127.0.0.1:${PORT}/api/health`,
-    reuseExistingServer: false,
+    reuseExistingServer: Boolean(process.env["E2E_REUSE"]), // a server started by hand (another backend checkout) is used as it is
     timeout: 120_000,
     env: {
       WTR_MODE: "fixture",

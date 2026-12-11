@@ -116,6 +116,8 @@ export function errorMessage(err: ApiError): string {
       return t("api.upstreamLimited", { service: service ? t(service) : t("api.service.generic") });
     case "upstream_timeout":
       return t("api.upstreamTimeout", { service: service ? t(service) : t("api.service.generic") });
+    case "busy":
+      return t("api.busy");
     case "fixture_missing":
       return t("api.fixtureMissing");
     default:

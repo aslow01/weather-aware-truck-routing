@@ -85,6 +85,7 @@ export const pt: Catalog = {
   "api.upstreamError": "O serviço {service} não está disponível no momento. Tente novamente mais tarde.",
   "api.upstreamTimeout": "O serviço {service} demorou demais. Tente novamente.",
   "api.upstreamLimited": "O serviço {service} está ocupado agora. Tente novamente em cerca de um minuto.",
+  "api.busy": "O servidor está ocupado planejando outras viagens. Tente novamente em alguns segundos.",
   "api.fixtureMissing":
     "O modo de demonstração só tem viagens gravadas: Denver, CO → Salt Lake City, UT e Chicago, IL → Minneapolis, MN.",
 
@@ -179,7 +180,7 @@ export const pt: Catalog = {
   "hero.demoOnly": "Modo de demonstração: só estas viagens estão gravadas.",
   "status.connecting": "Conectando ao servidor. O servidor gratuito pode estar acordando. Isso pode levar até um minuto.",
   "status.finding": "Buscando lugares, rotas e clima…",
-  "status.usual": "A primeira busca pode levar de 5 a 15 segundos; repetir a mesma viagem leva 2 ou 3.",
+  "status.usual": "A primeira busca pode levar de 5 a 15 segundos e cada passo aparece ao terminar; repetir a mesma viagem é quase instantâneo.",
   "status.waking": "O servidor gratuito pode estar acordando. Isso pode levar até um minuto.",
   "summary.label": "Resumo da viagem",
   "summary.from": "De",

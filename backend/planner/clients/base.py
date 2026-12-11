@@ -119,6 +119,7 @@ class Deadline:
 class RouteResponse:
     routes: tuple[RawRoute, ...]
     snap_m: tuple[float, ...] = field(default=())  # distance of each input point to its snapped road point
+    engine: str = "osrm"  # which router answered: `osrm` (car profile) or `ors` (heavy goods vehicle)
 
 
 class NoSegment(Exception):
@@ -236,8 +237,14 @@ class HttpHelper:
         deadline: Deadline,
         *,
         accept: tuple[int, ...] = (200,),
+        body: Any | None = None,
+        headers: dict[str, str] | None = None,
     ) -> tuple[int, Any]:
-        """Return (status, parsed JSON) for an accepted status; otherwise raise an upstream error."""
+        """Return (status, parsed JSON) for an accepted status; otherwise raise an upstream error.
+
+        With `body` the request is a POST of that JSON (and `headers` are added to it): the headers may carry
+        a credential, so they are never logged.
+        """
         url = self._base_url + path
         where = "/" + path.strip("/").split("/", 1)[0]  # OSRM paths carry coordinates: log the first segment
         attempt = 0
@@ -251,14 +258,25 @@ class HttpHelper:
             wait = 0.0
             limited = False
             try:
-                response = self._session.get(
-                    url,
-                    params=params,
-                    headers=self._headers,
-                    timeout=(min(connect, read), read),
-                    allow_redirects=False,
-                    stream=True,
-                )
+                if body is None:
+                    response = self._session.get(
+                        url,
+                        params=params,
+                        headers=self._headers,
+                        timeout=(min(connect, read), read),
+                        allow_redirects=False,
+                        stream=True,
+                    )
+                else:
+                    response = self._session.post(
+                        url,
+                        params=params,
+                        json=body,
+                        headers={**self._headers, **(headers or {})},
+                        timeout=(min(connect, read), read),
+                        allow_redirects=False,
+                        stream=True,
+                    )
             except requests.Timeout:
                 timed_out = True
                 logger.warning("upstream %s %s timeout (attempt %d)", self.service, where, attempt + 1)

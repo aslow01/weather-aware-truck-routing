@@ -17,12 +17,20 @@ describe("errorMessage", () => {
     expect(errorMessage(err("upstream_error", { service: "weather" }))).toBe("The weather service is not available right now. Please try again later.");
     expect(errorMessage(err("upstream_timeout", { service: "geocoding" }))).toBe("The geocoding service took too long. Please try again.");
     expect(errorMessage(err("fixture_missing"))).toContain("Demo mode only has recorded trips");
+    expect(errorMessage(err("busy"))).toBe("The server is busy planning other trips. Please try again in a few seconds.");
   });
 
   it("writes them in the other languages", () => {
     withLocale("es", () => expect(errorMessage(err("route_not_found"))).toBe("Ninguna ruta por carretera conecta estos lugares."));
     withLocale("fr", () => expect(errorMessage(err("upstream_error", { service: "routing" }))).toBe("Le service d’itinéraires n’est pas disponible pour le moment. Veuillez réessayer plus tard."));
     withLocale("pt", () => expect(errorMessage(err("upstream_timeout", { service: "weather" }))).toBe("O serviço de clima demorou demais. Tente novamente."));
+  });
+
+  it("says the planner is busy in every language, without naming a service", () => {
+    expect(errorMessage(err("busy"))).toBe("The server is busy planning other trips. Please try again in a few seconds.");
+    withLocale("es", () => expect(errorMessage(err("busy"))).toBe("El servidor está ocupado planificando otros viajes. Inténtalo de nuevo en unos segundos."));
+    withLocale("fr", () => expect(errorMessage(err("busy"))).toBe("Le serveur est occupé à planifier d'autres trajets. Veuillez réessayer dans quelques secondes."));
+    withLocale("pt", () => expect(errorMessage(err("busy"))).toBe("O servidor está ocupado planejando outras viagens. Tente novamente em alguns segundos."));
   });
 
   it("shows the API's own text for a code it does not know", () => {

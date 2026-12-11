@@ -3864,6 +3864,7 @@
    "weather": "Synthetic demo storms",
    "alerts": "Demo alerts (made up) and National Weather Service alerts recorded earlier"
   },
+  "routing_engine": "osrm",
   "nws": {
    "status": "ok",
    "fetched_at": "2026-12-10T15:00:00Z",

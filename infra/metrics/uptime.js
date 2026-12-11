@@ -2,6 +2,7 @@
 // report prints. No Cloudflare APIs, so it runs under node:test.
 
 export const HEALTH_URL = "https://rutas.matiasormeno.com.ar/api/health";
+export const PREWARM_URL = "https://rutas.matiasormeno.com.ar/api/prewarm";
 export const TIMEOUT_MS = 10000;
 export const KEEP_DAYS = 30;
 
@@ -9,6 +10,27 @@ export const KEEP_DAYS = 30;
 export function toUptimeRow(nowSeconds, status, ms) {
   const code = Number.isInteger(status) ? status : 0;
   return { ts: nowSeconds, ok: code >= 200 && code < 300 ? 1 : 0, status: code, ms: Math.max(0, Math.round(ms)) };
+}
+
+/**
+ * GET the prewarm URL (the app plans its example trips in the background). Never throws: a failure is passed
+ * to `log` and the answer is `{ ok: false, status }` (status 0 = no answer / timeout).
+ */
+export async function callPrewarm(fetchImpl, log = () => {}, url = PREWARM_URL, timeoutMs = TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const answer = await fetchImpl(url, { signal: controller.signal, redirect: "manual" });
+    await answer.body?.cancel();
+    const ok = answer.status >= 200 && answer.status < 300;
+    if (!ok) log("prewarm answered", answer.status);
+    return { ok, status: answer.status };
+  } catch (error) {
+    log("prewarm failed", String(error));
+    return { ok: false, status: 0 };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Rows older than this timestamp are deleted. */

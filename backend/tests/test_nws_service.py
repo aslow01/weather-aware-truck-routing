@@ -172,6 +172,25 @@ def test_an_alert_outside_the_trip_window_never_fetches_its_zone():
     assert transport.zone_calls == []
 
 
+def test_an_alert_that_ends_before_the_truck_reaches_its_miles_is_not_on_the_route():
+    # In force during the trip window (it ends 2 h after departure) but the truck gets to miles 159-212 only
+    # 3.6 h in: it has ended by then, so no chip, and the plan's alert count does not include it.
+    ends_early = feature(start=ts(-5), end=ts(2))
+    ends_late = feature(event="Winter Storm Warning", start=ts(-5), end=ts(30), id="urn:oid:late")
+    transport = FakeNwsTransport(body(ends_early, ends_late), {"WYZ106": ZONE_GEOMETRY})
+    outcome = collect(transport)
+    assert [e.alert.event for e in outcome.per_route[0]] == ["Winter Storm Warning"]
+    assert outcome.alert_count == 1
+
+
+def test_an_alert_that_starts_after_the_departure_keeps_its_own_start():
+    later = feature(start=ts(3), end=ts(30))  # starts while the truck is on the way, before its miles
+    transport = FakeNwsTransport(body(later), {"WYZ106": ZONE_GEOMETRY})
+    (entry,) = collect(transport).per_route[0]
+    assert entry.alert.start_ts == ts(3) and entry.alert.start_ts > DEPARTURE
+    assert entry.eta_from_ts >= entry.alert.start_ts
+
+
 def test_a_zone_that_could_not_be_fetched_makes_the_answer_partial_not_wrong():
     transport = FakeNwsTransport(
         body(wind(zones=("WYZ106",)), wind(zones=("WYZ107",), event="Winter Storm Warning")),

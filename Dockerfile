@@ -18,6 +18,9 @@ COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY backend/ ./
 COPY --from=web /app/frontend/dist /app/frontend/dist
+# Serve the scripts, styles and the places list gzipped (WhiteNoise sends the .gz file to a browser that accepts it):
+# the entry script is about 600 KB plain and about 180 KB gzipped.
+RUN /app/backend/.venv/bin/python -m whitenoise.compress /app/frontend/dist
 RUN useradd --create-home app
 USER app
 ENV PATH="/app/backend/.venv/bin:$PATH" DJANGO_DEBUG=0 WTR_FRONTEND_DIST=/app/frontend/dist PORT=8000

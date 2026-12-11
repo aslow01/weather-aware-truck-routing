@@ -1,4 +1,5 @@
 import type { Scenario } from "../api/types";
+import type { PlacePick } from "./places";
 import { t } from "../i18n";
 import { formatInteger } from "./format";
 import { DAY_MS, HOUR_MS, formatDateTime, isLocalDateTimeFormat, isValidZone, localToUtcMs, parseLocal } from "./time";
@@ -16,6 +17,9 @@ export interface TripValues {
   /** `"10" | "25" | "50"` */
   interval: string;
   scenario: Scenario;
+  /** A place picked from the suggestions, valid while the text still is its label: the plan is asked for its coordinates. */
+  originPick?: PlacePick | undefined;
+  destinationPick?: PlacePick | undefined;
 }
 
 export type FieldKey = "origin" | "destination" | "departure" | "tz" | "weight_lb" | "interval_mi";

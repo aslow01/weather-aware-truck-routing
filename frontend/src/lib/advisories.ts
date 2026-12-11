@@ -6,8 +6,7 @@
 import type { AdvisoryCode, NwsAlert, NwsCategory, RouteAdvisory } from "../api/types";
 import { hasKey, t, tk } from "../i18n";
 import { formatElevation, formatMiles, formatSpeed, formatTemp, formatVisibility, whole } from "./format";
-import { formatClockTime, formatTableEta, parseIso } from "./time";
-import { isValidZone, utcToLocalString } from "./zoneMath";
+import { alertWindowText } from "./alertWindow";
 
 export type ChipKind = "nws" | "ice" | "gusts" | "visibility" | "snow" | "road";
 
@@ -28,7 +27,7 @@ export function kindOfCode(code: RouteAdvisory["code"] | AdvisoryCode): ChipKind
 }
 
 /** The part of an NWS alert the chips need: a saved snapshot keeps only this. */
-export type NwsLike = Pick<NwsAlert, "id" | "event" | "category" | "severity" | "headline" | "from_mi" | "to_mi" | "eta_from_utc" | "ends_utc" | "tz" | "url"> & { sender?: string };
+export type NwsLike = Pick<NwsAlert, "id" | "event" | "category" | "severity" | "headline" | "from_mi" | "to_mi" | "eta_from_utc" | "ends_utc" | "tz" | "url"> & { sender?: string; starts_utc?: string | null };
 
 export interface Chip {
   kind: ChipKind;
@@ -108,20 +107,14 @@ export function advisoryTitle(a: RouteAdvisory): string {
   }
 }
 
-/** `until 8:00 AM MST`, with the weekday when the alert ends on another day than the truck meets it. */
-export function untilText(alert: Pick<NwsAlert, "ends_utc" | "eta_from_utc" | "tz">, fallbackZone: string): string | null {
-  if (!alert.ends_utc) return null;
-  const ends = parseIso(alert.ends_utc);
-  if (!Number.isFinite(ends)) return null;
-  const zone = alert.tz && isValidZone(alert.tz) ? alert.tz : fallbackZone;
-  const meets = parseIso(alert.eta_from_utc);
-  const sameDay = Number.isFinite(meets) && utcToLocalString(meets, zone).slice(0, 10) === utcToLocalString(ends, zone).slice(0, 10);
-  return t("nws.until", { when: sameDay ? formatClockTime(ends, zone) : formatTableEta(ends, zone, "") });
+/** `until 8:00 AM MST`, with the weekday when it is not the departure's day, and `from …` when it starts later (see `alertWindowText`). */
+export function untilText(alert: Pick<NwsAlert, "ends_utc" | "eta_from_utc" | "tz"> & { starts_utc?: string | null }, fallbackZone: string, departureUtc?: string): string | null {
+  return alertWindowText(alert, fallbackZone, departureUtc);
 }
 
 /** `NWS High Wind Warning · mile 95–130 · until 8:00 AM MST` */
-export function nwsChipText(a: NwsLike, fallbackZone: string): string {
-  const until = untilText(a, fallbackZone);
+export function nwsChipText(a: NwsLike, fallbackZone: string, departureUtc?: string): string {
+  const until = untilText(a, fallbackZone, departureUtc);
   const span = mileSpan(a.from_mi, a.to_mi);
   // The made-up alerts of the demo storm must not read as the Weather Service's: they start with "Demo".
   const demo = a.sender === "Demo";
@@ -141,11 +134,11 @@ export function nwsDetail(a: NwsLike): string {
 }
 
 /** Every chip of a route: NWS first (most severe first), then the app's own: ice and gusts, snow on a pass, the road, visibility; each by position. */
-export function routeChips(route: { advisories?: readonly RouteAdvisory[]; nws_alerts?: readonly NwsLike[] }, fallbackZone: string): Chip[] {
+export function routeChips(route: { advisories?: readonly RouteAdvisory[]; nws_alerts?: readonly NwsLike[]; departure_utc?: string }, fallbackZone: string): Chip[] {
   const nws = (route.nws_alerts ?? []).map<Chip>((a, i) => ({
     kind: "nws",
     id: `nws-${a.id}-${i}`,
-    text: nwsChipText(a, fallbackZone),
+    text: nwsChipText(a, fallbackZone, route.departure_utc),
     detail: nwsDetail(a),
     fromMi: a.from_mi,
     toMi: a.to_mi,
@@ -165,6 +158,20 @@ export function routeChips(route: { advisories?: readonly RouteAdvisory[]; nws_a
   }));
   own.sort((a, b) => OWN_PRIORITY[a.kind] - OWN_PRIORITY[b.kind] || a.fromMi - b.fromMi);
   return [...nws, ...own];
+}
+
+/**
+ * The chips a short list shows: the first `max`, except that snow on a pass is never left behind "+N". It takes the
+ * place of the last chip shown (the least severe or last along the road) and the list keeps its order. No limit: all.
+ */
+export function visibleChips(chips: readonly Chip[], max?: number): Chip[] {
+  if (!max || chips.length <= max) return [...chips];
+  const head = chips.slice(0, max);
+  if (head.some((c) => c.kind === "snow")) return head;
+  const snow = chips.find((c) => c.kind === "snow");
+  if (!snow) return head;
+  head[max - 1] = snow;
+  return head.sort((a, b) => chips.indexOf(a) - chips.indexOf(b));
 }
 
 /** Chips that reach a mile (a checkpoint): the popup and the driver view show only those. */

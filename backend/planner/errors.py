@@ -67,6 +67,10 @@ class MethodNotAllowed(ApiError):
     default_message = "Only GET is allowed."
 
 
+class Cancelled(Exception):
+    """Raised inside a build whose reader left: the build stops and its slot is released. Not an API error."""
+
+
 class NotFound(ApiError):
     status = 404
     code = "not_found"
@@ -192,6 +196,15 @@ class UpstreamTimeout(ApiError):
 
     def __init__(self, service: str) -> None:
         super().__init__(f"The {service} service took too long. Please try again.", service=service)
+
+
+class Busy(ApiError):
+    """Too many different trips are being planned at once, or the one this request joined took too long."""
+
+    status = 503
+    code = "busy"
+    default_message = "The server is busy planning other trips. Please try again in a few seconds."
+    retry_after_s = 5
 
 
 class FixtureMissing(ApiError):

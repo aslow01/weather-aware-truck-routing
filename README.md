@@ -108,7 +108,7 @@ The route options themselves are filtered: no option may take more than 1.5 time
 - Wind is the sustained 10 m wind, not gusts (gusts are shown in the popup). A checkpoint stands for the stretch around it; per-level miles are rounded separately, so they can differ from the total by 0.1.
 - The forecast covers about 5 days; accuracy drops with lead time. A departure outside the forecast is rejected with a clear message.
 - **Closures and chain laws are not checked.** The page says so and links the traveler-information site of each state the route crosses.
-- **The routing is a car profile.** A truck can be sent over a two-lane US highway or a county road; the page names the roads, flags US and state highway stretches of 20 miles or more, and does not claim to know lanes, grades or truck restrictions. A self-hosted router with a truck profile is the real fix.
+- **The routing is a car profile unless you give it a key.** Set `WTR_ORS_API_KEY` (a free [OpenRouteService](https://openrouteservice.org/) key) to route as a heavy goods vehicle; OSRM stays as the fallback when ORS cannot answer, and `meta.routing_engine` says which one drew the trip. Without a key, a truck can be sent over a two-lane US highway or a county road; the page names the roads, flags US and state highway stretches of 20 miles or more, and does not claim to know lanes, grades or truck restrictions. A self-hosted router with a truck profile is the real fix.
 - **How far the forecast can be trusted.** Open-Meteo's high-resolution HRRR run covers 18 to 48 hours; after it a coarser global model answers, and the page says "then a global model" when a route arrives later. A forecast 24 to 72 hours ahead is marked a trend and beyond that an outlook. HRRR itself exists only over the contiguous United States.
 - **National Weather Service data is for the United States** (Alaska and Hawaii included, Canada not). An alert is shown where its zones (the machine-readable part) cover the road; an alert whose words name a road its zones do not cover is not shown. If the NWS is slow or down the plan is complete and says "NWS alerts unavailable". The station thermometer needs a report under two hours old; otherwise the model's value is shown.
 - **Elevation comes from a 90 m ground model.** It reads the mountain above a tunnel, so well-known passes and the Eisenhower Tunnel take the height on the road from a table; a pass outside the table can be off by a few hundred feet, and a tunnel outside it by more. If the elevation lookup fails the plan says "passes not checked" instead of looking fine.
@@ -184,11 +184,24 @@ Measured on 10 Dec 2026 on a Windows laptop, in fixture mode (no network), for D
 | Plan response time, fixture mode | about 90 ms for the first request; about 11 ms when it is repeated (cached) |
 | Plan response size | 87.8 KB raw, 43.2 KB gzipped (2 routes, 22 and 23 checkpoints, with the explanation data) |
 | Stops response (one stop, 10 mi) | about 1 KB, a few ms from the recorded search |
-| Frontend bundle (`dist`) | entry JS 184.5 KB gzipped (the English catalog included) plus three language chunks of about 13 KB loaded on demand; CSS 25.6 KB gzipped; fonts 44 KB (budgets 185 / 27 / 150 KB, 15 KB per language chunk, checked in CI) |
+| Frontend bundle (`dist`) | entry JS 184.4 KB gzipped (the English catalog included) plus three language chunks of about 13 KB loaded on demand; CSS 25.9 KB gzipped; fonts 44 KB (budgets 185 / 27 / 150 KB, 15 KB per language chunk, checked in CI) |
 | Plan time, live mode on a laptop, empty caches (11 Dec) | Seattle to Spokane 16.3 s (places 2.0, routing 6.8, elevation 2.3, forecast 5.2); Denver to Salt Lake City 10.0 s (routing 6.8, elevation 1.3, forecast 1.9). The NWS alerts and the station readings are asked for while the forecast is, and added under 10 ms. OSRM's public server is most of it. |
 | Plan time on Render, awake and after a cold start | to measure on Render (add up to 50 s for a cold start) |
 | Heatmap time on Render | to measure on Render |
 | Lighthouse (mobile) on the hosted URL | to measure on Render |
+
+### Speed
+
+Measured on 11 Dec 2026 on a Windows laptop, live mode (Open-Meteo through the relay, the public OSRM server), headless Chromium, timed from the click. Before this work, Seattle to Spokane took 16.3 s with nothing on screen until the end.
+
+| Trip | Empty caches: first route on the map | all routes and cards | weather on every card | final plan | Same trip again |
+| --- | --- | --- | --- | --- | --- |
+| Seattle to Spokane | 2.1 s | 6.8 s | 8.1 s | 10.1 s | 0.10 s |
+| Denver to Salt Lake City | 2.4 s | 7.8 s | 10.1 s | 11.1 s | 0.08 s |
+| Chicago to Minneapolis | 2.0 s | 4.4 s | 5.4 s | 5.4 s | 0.08 s |
+| An example card after `/api/prewarm` | | | | 0.09 to 0.10 s | |
+
+What changed: the plan streams (`/api/plan/stream`), so the page shows a step tracker at once, the first route at about 2 s and each route's weather as it arrives; the keep-warm call (`/api/prewarm`, every 10 minutes from a cron) plans the example trips ahead; the scripts and the places list are served gzipped (the entry script goes from 599 KB to 184 KB on the wire); places typed from the suggestion list go as coordinates and skip a geocode; and a second request for a trip that is already being built joins that build instead of starting another. What is left is the detour search on the public OSRM server (one request a second, 4 to 8 s between the first route and all of them). Two ways to remove it: a free OpenRouteService key (`WTR_ORS_API_KEY`, also routes trucks as heavy goods vehicles; not exercised live here) or an OSRM of your own (`WTR_OSRM_URL`, `WTR_OSRM_MIN_INTERVAL_S=0`). Render's free plan has less CPU than this laptop, so expect somewhat higher numbers there. Under load, at most `WTR_MAX_PLAN_BUILDS` different trips are built at once; one more is answered `busy` (503, `Retry-After: 5`) and the page offers to try again.
 
 ### Languages
 
@@ -206,7 +219,9 @@ render.yaml Render blueprint
 
 ## Deployment
 
-One Docker web service on Render's free plan serves the API and the built frontend from a single origin (so no CORS). `render.yaml` holds the settings: `DJANGO_SECRET_KEY` is generated, `WTR_MODE=live`, health check at `/api/health`. The container runs as a non-root user; the Content Security Policy allows only the app itself and the OpenStreetMap tile host. The access log omits query strings, so the places a user types never reach the logs.
+One Docker web service on Render's free plan serves the API and the built frontend from a single origin (so no CORS). `render.yaml` holds the settings: `DJANGO_SECRET_KEY` is generated, `WTR_MODE=live`, health check at `/api/health`. It runs one gunicorn worker with eight threads on purpose: the cache lives in the process, so a second worker would split it.
+
+**Keeping it fast.** A plan streams as it is built (`/api/plan/stream`, newline-delimited JSON: places, a first route, the routes, each route's weather, alerts, then the plan). Call `GET /api/prewarm` every 10 minutes (a cron, a free Cloudflare Worker): it plans the three example trips for the next two hours, so a click on one is answered from the cache, and it keeps the free instance awake. Optional settings: `WTR_MAX_PLAN_BUILDS` (different trips planned at once, 4), `WTR_STREAM_MAX_CONCURRENT` (plan requests open at once, 6; Render runs 8 threads), `WTR_ORS_API_KEY` (heavy goods vehicle routing, see Assumptions), `WTR_OSRM_URL` and `WTR_OSRM_MIN_INTERVAL_S` (an OSRM of your own). The container runs as a non-root user; the Content Security Policy allows the app itself, the OpenStreetMap tile host and, for the anonymous usage beacon, `metricas.matiasormeno.com.ar` (the browser talks to nothing else). The access log omits query strings, so the places a user types never reach the logs.
 
 ## Data sources and licenses
 

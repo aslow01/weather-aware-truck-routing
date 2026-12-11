@@ -84,6 +84,7 @@ export const coreMessages = {
   "api.upstreamError": "The {service} service is not available right now. Please try again later.",
   "api.upstreamTimeout": "The {service} service took too long. Please try again.",
   "api.upstreamLimited": "The {service} service is busy right now. Please try again in about a minute.",
+  "api.busy": "The server is busy planning other trips. Please try again in a few seconds.",
   "api.fixtureMissing":
     "Demo mode only has recorded trips: Denver, CO → Salt Lake City, UT and Chicago, IL → Minneapolis, MN.",
 
@@ -178,7 +179,7 @@ export const coreMessages = {
   "hero.demoOnly": "Demo mode: only these trips are recorded.",
   "status.connecting": "Connecting to the server. The free server may be waking up. This can take up to a minute.",
   "status.finding": "Finding places, routes and weather…",
-  "status.usual": "The first search can take 5 to 15 seconds; the same trip again takes 2 or 3.",
+  "status.usual": "The first search can take 5 to 15 seconds and each step shows as it is done; the same trip again is almost instant.",
   "status.waking": "The free server may be waking up. This can take up to a minute.",
   "summary.label": "Trip summary",
   "summary.from": "From",

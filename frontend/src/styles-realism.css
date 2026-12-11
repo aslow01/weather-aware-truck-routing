@@ -467,6 +467,80 @@ a.adv-chip:focus-visible {
   margin: 0;
 }
 
+/* A plan that comes back at once (a saved trip, a shared link) never flashes the steps: they appear after a quarter second. */
+.loading-steps {
+  animation: steps-late 0.15s linear 0.25s backwards;
+}
+@keyframes steps-late {
+  from {
+    opacity: 0;
+  }
+}
+/* the routes and the ranking while the plan is still being built */
+.card--progress .card__select {
+  cursor: default;
+  padding-bottom: var(--s-4);
+}
+.card__wait {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: 6px;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+.card__wait .skeleton__line {
+  width: 56px;
+  height: 8px;
+}
+.banner__ranking {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font: 600 16px/24px var(--font);
+}
+.banner__ranking-note {
+  margin: -8px 0 0;
+  color: var(--ink-500);
+  font-size: 14px;
+}
+/* place suggestions */
+.combo {
+  position: relative;
+}
+.suggest {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: min(320px, 45vh);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-2);
+}
+.suggest[hidden] {
+  display: none;
+}
+.suggest__option {
+  padding: 10px 12px;
+  border-radius: var(--r-sm, 6px);
+  font-size: 16px;
+  line-height: 24px;
+  cursor: pointer;
+}
+.suggest__option.is-active {
+  background: var(--surface-3);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 /* ---------- closures footer ---------- */
 .closures {
   margin-bottom: var(--s-2);

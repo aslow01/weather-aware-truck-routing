@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { allowedOrigin, cleanCountry, EVENTS, isBot, isOptOut, parseBody, sanitizeProps } from "./validate.js";
-import { percentile, retentionCutoff, summarizeUptime, toUptimeRow } from "./uptime.js";
+import { PREWARM_URL, callPrewarm, percentile, retentionCutoff, summarizeUptime, toUptimeRow } from "./uptime.js";
 
 const SID = "abcdefghijklmnopqrstuv";
 const body = (o) => JSON.stringify({ s: SID, ...o });
@@ -155,4 +155,28 @@ test("summarizeUptime: per-day uptime percent and latency from successful checks
     { day: "2026-12-11", checks: 1, uptime_pct: 0, p50_ms: null, p95_ms: null },
   ]);
   assert.deepEqual(summarizeUptime([]), []);
+});
+
+// ---- prewarm ----
+test("callPrewarm: GETs the prewarm URL and reports the status", async () => {
+  const seen = [];
+  const fetchImpl = async (url, init) => { seen.push([url, init.redirect]); return { status: 200, body: null }; };
+  assert.deepEqual(await callPrewarm(fetchImpl), { ok: true, status: 200 });
+  assert.deepEqual(seen, [[PREWARM_URL, "manual"]]);
+  assert.equal(PREWARM_URL, "https://rutas.matiasormeno.com.ar/api/prewarm");
+});
+
+test("callPrewarm: a network error or a bad status is logged, never thrown", async () => {
+  const logged = [];
+  const log = (...args) => logged.push(args.join(" "));
+  assert.deepEqual(await callPrewarm(async () => { throw new Error("boom"); }, log), { ok: false, status: 0 });
+  assert.deepEqual(await callPrewarm(async () => ({ status: 503, body: null }), log), { ok: false, status: 503 });
+  assert.equal(logged.length, 2);
+  assert.match(logged[0], /prewarm failed.*boom/);
+  assert.match(logged[1], /prewarm answered 503/);
+});
+
+test("callPrewarm: gives up after the timeout", async () => {
+  const hang = (_url, { signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(new Error("aborted"))));
+  assert.deepEqual(await callPrewarm(hang, () => {}, PREWARM_URL, 20), { ok: false, status: 0 });
 });

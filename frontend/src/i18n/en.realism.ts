@@ -86,6 +86,8 @@ export const realismMessages = {
   "nws.chipDemoNoEnd": "Demo {event} · {span}",
   "nws.demoGloss": "Made-up alert for the demo storm, not from the National Weather Service.",
   "nws.until": "until {when}",
+  "nws.from": "from {when}",
+  "nws.fromUntil": "from {from} until {until}",
   "nws.cat.wind": "Wind alert from the National Weather Service",
   "nws.cat.winter": "Winter weather alert from the National Weather Service",
   "nws.cat.cold": "Extreme cold alert from the National Weather Service",

@@ -276,6 +276,7 @@ export interface PlanMeta {
   departure_lead_h?: number;
   far_departure?: boolean;            // more than 48 h ahead
   nws?: NwsMeta;
+  routing_engine?: "osrm" | "ors"; // which engine drew the primary route
 }
 
 export interface PlanResponse {
@@ -339,7 +340,7 @@ export interface FieldData { code: string; params: Record<string, unknown> }
 export type ErrorCode =
   | "validation_error" | "not_found" | "method_not_allowed" | "location_not_found" | "same_location"
   | "route_not_found" | "route_too_long" | "too_many_checkpoints" | "beyond_forecast" | "upstream_error"
-  | "fixture_missing" | "upstream_timeout" | "upstream_limited" | "internal_error";
+  | "fixture_missing" | "upstream_timeout" | "upstream_limited" | "busy" | "internal_error";
 
 export interface ApiErrorBody {
   error: {

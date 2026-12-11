@@ -1,6 +1,6 @@
 import type { RouteOption } from "../api/types";
 import { t, tp } from "../i18n";
-import { type Chip, type ChipKind, routeChips } from "../lib/advisories";
+import { type Chip, type ChipKind, routeChips, visibleChips } from "../lib/advisories";
 import { EyeIcon, ExternalIcon, SnowflakeIcon, WindIcon } from "./icons2";
 import { InfoIcon, TriangleAlertIcon } from "./icons";
 
@@ -38,7 +38,7 @@ export function ChipView({ chip }: { chip: Chip }) {
 }
 
 interface Props {
-  route: Pick<RouteOption, "id" | "advisories" | "nws_alerts">;
+  route: Pick<RouteOption, "id" | "advisories" | "nws_alerts" | "departure_utc">;
   zone: string;
   /** Show at most this many chips and say how many were left out (the card keeps it to four). */
   max?: number;
@@ -48,7 +48,7 @@ interface Props {
 export function AdvisoryChips({ route, zone, max }: Props) {
   const chips = routeChips(route, zone);
   if (chips.length === 0) return null;
-  const shown = max ? chips.slice(0, max) : chips;
+  const shown = visibleChips(chips, max);
   const hidden = chips.length - shown.length;
   return (
     <ul className="adv-chips" aria-label={t("adv.group", { id: route.id })}>
