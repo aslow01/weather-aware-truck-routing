@@ -167,10 +167,10 @@ CI (`.github/workflows/ci.yml`) runs on every push and pull request: backend (ru
 
 | Layer | Tool | Count |
 | --- | --- | --- |
-| Backend: domain, services, clients, API, fixtures | pytest | 1,270 tests |
-| Frontend: pure modules, API client, contract drift, catalogs of the four languages, no loose text | Vitest | 501 tests in 52 files |
+| Backend: domain, services, clients, API, fixtures | pytest | 1,378 tests |
+| Frontend: pure modules, API client, contract drift, catalogs of the four languages, no loose text | Vitest | 633 tests |
 | Weather relay (Cloudflare Worker rules, no network) | node --test | 14 tests |
-| Whole app, desktop and 360 px, including each language | Playwright | 158 passed, 54 skipped on purpose (a test written for one viewport is skipped in the other; the screenshot spec only runs on request), 0 failed, on Windows and in Linux (Docker) |
+| Whole app, desktop and 360 px, including each language | Playwright | 191 passed, 65 skipped on purpose (a test written for one viewport is skipped in the other; the screenshot spec only runs on request), 0 failed, on Windows and in Linux (Docker) |
 | Lint and format | ruff | 95 files clean |
 | Types | TypeScript strict | 0 errors |
 | Dependencies | npm audit, pip-audit | 0 known vulnerabilities |
